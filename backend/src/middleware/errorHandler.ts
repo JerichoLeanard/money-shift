@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import { MulterError } from "multer";
 import { AppError } from "../shared/errors";
 
 export function errorHandler(
@@ -13,6 +14,20 @@ export function errorHandler(
         code: err.code,
         message: err.message,
         ...(err.details ? { details: err.details } : {}),
+      },
+    });
+    return;
+  }
+
+  if (err instanceof MulterError) {
+    const message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "Uploaded file exceeds the 2 MB size limit"
+        : `File upload error: ${err.message}`;
+    res.status(400).json({
+      error: {
+        code: "UPLOAD_ERROR",
+        message,
       },
     });
     return;

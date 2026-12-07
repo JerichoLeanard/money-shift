@@ -6,6 +6,7 @@ import { accountsRouter } from "./modules/accounts/accounts.routes";
 import { authRouter } from "./modules/auth/auth.routes";
 import { categoriesRouter } from "./modules/categories/categories.routes";
 import { categorizationRulesRouter } from "./modules/categories/rules.routes";
+import { transactionsRouter } from "./modules/transactions/transactions.routes";
 import { NotFoundError } from "./shared/errors";
 
 export function createApp() {
@@ -36,6 +37,7 @@ export function createApp() {
   app.use("/api/v1/accounts", accountsRouter);
   app.use("/api/v1/categories", categoriesRouter);
   app.use("/api/v1/categorization-rules", categorizationRulesRouter);
+  app.use("/api/v1/transactions", transactionsRouter);
 
   app.use((_req, _res, next) => {
     next(new NotFoundError("Endpoint not found"));

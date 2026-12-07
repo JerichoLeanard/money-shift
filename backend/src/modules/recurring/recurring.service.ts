@@ -54,7 +54,7 @@ export const recurringService = {
     }
 
     const hasEndDate = input.endDate !== undefined;
-    if (hasEndDate && input.endDate !== null && input.endDate < existing.start_date) {
+    if (typeof input.endDate === "string" && input.endDate < existing.start_date) {
       throw new ValidationError("endDate must be on or after the rule's startDate");
     }
 

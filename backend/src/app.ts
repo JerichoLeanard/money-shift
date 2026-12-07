@@ -2,7 +2,10 @@ import cors from "cors";
 import express from "express";
 import { checkDatabaseConnection } from "./config/db";
 import { errorHandler } from "./middleware/errorHandler";
+import { accountsRouter } from "./modules/accounts/accounts.routes";
 import { authRouter } from "./modules/auth/auth.routes";
+import { categoriesRouter } from "./modules/categories/categories.routes";
+import { categorizationRulesRouter } from "./modules/categories/rules.routes";
 import { NotFoundError } from "./shared/errors";
 
 export function createApp() {
@@ -30,6 +33,9 @@ export function createApp() {
   });
 
   app.use("/api/v1/auth", authRouter);
+  app.use("/api/v1/accounts", accountsRouter);
+  app.use("/api/v1/categories", categoriesRouter);
+  app.use("/api/v1/categorization-rules", categorizationRulesRouter);
 
   app.use((_req, _res, next) => {
     next(new NotFoundError("Endpoint not found"));

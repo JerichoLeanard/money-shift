@@ -1,9 +1,15 @@
+import cors from "cors";
 import express from "express";
 import { checkDatabaseConnection } from "./config/db";
+import { errorHandler } from "./middleware/errorHandler";
+import { authRouter } from "./modules/auth/auth.routes";
+import { NotFoundError } from "./shared/errors";
 
 export function createApp() {
   const app = express();
-  app.use(express.json());
+
+  app.use(cors());
+  app.use(express.json({ limit: "1mb" }));
 
   app.get("/api/v1/health", async (_req, res) => {
     try {
@@ -22,6 +28,14 @@ export function createApp() {
       res.status(503).json({ status: "error", database: "disconnected" });
     }
   });
+
+  app.use("/api/v1/auth", authRouter);
+
+  app.use((_req, _res, next) => {
+    next(new NotFoundError("Endpoint not found"));
+  });
+
+  app.use(errorHandler);
 
   return app;
 }

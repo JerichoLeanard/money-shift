@@ -1,3 +1,4 @@
+import bcrypt from "bcryptjs";
 import { pool } from "../config/db";
 
 // Deterministic UUIDs make the development seed script strictly idempotent.
@@ -39,8 +40,8 @@ export async function seedDatabase(): Promise<void> {
     await client.query(
       `INSERT INTO users (id, email, password_hash, currency_code)
        VALUES ($1, $2, $3, $4)
-       ON CONFLICT (id) DO NOTHING`,
-      [IDS.user, "demo@moneyshift.local", "PLACEHOLDER_HASH_UPGRADED_IN_PHASE_5", "PHP"]
+       ON CONFLICT (id) DO UPDATE SET password_hash = EXCLUDED.password_hash`,
+      [IDS.user, "demo@moneyshift.local", await bcrypt.hash("DemoPass123!", 12), "PHP"]
     );
 
     // 2. Accounts (centavos: 2500000 = PHP 25,000.00; -500000 = -PHP 5,000.00 credit balance)

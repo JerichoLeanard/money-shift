@@ -54,30 +54,8 @@ export function OverviewPage() {
     <SectionPlaceholder
       title="Overview"
       subtitle="Consolidated cash position, recent ledger activity, and upcoming obligations."
-      phaseStep="Scheduled for Steps 6.2 – 6.4"
-      scopeDescription="Once Accounts, Transactions, Budgets, and Forecast endpoints are wired, this screen will summarize verified liquid balances and cashflow projections."
-    />
-  );
-}
-
-export function AccountsPage() {
-  return (
-    <SectionPlaceholder
-      title="Accounts"
-      subtitle="Manage cash, checking, savings, and credit accounts with exact minor-unit balances."
-      phaseStep="Scheduled for Step 6.2"
-      scopeDescription="Will connect to GET /accounts, POST /accounts, and PATCH /accounts/:id with computed liquidBalanceMinor values."
-    />
-  );
-}
-
-export function TransactionsPage() {
-  return (
-    <SectionPlaceholder
-      title="Transactions"
-      subtitle="Record income, expenses, account transfers, categorization rules, and CSV imports."
-      phaseStep="Scheduled for Step 6.2"
-      scopeDescription="Will connect to /transactions, /transactions/transfer, /categories, /categorization-rules, and /accounts/:id/import-csv."
+      phaseStep="Scheduled for Steps 6.3 – 6.4"
+      scopeDescription="Once Recurring, Budgets, Analytics, and Forecast endpoints are wired, this screen will summarize verified liquid balances and cashflow projections."
     />
   );
 }

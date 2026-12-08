@@ -2,7 +2,8 @@ const API_BASE = "/api/v1";
 const TOKEN_STORAGE_KEY = "money_shift_token";
 
 export interface ApiFieldError {
-  field: string;
+  field?: string;
+  row?: number;
   reason: string;
 }
 
@@ -71,13 +72,6 @@ export interface ApiRequestOptions extends RequestInit {
   skipAuth?: boolean;
 }
 
-/**
- * Centralized API wrapper for all /api/v1/* requests.
- * - Uses relative paths only (Vite proxy in dev, Nginx in production).
- * - Attaches Bearer JWT when present.
- * - Preserves browser multipart boundaries for FormData uploads.
- * - Normalizes backend and network errors into ApiClientError.
- */
 export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {}
@@ -137,7 +131,6 @@ export async function apiRequest<T>(
           (item): item is ApiFieldError =>
             typeof item === "object" &&
             item !== null &&
-            typeof item.field === "string" &&
             typeof item.reason === "string"
         )
       : [];

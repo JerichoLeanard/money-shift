@@ -2,19 +2,19 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
+import { AccountsPage } from "./pages/AccountsPage";
 import { LoginPage } from "./pages/LoginPage";
 import {
-  AccountsPage,
   AlertsPage,
   AnalyticsPage,
   BudgetsPage,
   ForecastPage,
   OverviewPage,
   RecurringPage,
-  TransactionsPage,
 } from "./pages/PlaceholderPages";
 import { RegisterPage } from "./pages/RegisterPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { TransactionsPage } from "./pages/TransactionsPage";
 
 export function App() {
   return (

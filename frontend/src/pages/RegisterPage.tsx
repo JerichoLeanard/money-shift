@@ -61,7 +61,7 @@ export function RegisterPage() {
       if (err instanceof ApiClientError) {
         const mapped: Record<string, string> = {};
         for (const item of err.details) {
-          mapped[item.field] = item.reason;
+          if (item.field) { mapped[item.field] = item.reason; }
         }
         setFieldErrors(mapped);
         setFormError(err.message);

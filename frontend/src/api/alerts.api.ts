@@ -33,7 +33,7 @@ export const alertsApi = {
       method: "GET",
     });
   },
-
+  
   markAsRead(id: string): Promise<AlertEnvelopeResponse> {
     return apiRequest<AlertEnvelopeResponse>(`/alerts/${id}/read`, {
       method: "PATCH",

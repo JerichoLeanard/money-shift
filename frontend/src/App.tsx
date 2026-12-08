@@ -3,14 +3,12 @@ import { AppShell } from "./components/AppShell";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import { AccountsPage } from "./pages/AccountsPage";
+import { AlertsPage } from "./pages/AlertsPage";
 import { AnalyticsPage } from "./pages/AnalyticsPage";
 import { BudgetsPage } from "./pages/BudgetsPage";
+import { ForecastPage } from "./pages/ForecastPage";
 import { LoginPage } from "./pages/LoginPage";
-import {
-  AlertsPage,
-  ForecastPage,
-  OverviewPage,
-} from "./pages/PlaceholderPages";
+import { OverviewPage } from "./pages/OverviewPage";
 import { RecurringPage } from "./pages/RecurringPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { SettingsPage } from "./pages/SettingsPage";

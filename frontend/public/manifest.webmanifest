@@ -1,17 +1,29 @@
 {
   "name": "Money Shift",
   "short_name": "Money Shift",
-  "description": "Personal financial ledger, recurring obligation tracker, and deterministic cashflow forecaster.",
+  "description": "Predictive Finance & Deterministic Cashflow Forecaster",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#f6f5f1",
+  "theme_color": "#0e6251",
   "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
     {
       "src": "/icons/icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }

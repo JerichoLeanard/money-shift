@@ -54,41 +54,8 @@ export function OverviewPage() {
     <SectionPlaceholder
       title="Overview"
       subtitle="Consolidated cash position, recent ledger activity, and upcoming obligations."
-      phaseStep="Scheduled for Steps 6.3 – 6.4"
-      scopeDescription="Once Recurring, Budgets, Analytics, and Forecast endpoints are wired, this screen will summarize verified liquid balances and cashflow projections."
-    />
-  );
-}
-
-export function RecurringPage() {
-  return (
-    <SectionPlaceholder
-      title="Recurring"
-      subtitle="Configure scheduled income and bills and materialize due entries into the ledger."
-      phaseStep="Scheduled for Step 6.3"
-      scopeDescription="Will connect to /recurring-rules and POST /recurring-rules/materialize."
-    />
-  );
-}
-
-export function BudgetsPage() {
-  return (
-    <SectionPlaceholder
-      title="Budgets"
-      subtitle="Set monthly spending caps per expense category and monitor utilization."
-      phaseStep="Scheduled for Step 6.3"
-      scopeDescription="Will connect to PUT /budgets and monthly spending comparisons."
-    />
-  );
-}
-
-export function AnalyticsPage() {
-  return (
-    <SectionPlaceholder
-      title="Analytics"
-      subtitle="Monthly income vs. expense breakdown and Essential vs. Luxury spending classification."
-      phaseStep="Scheduled for Step 6.3"
-      scopeDescription="Will connect to GET /analytics/monthly?month=YYYY-MM."
+      phaseStep="Scheduled for Step 6.4"
+      scopeDescription="Once Forecast and Alerts endpoints are wired, this screen will consolidate live liquid balances, recent entries, budget alerts, and 3-month runway status."
     />
   );
 }

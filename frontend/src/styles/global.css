@@ -901,3 +901,118 @@ textarea {
     min-height: 44px;
   }
 }
+
+/* 13. Budget Meters, Status Badges & Proportional Breakdown Bars */
+.badge-warning {
+  background-color: var(--status-warning-soft);
+  border-color: var(--status-warning);
+  color: var(--status-warning);
+}
+
+.badge-danger {
+  background-color: var(--status-danger-soft);
+  border-color: var(--status-danger);
+  color: var(--status-danger);
+}
+
+.meter-track {
+  width: 100%;
+  min-width: 110px;
+  height: 10px;
+  background-color: var(--bg-subtle);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  background-color: var(--accent-primary);
+  transition: width var(--transition-fast);
+}
+
+.meter-fill-warning {
+  background-color: var(--status-warning);
+}
+
+.meter-fill-danger {
+  background-color: var(--status-danger);
+}
+
+.stacked-bar {
+  display: flex;
+  width: 100%;
+  height: 14px;
+  background-color: var(--bg-subtle);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.stacked-segment-essential {
+  background-color: var(--accent-primary);
+  height: 100%;
+}
+
+.stacked-segment-luxury {
+  background-color: var(--status-warning);
+  height: 100%;
+}
+
+.stacked-segment-uncategorized {
+  background-color: var(--ink-muted);
+  height: 100%;
+}
+
+.legend-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin-top: var(--space-3);
+  font-size: var(--text-ui);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.metric-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-4);
+}
+
+.metric-cell {
+  padding: var(--space-4);
+  background-color: var(--bg-canvas);
+  border: var(--border-width) solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.metric-cell-label {
+  font-size: var(--text-label);
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.metric-cell-value {
+  margin-top: var(--space-1);
+  font-size: var(--text-section);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-cell-note {
+  margin-top: var(--space-1);
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+}

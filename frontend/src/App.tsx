@@ -3,15 +3,15 @@ import { AppShell } from "./components/AppShell";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import { AccountsPage } from "./pages/AccountsPage";
+import { AnalyticsPage } from "./pages/AnalyticsPage";
+import { BudgetsPage } from "./pages/BudgetsPage";
 import { LoginPage } from "./pages/LoginPage";
 import {
   AlertsPage,
-  AnalyticsPage,
-  BudgetsPage,
   ForecastPage,
   OverviewPage,
-  RecurringPage,
 } from "./pages/PlaceholderPages";
+import { RecurringPage } from "./pages/RecurringPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { TransactionsPage } from "./pages/TransactionsPage";

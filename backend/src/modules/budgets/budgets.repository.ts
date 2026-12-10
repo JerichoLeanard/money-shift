@@ -24,6 +24,10 @@ export interface MonthlyTotalsRow {
   uncategorized_expense_minor: number;
 }
 
+function monthStartIso(monthKey: string): string {
+  return `${monthKey}-01`;
+}
+
 export const budgetsRepository = {
   async upsertBudget(params: {
     userId: string;
@@ -62,6 +66,7 @@ export const budgetsRepository = {
   },
 
   async getMonthlyTotals(userId: string, monthKey: string): Promise<MonthlyTotalsRow> {
+    const monthStart = monthStartIso(monthKey);
     const result = await pool.query<{
       income_minor: string;
       essential_minor: string;
@@ -76,8 +81,9 @@ export const budgetsRepository = {
        FROM transactions t
        LEFT JOIN categories c ON c.id = t.category_id
        WHERE t.user_id = $1
-         AND TO_CHAR(t.occurred_on, 'YYYY-MM') = $2`,
-      [userId, monthKey]
+         AND t.occurred_on >= $2::date
+         AND t.occurred_on < ($2::date + INTERVAL '1 month')`,
+      [userId, monthStart]
     );
     const row = result.rows[0];
     return {
@@ -92,6 +98,7 @@ export const budgetsRepository = {
     userId: string,
     monthKey: string
   ): Promise<MonthlyCategorySpendRow[]> {
+    const monthStart = monthStartIso(monthKey);
     const result = await pool.query<{
       category_id: string | null;
       category_name: string;
@@ -104,7 +111,8 @@ export const budgetsRepository = {
          FROM transactions
          WHERE user_id = $1
            AND type = 'EXPENSE'
-           AND TO_CHAR(occurred_on, 'YYYY-MM') = $2
+           AND occurred_on >= $3::date
+           AND occurred_on < ($3::date + INTERVAL '1 month')
          GROUP BY category_id
        ),
        caps AS (
@@ -122,7 +130,7 @@ export const budgetsRepository = {
        FULL OUTER JOIN caps b ON b.category_id = s.category_id
        LEFT JOIN categories c ON c.id = COALESCE(s.category_id, b.category_id)
        ORDER BY COALESCE(s.spent_minor, 0) DESC, category_name ASC`,
-      [userId, monthKey]
+      [userId, monthKey, monthStart]
     );
 
     return result.rows.map((r) => ({

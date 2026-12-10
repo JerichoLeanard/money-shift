@@ -40,3 +40,4 @@ docker compose up --build
 - [REST API Contract](docs/api-spec.md)
 
 - [Testing & QA Architecture](docs/testing.md)
+- [Security & Performance Hardening](docs/security-performance.md)

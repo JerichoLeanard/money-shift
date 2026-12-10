@@ -25,7 +25,11 @@ export const accountsService = {
     return { account };
   },
 
-  async updateAccount(userId: string, accountId: string, input: UpdateAccountInput) {
+  async updateAccount(
+    userId: string,
+    accountId: string,
+    input: UpdateAccountInput,
+  ) {
     const account = await accountsRepository.update({
       id: accountId,
       userId,

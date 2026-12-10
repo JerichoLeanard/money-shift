@@ -47,7 +47,10 @@ export const accountsApi = {
     });
   },
 
-  update(id: string, input: UpdateAccountInput): Promise<AccountEnvelopeResponse> {
+  update(
+    id: string,
+    input: UpdateAccountInput,
+  ): Promise<AccountEnvelopeResponse> {
     return apiRequest<AccountEnvelopeResponse>(`/accounts/${id}`, {
       method: "PATCH",
       body: JSON.stringify(input),

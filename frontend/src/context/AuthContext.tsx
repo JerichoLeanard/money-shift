@@ -34,7 +34,9 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserDto | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(getAuthToken()));
+  const [isLoading, setIsLoading] = useState<boolean>(() =>
+    Boolean(getAuthToken()),
+  );
 
   const logout = useCallback(() => {
     clearAuthToken();
@@ -121,7 +123,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       updateCurrency,
     }),
-    [user, isLoading, login, register, logout, updateCurrency]
+    [user, isLoading, login, register, logout, updateCurrency],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

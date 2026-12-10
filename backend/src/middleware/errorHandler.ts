@@ -5,7 +5,11 @@ import { AppError } from "../shared/errors";
 
 function isPayloadTooLargeError(err: unknown): boolean {
   if (typeof err !== "object" || err === null) return false;
-  const candidate = err as { type?: unknown; status?: unknown; statusCode?: unknown };
+  const candidate = err as {
+    type?: unknown;
+    status?: unknown;
+    statusCode?: unknown;
+  };
   return (
     candidate.type === "entity.too.large" ||
     candidate.status === 413 ||
@@ -17,7 +21,7 @@ export function errorHandler(
   err: unknown,
   req: Request,
   res: Response,
-  _next: NextFunction
+  _next: NextFunction,
 ): void {
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
@@ -82,7 +86,7 @@ export function errorHandler(
       path: req.originalUrl.split("?")[0],
       error: safeError,
       timestamp: new Date().toISOString(),
-    })
+    }),
   );
 
   res.status(500).json({

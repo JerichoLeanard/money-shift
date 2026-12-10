@@ -55,7 +55,7 @@ export interface SimulateForecastResponse {
 export const forecastApi = {
   getBaseline(
     months: ForecastHorizon = 6,
-    startMonth?: string
+    startMonth?: string,
   ): Promise<ForecastResponse> {
     const params = new URLSearchParams({ months: String(months) });
     if (startMonth) {

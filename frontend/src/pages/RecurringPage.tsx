@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react";
 import { accountsApi, type AccountDto } from "../api/accounts.api";
 import { categoriesApi, type CategoryDto } from "../api/categories.api";
 import { ApiClientError } from "../api/client";
@@ -29,14 +35,17 @@ function getTodayIsoDate(): string {
   return `${year}-${month}-${day}`;
 }
 
-function formatCadenceSchedule(cadence: RecurrenceCadence, anchorDay: number): string {
+function formatCadenceSchedule(
+  cadence: RecurrenceCadence,
+  anchorDay: number,
+): string {
   if (cadence === "MONTHLY") {
     return `Monthly (Day ${anchorDay})`;
   }
-  const weekday = WEEKDAY_OPTIONS.find((w) => w.value === anchorDay)?.label.split(" ")[0] ?? `Day ${anchorDay}`;
-  return cadence === "WEEKLY"
-    ? `Weekly (${weekday})`
-    : `Biweekly (${weekday})`;
+  const weekday =
+    WEEKDAY_OPTIONS.find((w) => w.value === anchorDay)?.label.split(" ")[0] ??
+    `Day ${anchorDay}`;
+  return cadence === "WEEKLY" ? `Weekly (${weekday})` : `Biweekly (${weekday})`;
 }
 
 function formatMajorFromMinor(minor: number): string {
@@ -58,7 +67,9 @@ export function RecurringPage() {
 
   // Materialize state
   const [isMaterializing, setIsMaterializing] = useState(false);
-  const [materializeStatus, setMaterializeStatus] = useState<string | null>(null);
+  const [materializeStatus, setMaterializeStatus] = useState<string | null>(
+    null,
+  );
   const [materializeError, setMaterializeError] = useState<string | null>(null);
 
   // Create rule form state
@@ -71,7 +82,9 @@ export function RecurringPage() {
   const [anchorDayInput, setAnchorDayInput] = useState("15");
   const [startDate, setStartDate] = useState(getTodayIsoDate);
   const [endDate, setEndDate] = useState("");
-  const [createFieldErrors, setCreateFieldErrors] = useState<Record<string, string>>({});
+  const [createFieldErrors, setCreateFieldErrors] = useState<
+    Record<string, string>
+  >({});
   const [createError, setCreateError] = useState<string | null>(null);
   const [createSuccess, setCreateSuccess] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -87,7 +100,8 @@ export function RecurringPage() {
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   // Delete confirmation dialog state
-  const [pendingDeleteRule, setPendingDeleteRule] = useState<RecurringRuleDto | null>(null);
+  const [pendingDeleteRule, setPendingDeleteRule] =
+    useState<RecurringRuleDto | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -107,7 +121,7 @@ export function RecurringPage() {
       setAccountId((prev) =>
         prev && accountsRes.accounts.some((a) => a.id === prev)
           ? prev
-          : (accountsRes.accounts[0]?.id ?? "")
+          : (accountsRes.accounts[0]?.id ?? ""),
       );
     } catch (err: unknown) {
       if (err instanceof ApiClientError) {
@@ -126,14 +140,14 @@ export function RecurringPage() {
 
   const compatibleCategories = useMemo(
     () => categories.filter((c) => c.kind === ruleType),
-    [categories, ruleType]
+    [categories, ruleType],
   );
 
   useEffect(() => {
     setCategoryId((prev) =>
       prev && compatibleCategories.some((c) => c.id === prev)
         ? prev
-        : (compatibleCategories[0]?.id ?? "")
+        : (compatibleCategories[0]?.id ?? ""),
     );
   }, [compatibleCategories]);
 
@@ -141,7 +155,6 @@ export function RecurringPage() {
     setCadence(nextCadence);
     setAnchorDayInput(nextCadence === "MONTHLY" ? "15" : "1");
   }
-
 
   async function handleMaterialize() {
     setMaterializeStatus(null);
@@ -151,14 +164,16 @@ export function RecurringPage() {
     try {
       const res = await recurringApi.materialize();
       setMaterializeStatus(
-        `Materialized up to ${res.upToDate}: ${res.materialized} new transaction(s) posted, ${res.skippedExisting} existing occurrence(s) skipped.`
+        `Materialized up to ${res.upToDate}: ${res.materialized} new transaction(s) posted, ${res.skippedExisting} existing occurrence(s) skipped.`,
       );
       await loadAll();
     } catch (err: unknown) {
       if (err instanceof ApiClientError) {
         setMaterializeError(err.message);
       } else {
-        setMaterializeError("Unable to materialize recurring entries right now.");
+        setMaterializeError(
+          "Unable to materialize recurring entries right now.",
+        );
       }
     } finally {
       setIsMaterializing(false);
@@ -287,13 +302,15 @@ export function RecurringPage() {
       setEditError(
         rule.cadence === "MONTHLY"
           ? "Anchor day must be between 1 and 31."
-          : "Anchor weekday must be between 1 and 7."
+          : "Anchor weekday must be between 1 and 7.",
       );
       return;
     }
 
     if (editEndDate && editEndDate < rule.start_date) {
-      setEditError(`End date cannot be earlier than start date (${rule.start_date}).`);
+      setEditError(
+        `End date cannot be earlier than start date (${rule.start_date}).`,
+      );
       return;
     }
 
@@ -348,7 +365,8 @@ export function RecurringPage() {
         <div>
           <h1>Recurring</h1>
           <p className="page-subtitle">
-            Manage scheduled income and fixed bills, and materialize due entries into your transaction ledger.
+            Manage scheduled income and fixed bills, and materialize due entries
+            into your transaction ledger.
           </p>
         </div>
 
@@ -387,7 +405,8 @@ export function RecurringPage() {
             <div>
               <h2 id="recurring-rules-heading">Scheduled Rules</h2>
               <p className="page-subtitle">
-                Active rules project future obligations in your cashflow forecast and post to the ledger when materialized.
+                Active rules project future obligations in your cashflow
+                forecast and post to the ledger when materialized.
               </p>
             </div>
           </div>
@@ -414,9 +433,12 @@ export function RecurringPage() {
 
           {!isLoading && !loadError && rules.length === 0 && (
             <div className="empty-state">
-              <div className="empty-state-title">No recurring rules configured</div>
+              <div className="empty-state-title">
+                No recurring rules configured
+              </div>
               <p className="empty-state-body">
-                Add recurring salary, rent, subscriptions, or utility rules below to automate ledger posting and cashflow forecasting.
+                Add recurring salary, rent, subscriptions, or utility rules
+                below to automate ledger posting and cashflow forecasting.
               </p>
             </div>
           )}
@@ -462,7 +484,9 @@ export function RecurringPage() {
                                 className="field-input"
                                 aria-label={`Edit description for ${rule.description}`}
                                 value={editDescription}
-                                onChange={(e) => setEditDescription(e.target.value)}
+                                onChange={(e) =>
+                                  setEditDescription(e.target.value)
+                                }
                                 disabled={isSavingEdit}
                               />
                             ) : (
@@ -472,13 +496,22 @@ export function RecurringPage() {
 
                           <td>
                             <div>{rule.account_name}</div>
-                            <div className="inline-actions" style={{ marginTop: "2px" }}>
-                              <span className="field-hint">{rule.category_name}</span>
+                            <div
+                              className="inline-actions"
+                              style={{ marginTop: "2px" }}
+                            >
+                              <span className="field-hint">
+                                {rule.category_name}
+                              </span>
                               {rule.spending_class === "ESSENTIAL" && (
-                                <span className="badge badge-essential">Essential</span>
+                                <span className="badge badge-essential">
+                                  Essential
+                                </span>
                               )}
                               {rule.spending_class === "LUXURY" && (
-                                <span className="badge badge-luxury">Luxury</span>
+                                <span className="badge badge-luxury">
+                                  Luxury
+                                </span>
                               )}
                             </div>
                           </td>
@@ -492,7 +525,9 @@ export function RecurringPage() {
                                   className="field-input tabular-nums"
                                   aria-label="Edit monthly anchor day (1 to 31)"
                                   value={editAnchorDayInput}
-                                  onChange={(e) => setEditAnchorDayInput(e.target.value)}
+                                  onChange={(e) =>
+                                    setEditAnchorDayInput(e.target.value)
+                                  }
                                   disabled={isSavingEdit}
                                   style={{ maxWidth: "90px" }}
                                 />
@@ -501,18 +536,26 @@ export function RecurringPage() {
                                   className="field-select"
                                   aria-label="Edit anchor weekday"
                                   value={editAnchorDayInput}
-                                  onChange={(e) => setEditAnchorDayInput(e.target.value)}
+                                  onChange={(e) =>
+                                    setEditAnchorDayInput(e.target.value)
+                                  }
                                   disabled={isSavingEdit}
                                 >
                                   {WEEKDAY_OPTIONS.map((w) => (
-                                    <option key={w.value} value={String(w.value)}>
+                                    <option
+                                      key={w.value}
+                                      value={String(w.value)}
+                                    >
                                       {w.label}
                                     </option>
                                   ))}
                                 </select>
                               )
                             ) : (
-                              formatCadenceSchedule(rule.cadence, rule.anchor_day)
+                              formatCadenceSchedule(
+                                rule.cadence,
+                                rule.anchor_day,
+                              )
                             )}
                           </td>
 
@@ -530,18 +573,25 @@ export function RecurringPage() {
                               />
                             ) : (
                               <div className="field-hint">
-                                {rule.end_date ? `Until ${rule.end_date}` : "No end date"}
+                                {rule.end_date
+                                  ? `Until ${rule.end_date}`
+                                  : "No end date"}
                               </div>
                             )}
                           </td>
 
                           <td>
                             {isEditing ? (
-                              <label className="inline-actions" style={{ fontSize: "var(--text-label)" }}>
+                              <label
+                                className="inline-actions"
+                                style={{ fontSize: "var(--text-label)" }}
+                              >
                                 <input
                                   type="checkbox"
                                   checked={editIsActive}
-                                  onChange={(e) => setEditIsActive(e.target.checked)}
+                                  onChange={(e) =>
+                                    setEditIsActive(e.target.checked)
+                                  }
                                   disabled={isSavingEdit}
                                 />
                                 <span>Active</span>
@@ -549,7 +599,9 @@ export function RecurringPage() {
                             ) : (
                               <span
                                 className={
-                                  rule.is_active ? "badge badge-essential" : "badge"
+                                  rule.is_active
+                                    ? "badge badge-essential"
+                                    : "badge"
                                 }
                               >
                                 {rule.is_active ? "Active" : "Paused"}
@@ -571,16 +623,23 @@ export function RecurringPage() {
                                 className="field-input tabular-nums"
                                 aria-label={`Edit amount for ${rule.description}`}
                                 value={editAmountInput}
-                                onChange={(e) => setEditAmountInput(e.target.value)}
+                                onChange={(e) =>
+                                  setEditAmountInput(e.target.value)
+                                }
                                 disabled={isSavingEdit}
-                                style={{ maxWidth: "130px", textAlign: "right" }}
+                                style={{
+                                  maxWidth: "130px",
+                                  textAlign: "right",
+                                }}
                               />
                             ) : (
                               <strong>
                                 {formatMinorToCurrency(
-                                  isIncome ? rule.amount_minor : -rule.amount_minor,
+                                  isIncome
+                                    ? rule.amount_minor
+                                    : -rule.amount_minor,
                                   currencyCode,
-                                  { showPlusSign: true }
+                                  { showPlusSign: true },
                                 )}
                               </strong>
                             )}
@@ -641,8 +700,12 @@ export function RecurringPage() {
         {/* Add Recurring Rule Form */}
         <section className="surface" aria-labelledby="create-rule-heading">
           <h2 id="create-rule-heading">Add Recurring Rule</h2>
-          <p className="page-subtitle" style={{ marginBottom: "var(--space-4)" }}>
-            Monthly rules automatically clamp anchor days (e.g., day 31 clamps to February 28/29).
+          <p
+            className="page-subtitle"
+            style={{ marginBottom: "var(--space-4)" }}
+          >
+            Monthly rules automatically clamp anchor days (e.g., day 31 clamps
+            to February 28/29).
           </p>
 
           {createSuccess && (
@@ -667,9 +730,12 @@ export function RecurringPage() {
 
           {accounts.length === 0 || categories.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state-title">Accounts and categories required</div>
+              <div className="empty-state-title">
+                Accounts and categories required
+              </div>
               <p className="empty-state-body">
-                Ensure you have at least one account and matching Income/Expense category before creating recurring rules.
+                Ensure you have at least one account and matching Income/Expense
+                category before creating recurring rules.
               </p>
             </div>
           ) : (
@@ -683,7 +749,9 @@ export function RecurringPage() {
                     id="rec-type"
                     className="field-select"
                     value={ruleType}
-                    onChange={(e) => setRuleType(e.target.value as "INCOME" | "EXPENSE")}
+                    onChange={(e) =>
+                      setRuleType(e.target.value as "INCOME" | "EXPENSE")
+                    }
                     disabled={isCreating}
                   >
                     <option value="EXPENSE">Expense</option>
@@ -710,7 +778,9 @@ export function RecurringPage() {
                     ))}
                   </select>
                   {createFieldErrors.accountId && (
-                    <span className="field-error">{createFieldErrors.accountId}</span>
+                    <span className="field-error">
+                      {createFieldErrors.accountId}
+                    </span>
                   )}
                 </div>
 
@@ -727,7 +797,9 @@ export function RecurringPage() {
                     aria-invalid={Boolean(createFieldErrors.categoryId)}
                   >
                     {compatibleCategories.length === 0 ? (
-                      <option value="">No {ruleType.toLowerCase()} categories available</option>
+                      <option value="">
+                        No {ruleType.toLowerCase()} categories available
+                      </option>
                     ) : (
                       compatibleCategories.map((cat) => (
                         <option key={cat.id} value={cat.id}>
@@ -737,7 +809,9 @@ export function RecurringPage() {
                     )}
                   </select>
                   {createFieldErrors.categoryId && (
-                    <span className="field-error">{createFieldErrors.categoryId}</span>
+                    <span className="field-error">
+                      {createFieldErrors.categoryId}
+                    </span>
                   )}
                 </div>
 
@@ -757,7 +831,9 @@ export function RecurringPage() {
                     required
                   />
                   {createFieldErrors.description && (
-                    <span className="field-error">{createFieldErrors.description}</span>
+                    <span className="field-error">
+                      {createFieldErrors.description}
+                    </span>
                   )}
                 </div>
 
@@ -778,7 +854,9 @@ export function RecurringPage() {
                     required
                   />
                   {createFieldErrors.amount && (
-                    <span className="field-error">{createFieldErrors.amount}</span>
+                    <span className="field-error">
+                      {createFieldErrors.amount}
+                    </span>
                   )}
                 </div>
 
@@ -790,7 +868,9 @@ export function RecurringPage() {
                     id="rec-cadence"
                     className="field-select"
                     value={cadence}
-                    onChange={(e) => handleCadenceChange(e.target.value as RecurrenceCadence)}
+                    onChange={(e) =>
+                      handleCadenceChange(e.target.value as RecurrenceCadence)
+                    }
                     disabled={isCreating}
                   >
                     <option value="MONTHLY">Monthly</option>
@@ -801,7 +881,9 @@ export function RecurringPage() {
 
                 <div className="field">
                   <label htmlFor="rec-anchor" className="field-label">
-                    {cadence === "MONTHLY" ? "Day of month (1 – 31)" : "Day of week"}
+                    {cadence === "MONTHLY"
+                      ? "Day of month (1 – 31)"
+                      : "Day of week"}
                   </label>
                   {cadence === "MONTHLY" ? (
                     <input
@@ -830,7 +912,9 @@ export function RecurringPage() {
                     </select>
                   )}
                   {createFieldErrors.anchorDay && (
-                    <span className="field-error">{createFieldErrors.anchorDay}</span>
+                    <span className="field-error">
+                      {createFieldErrors.anchorDay}
+                    </span>
                   )}
                 </div>
 
@@ -849,7 +933,9 @@ export function RecurringPage() {
                     required
                   />
                   {createFieldErrors.startDate && (
-                    <span className="field-error">{createFieldErrors.startDate}</span>
+                    <span className="field-error">
+                      {createFieldErrors.startDate}
+                    </span>
                   )}
                 </div>
 
@@ -867,7 +953,9 @@ export function RecurringPage() {
                     aria-invalid={Boolean(createFieldErrors.endDate)}
                   />
                   {createFieldErrors.endDate && (
-                    <span className="field-error">{createFieldErrors.endDate}</span>
+                    <span className="field-error">
+                      {createFieldErrors.endDate}
+                    </span>
                   )}
                 </div>
               </div>

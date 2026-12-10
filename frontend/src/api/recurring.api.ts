@@ -73,7 +73,9 @@ export const recurringApi = {
     });
   },
 
-  create(input: CreateRecurringRuleInput): Promise<RecurringRuleEnvelopeResponse> {
+  create(
+    input: CreateRecurringRuleInput,
+  ): Promise<RecurringRuleEnvelopeResponse> {
     return apiRequest<RecurringRuleEnvelopeResponse>("/recurring-rules", {
       method: "POST",
       body: JSON.stringify(input),
@@ -82,7 +84,7 @@ export const recurringApi = {
 
   update(
     id: string,
-    input: UpdateRecurringRuleInput
+    input: UpdateRecurringRuleInput,
   ): Promise<RecurringRuleEnvelopeResponse> {
     return apiRequest<RecurringRuleEnvelopeResponse>(`/recurring-rules/${id}`, {
       method: "PATCH",
@@ -97,11 +99,14 @@ export const recurringApi = {
   },
 
   materialize(
-    input: MaterializeRecurringInput = {}
+    input: MaterializeRecurringInput = {},
   ): Promise<MaterializeRecurringResponse> {
-    return apiRequest<MaterializeRecurringResponse>("/recurring-rules/materialize", {
-      method: "POST",
-      body: JSON.stringify(input),
-    });
+    return apiRequest<MaterializeRecurringResponse>(
+      "/recurring-rules/materialize",
+      {
+        method: "POST",
+        body: JSON.stringify(input),
+      },
+    );
   },
 };

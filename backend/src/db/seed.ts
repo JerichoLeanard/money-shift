@@ -41,7 +41,12 @@ export async function seedDatabase(): Promise<void> {
       `INSERT INTO users (id, email, password_hash, currency_code)
        VALUES ($1, $2, $3, $4)
        ON CONFLICT (id) DO UPDATE SET password_hash = EXCLUDED.password_hash`,
-      [IDS.user, "demo@moneyshift.local", await bcrypt.hash("DemoPass123!", 12), "PHP"]
+      [
+        IDS.user,
+        "demo@moneyshift.local",
+        await bcrypt.hash("DemoPass123!", 12),
+        "PHP",
+      ],
     );
 
     // 2. Accounts (centavos: 2500000 = PHP 25,000.00; -500000 = -PHP 5,000.00 credit balance)
@@ -56,7 +61,7 @@ export async function seedDatabase(): Promise<void> {
         `INSERT INTO accounts (id, user_id, name, type, opening_balance_minor, current_balance_minor, is_liquid)
          VALUES ($1, $2, $3, $4, $5, $5, $6)
          ON CONFLICT (id) DO NOTHING`,
-        [id, IDS.user, name, type, openingMinor, isLiquid]
+        [id, IDS.user, name, type, openingMinor, isLiquid],
       );
     }
 
@@ -75,7 +80,7 @@ export async function seedDatabase(): Promise<void> {
         `INSERT INTO categories (id, user_id, name, kind, spending_class)
          VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (id) DO NOTHING`,
-        [id, IDS.user, name, kind, spendingClass]
+        [id, IDS.user, name, kind, spendingClass],
       );
     }
 
@@ -91,51 +96,246 @@ export async function seedDatabase(): Promise<void> {
         `INSERT INTO categorization_rules (id, user_id, match_keyword, category_id, priority)
          VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (id) DO NOTHING`,
-        [id, IDS.user, keyword, categoryId, priority]
+        [id, IDS.user, keyword, categoryId, priority],
       );
     }
 
     // 5. Recurring Rules (Rent uses anchor_day = 31 to test month-end clamping)
     const recurringRules = [
-      [IDS.recurring.salary, IDS.accounts.checking, IDS.categories.salary, "INCOME", 3000000, "Monthly Salary", "MONTHLY", 15, "2026-10-01"],
-      [IDS.recurring.rent, IDS.accounts.checking, IDS.categories.rent, "EXPENSE", 1200000, "Apartment Rent", "MONTHLY", 31, "2026-10-01"],
-      [IDS.recurring.utilities, IDS.accounts.checking, IDS.categories.utilities, "EXPENSE", 350000, "Meralco Electricity", "MONTHLY", 20, "2026-10-01"],
+      [
+        IDS.recurring.salary,
+        IDS.accounts.checking,
+        IDS.categories.salary,
+        "INCOME",
+        3000000,
+        "Monthly Salary",
+        "MONTHLY",
+        15,
+        "2026-10-01",
+      ],
+      [
+        IDS.recurring.rent,
+        IDS.accounts.checking,
+        IDS.categories.rent,
+        "EXPENSE",
+        1200000,
+        "Apartment Rent",
+        "MONTHLY",
+        31,
+        "2026-10-01",
+      ],
+      [
+        IDS.recurring.utilities,
+        IDS.accounts.checking,
+        IDS.categories.utilities,
+        "EXPENSE",
+        350000,
+        "Meralco Electricity",
+        "MONTHLY",
+        20,
+        "2026-10-01",
+      ],
     ] as const;
 
-    for (const [id, accountId, categoryId, type, amountMinor, desc, cadence, anchorDay, startDate] of recurringRules) {
+    for (const [
+      id,
+      accountId,
+      categoryId,
+      type,
+      amountMinor,
+      desc,
+      cadence,
+      anchorDay,
+      startDate,
+    ] of recurringRules) {
       await client.query(
         `INSERT INTO recurring_rules (
            id, user_id, account_id, category_id, type, amount_minor, description, cadence, anchor_day, start_date
          )
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          ON CONFLICT (id) DO NOTHING`,
-        [id, IDS.user, accountId, categoryId, type, amountMinor, desc, cadence, anchorDay, startDate]
+        [
+          id,
+          IDS.user,
+          accountId,
+          categoryId,
+          type,
+          amountMinor,
+          desc,
+          cadence,
+          anchorDay,
+          startDate,
+        ],
       );
     }
 
     // 6. Historical Transactions (Oct-Nov 2026 + paired internal transfer Checking -> Savings)
     const transactions = [
       // October 2026 recurring bills & salary
-      ["66666666-6666-4666-8666-666666666601", IDS.accounts.checking, IDS.categories.salary, "INCOME", 3000000, null, "ACME CORP PAYROLL", "acme corp payroll", "2026-10-15", IDS.recurring.salary, "2026-10-15"],
-      ["66666666-6666-4666-8666-666666666602", IDS.accounts.checking, IDS.categories.utilities, "EXPENSE", 350000, null, "MERALCO BILL PAY", "meralco bill pay", "2026-10-20", IDS.recurring.utilities, "2026-10-20"],
-      ["66666666-6666-4666-8666-666666666603", IDS.accounts.checking, IDS.categories.rent, "EXPENSE", 1200000, null, "APARTMENT RENT OCT", "apartment rent oct", "2026-10-31", IDS.recurring.rent, "2026-10-31"],
+      [
+        "66666666-6666-4666-8666-666666666601",
+        IDS.accounts.checking,
+        IDS.categories.salary,
+        "INCOME",
+        3000000,
+        null,
+        "ACME CORP PAYROLL",
+        "acme corp payroll",
+        "2026-10-15",
+        IDS.recurring.salary,
+        "2026-10-15",
+      ],
+      [
+        "66666666-6666-4666-8666-666666666602",
+        IDS.accounts.checking,
+        IDS.categories.utilities,
+        "EXPENSE",
+        350000,
+        null,
+        "MERALCO BILL PAY",
+        "meralco bill pay",
+        "2026-10-20",
+        IDS.recurring.utilities,
+        "2026-10-20",
+      ],
+      [
+        "66666666-6666-4666-8666-666666666603",
+        IDS.accounts.checking,
+        IDS.categories.rent,
+        "EXPENSE",
+        1200000,
+        null,
+        "APARTMENT RENT OCT",
+        "apartment rent oct",
+        "2026-10-31",
+        IDS.recurring.rent,
+        "2026-10-31",
+      ],
 
       // November 2026 variable essentials, luxury spending, recurring bills, and transfer
-      ["66666666-6666-4666-8666-666666666604", IDS.accounts.checking, IDS.categories.groceries, "EXPENSE", 450000, null, "PUREGOLD SUPERMARKET", "puregold supermarket", "2026-11-05", null, null],
-      ["66666666-6666-4666-8666-666666666605", IDS.accounts.checking, IDS.categories.dining, "EXPENSE", 180000, null, "SAMGYUPSAL DINNER", "samgyupsal dinner", "2026-11-12", null, null],
-      ["66666666-6666-4666-8666-666666666606", IDS.accounts.checking, IDS.categories.salary, "INCOME", 3000000, null, "ACME CORP PAYROLL", "acme corp payroll", "2026-11-15", IDS.recurring.salary, "2026-11-15"],
-      ["66666666-6666-4666-8666-666666666607", IDS.accounts.credit, IDS.categories.gaming, "EXPENSE", 250000, null, "STEAM GAMES STORE", "steam games store", "2026-11-18", null, null],
-      ["66666666-6666-4666-8666-666666666608", IDS.accounts.checking, IDS.categories.utilities, "EXPENSE", 350000, null, "MERALCO BILL PAY", "meralco bill pay", "2026-11-20", IDS.recurring.utilities, "2026-11-20"],
+      [
+        "66666666-6666-4666-8666-666666666604",
+        IDS.accounts.checking,
+        IDS.categories.groceries,
+        "EXPENSE",
+        450000,
+        null,
+        "PUREGOLD SUPERMARKET",
+        "puregold supermarket",
+        "2026-11-05",
+        null,
+        null,
+      ],
+      [
+        "66666666-6666-4666-8666-666666666605",
+        IDS.accounts.checking,
+        IDS.categories.dining,
+        "EXPENSE",
+        180000,
+        null,
+        "SAMGYUPSAL DINNER",
+        "samgyupsal dinner",
+        "2026-11-12",
+        null,
+        null,
+      ],
+      [
+        "66666666-6666-4666-8666-666666666606",
+        IDS.accounts.checking,
+        IDS.categories.salary,
+        "INCOME",
+        3000000,
+        null,
+        "ACME CORP PAYROLL",
+        "acme corp payroll",
+        "2026-11-15",
+        IDS.recurring.salary,
+        "2026-11-15",
+      ],
+      [
+        "66666666-6666-4666-8666-666666666607",
+        IDS.accounts.credit,
+        IDS.categories.gaming,
+        "EXPENSE",
+        250000,
+        null,
+        "STEAM GAMES STORE",
+        "steam games store",
+        "2026-11-18",
+        null,
+        null,
+      ],
+      [
+        "66666666-6666-4666-8666-666666666608",
+        IDS.accounts.checking,
+        IDS.categories.utilities,
+        "EXPENSE",
+        350000,
+        null,
+        "MERALCO BILL PAY",
+        "meralco bill pay",
+        "2026-11-20",
+        IDS.recurring.utilities,
+        "2026-11-20",
+      ],
 
       // Paired Transfer: PHP 5,000.00 Checking -> Savings (category_id is NULL)
-      ["66666666-6666-4666-8666-666666666609", IDS.accounts.checking, null, "TRANSFER_OUT", 500000, IDS.transferGroup, "Transfer to Maya Savings", "transfer to maya savings", "2026-11-25", null, null],
-      ["66666666-6666-4666-8666-666666666610", IDS.accounts.savings, null, "TRANSFER_IN", 500000, IDS.transferGroup, "Transfer from BPI Checking", "transfer from bpi checking", "2026-11-25", null, null],
+      [
+        "66666666-6666-4666-8666-666666666609",
+        IDS.accounts.checking,
+        null,
+        "TRANSFER_OUT",
+        500000,
+        IDS.transferGroup,
+        "Transfer to Maya Savings",
+        "transfer to maya savings",
+        "2026-11-25",
+        null,
+        null,
+      ],
+      [
+        "66666666-6666-4666-8666-666666666610",
+        IDS.accounts.savings,
+        null,
+        "TRANSFER_IN",
+        500000,
+        IDS.transferGroup,
+        "Transfer from BPI Checking",
+        "transfer from bpi checking",
+        "2026-11-25",
+        null,
+        null,
+      ],
 
       // November Rent clamped from anchor_day 31 -> Nov 30
-      ["66666666-6666-4666-8666-666666666611", IDS.accounts.checking, IDS.categories.rent, "EXPENSE", 1200000, null, "APARTMENT RENT NOV", "apartment rent nov", "2026-11-30", IDS.recurring.rent, "2026-11-30"],
+      [
+        "66666666-6666-4666-8666-666666666611",
+        IDS.accounts.checking,
+        IDS.categories.rent,
+        "EXPENSE",
+        1200000,
+        null,
+        "APARTMENT RENT NOV",
+        "apartment rent nov",
+        "2026-11-30",
+        IDS.recurring.rent,
+        "2026-11-30",
+      ],
     ] as const;
 
-    for (const [id, accountId, categoryId, type, amountMinor, transferGroupId, merchantRaw, merchantNorm, occurredOn, ruleId, occDate] of transactions) {
+    for (const [
+      id,
+      accountId,
+      categoryId,
+      type,
+      amountMinor,
+      transferGroupId,
+      merchantRaw,
+      merchantNorm,
+      occurredOn,
+      ruleId,
+      occDate,
+    ] of transactions) {
       await client.query(
         `INSERT INTO transactions (
            id, user_id, account_id, category_id, type, amount_minor,
@@ -144,7 +344,20 @@ export async function seedDatabase(): Promise<void> {
          )
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
          ON CONFLICT (id) DO NOTHING`,
-        [id, IDS.user, accountId, categoryId, type, amountMinor, transferGroupId, merchantRaw, merchantNorm, occurredOn, ruleId, occDate]
+        [
+          id,
+          IDS.user,
+          accountId,
+          categoryId,
+          type,
+          amountMinor,
+          transferGroupId,
+          merchantRaw,
+          merchantNorm,
+          occurredOn,
+          ruleId,
+          occDate,
+        ],
       );
     }
 
@@ -162,13 +375,23 @@ export async function seedDatabase(): Promise<void> {
          WHERE t.account_id = a.id
        ), 0)
        WHERE a.user_id = $1`,
-      [IDS.user]
+      [IDS.user],
     );
 
     // 8. Monthly Budget Caps for 2026-11
     const budgets = [
-      ["77777777-7777-4777-8777-777777777701", IDS.categories.dining, "2026-11", 200000],
-      ["77777777-7777-4777-8777-777777777702", IDS.categories.gaming, "2026-11", 200000],
+      [
+        "77777777-7777-4777-8777-777777777701",
+        IDS.categories.dining,
+        "2026-11",
+        200000,
+      ],
+      [
+        "77777777-7777-4777-8777-777777777702",
+        IDS.categories.gaming,
+        "2026-11",
+        200000,
+      ],
     ] as const;
 
     for (const [id, categoryId, monthKey, limitMinor] of budgets) {
@@ -176,7 +399,7 @@ export async function seedDatabase(): Promise<void> {
         `INSERT INTO budget_caps (id, user_id, category_id, month_key, limit_minor)
          VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (id) DO NOTHING`,
-        [id, IDS.user, categoryId, monthKey, limitMinor]
+        [id, IDS.user, categoryId, monthKey, limitMinor],
       );
     }
 
@@ -192,11 +415,13 @@ export async function seedDatabase(): Promise<void> {
         "WARNING",
         "Gaming & Gadgets exceeded its PHP 2,000.00 cap for 2026-11 (spent PHP 2,500.00).",
         "budget:2026-11:gaming-gadgets",
-      ]
+      ],
     );
 
     await client.query("COMMIT");
-    console.log("[seed] Development dataset seeded and account balances reconciled.");
+    console.log(
+      "[seed] Development dataset seeded and account balances reconciled.",
+    );
   } catch (error) {
     await client.query("ROLLBACK");
     console.error("[seed] Failed; rolled back all changes.");

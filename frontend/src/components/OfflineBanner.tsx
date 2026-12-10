@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 export function OfflineBanner() {
   const [isOnline, setIsOnline] = useState<boolean>(() =>
-    typeof navigator !== "undefined" ? navigator.onLine : true
+    typeof navigator !== "undefined" ? navigator.onLine : true,
   );
 
   useEffect(() => {
@@ -27,7 +27,8 @@ export function OfflineBanner() {
       <div className="offline-banner-inner">
         <strong>Offline:</strong>
         <span>
-          Network connection unavailable. Live financial data cannot be refreshed and changes cannot be saved until you reconnect.
+          Network connection unavailable. Live financial data cannot be
+          refreshed and changes cannot be saved until you reconnect.
         </span>
       </div>
     </div>

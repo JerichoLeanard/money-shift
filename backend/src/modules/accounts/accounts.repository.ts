@@ -42,17 +42,20 @@ export const accountsRepository = {
        FROM accounts
        WHERE user_id = $1
        ORDER BY created_at ASC, name ASC`,
-      [userId]
+      [userId],
     );
     return result.rows.map(toAccountDto);
   },
 
-  async findByIdAndUser(id: string, userId: string): Promise<AccountDto | null> {
+  async findByIdAndUser(
+    id: string,
+    userId: string,
+  ): Promise<AccountDto | null> {
     const result = await pool.query<AccountDbRow>(
       `SELECT id, user_id, name, type, opening_balance_minor, current_balance_minor, is_liquid, created_at
        FROM accounts
        WHERE id = $1 AND user_id = $2`,
-      [id, userId]
+      [id, userId],
     );
     return result.rows[0] ? toAccountDto(result.rows[0]) : null;
   },
@@ -68,7 +71,13 @@ export const accountsRepository = {
       `INSERT INTO accounts (user_id, name, type, opening_balance_minor, current_balance_minor, is_liquid)
        VALUES ($1, $2, $3, $4, $4, $5)
        RETURNING id, user_id, name, type, opening_balance_minor, current_balance_minor, is_liquid, created_at`,
-      [params.userId, params.name, params.type, params.openingBalanceMinor, params.isLiquid]
+      [
+        params.userId,
+        params.name,
+        params.type,
+        params.openingBalanceMinor,
+        params.isLiquid,
+      ],
     );
     return toAccountDto(result.rows[0]);
   },
@@ -85,7 +94,7 @@ export const accountsRepository = {
            is_liquid = COALESCE($2, is_liquid)
        WHERE id = $3 AND user_id = $4
        RETURNING id, user_id, name, type, opening_balance_minor, current_balance_minor, is_liquid, created_at`,
-      [params.name ?? null, params.isLiquid ?? null, params.id, params.userId]
+      [params.name ?? null, params.isLiquid ?? null, params.id, params.userId],
     );
     return result.rows[0] ? toAccountDto(result.rows[0]) : null;
   },

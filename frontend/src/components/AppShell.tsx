@@ -30,7 +30,7 @@ export function AppShell() {
     NAV_ITEMS.find((item) =>
       item.end
         ? location.pathname === item.to
-        : location.pathname.startsWith(item.to)
+        : location.pathname.startsWith(item.to),
     ) ?? NAV_ITEMS[0];
 
   useEffect(() => {
@@ -114,11 +114,7 @@ export function AppShell() {
               Ledger currency: {user?.currency_code ?? "PHP"}
             </div>
           </div>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={logout}
-          >
+          <button type="button" className="btn btn-secondary" onClick={logout}>
             Sign out
           </button>
         </div>

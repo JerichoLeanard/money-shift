@@ -87,16 +87,19 @@ export const recurringRepository = {
       `${SELECT_RULE_WITH_JOINS}
        WHERE r.user_id = $1
        ORDER BY r.is_active DESC, r.type ASC, r.anchor_day ASC, r.description ASC`,
-      [userId]
+      [userId],
     );
     return result.rows.map(toRecurringRuleDto);
   },
 
-  async findByIdAndUser(id: string, userId: string): Promise<RecurringRuleDto | null> {
+  async findByIdAndUser(
+    id: string,
+    userId: string,
+  ): Promise<RecurringRuleDto | null> {
     const result = await pool.query<RecurringRuleDbRow>(
       `${SELECT_RULE_WITH_JOINS}
        WHERE r.id = $1 AND r.user_id = $2`,
-      [id, userId]
+      [id, userId],
     );
     return result.rows[0] ? toRecurringRuleDto(result.rows[0]) : null;
   },
@@ -152,7 +155,7 @@ export const recurringRepository = {
         params.anchorDay,
         params.startDate,
         params.endDate,
-      ]
+      ],
     );
     return toRecurringRuleDto(result.rows[0]);
   },
@@ -206,7 +209,7 @@ export const recurringRepository = {
         params.isActive ?? null,
         params.id,
         params.userId,
-      ]
+      ],
     );
     return result.rows[0] ? toRecurringRuleDto(result.rows[0]) : null;
   },
@@ -214,12 +217,15 @@ export const recurringRepository = {
   async delete(id: string, userId: string): Promise<boolean> {
     const result = await pool.query(
       `DELETE FROM recurring_rules WHERE id = $1 AND user_id = $2`,
-      [id, userId]
+      [id, userId],
     );
     return (result.rowCount ?? 0) > 0;
   },
 
-  async listActiveByUser(client: PoolClient, userId: string): Promise<ActiveRuleRow[]> {
+  async listActiveByUser(
+    client: PoolClient,
+    userId: string,
+  ): Promise<ActiveRuleRow[]> {
     const result = await client.query<{
       id: string;
       account_id: string;
@@ -248,9 +254,12 @@ export const recurringRepository = {
        FROM recurring_rules
        WHERE user_id = $1 AND is_active = TRUE
        ORDER BY id ASC`,
-      [userId]
+      [userId],
     );
-    return result.rows.map((r) => ({ ...r, amount_minor: Number(r.amount_minor) }));
+    return result.rows.map((r) => ({
+      ...r,
+      amount_minor: Number(r.amount_minor),
+    }));
   },
 
   async insertRecurringTransaction(
@@ -265,7 +274,7 @@ export const recurringRepository = {
       merchantNormalized: string;
       recurringRuleId: string;
       occurrenceDate: string;
-    }
+    },
   ): Promise<boolean> {
     const result = await client.query(
       `INSERT INTO transactions (
@@ -287,7 +296,7 @@ export const recurringRepository = {
         params.merchantNormalized,
         params.occurrenceDate,
         params.recurringRuleId,
-      ]
+      ],
     );
     return (result.rowCount ?? 0) > 0;
   },

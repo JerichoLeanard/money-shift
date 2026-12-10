@@ -51,7 +51,7 @@ export const updateRecurringRuleSchema = z
       data.isActive !== undefined,
     {
       message: "Provide at least one field to update",
-    }
+    },
   );
 
 export const materializeRecurringSchema = z
@@ -61,6 +61,12 @@ export const materializeRecurringSchema = z
   .optional()
   .default({});
 
-export type CreateRecurringRuleInput = z.infer<typeof createRecurringRuleSchema>;
-export type UpdateRecurringRuleInput = z.infer<typeof updateRecurringRuleSchema>;
-export type MaterializeRecurringInput = z.infer<typeof materializeRecurringSchema>;
+export type CreateRecurringRuleInput = z.infer<
+  typeof createRecurringRuleSchema
+>;
+export type UpdateRecurringRuleInput = z.infer<
+  typeof updateRecurringRuleSchema
+>;
+export type MaterializeRecurringInput = z.infer<
+  typeof materializeRecurringSchema
+>;

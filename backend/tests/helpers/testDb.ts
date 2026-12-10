@@ -4,11 +4,13 @@ import { runMigrations } from "../../src/db/migrate";
 const EXPECTED_TEST_DB = "moneyshift_test";
 
 export async function assertConnectedToTestDb(): Promise<void> {
-  const result = await pool.query<{ db_name: string }>("SELECT current_database() AS db_name");
+  const result = await pool.query<{ db_name: string }>(
+    "SELECT current_database() AS db_name",
+  );
   const actualDb = result.rows[0]?.db_name;
   if (actualDb !== EXPECTED_TEST_DB) {
     throw new Error(
-      `Refusing to run integration tests against '${actualDb}'. Expected '${EXPECTED_TEST_DB}'.`
+      `Refusing to run integration tests against '${actualDb}'. Expected '${EXPECTED_TEST_DB}'.`,
     );
   }
 }

@@ -49,7 +49,9 @@ export function ForecastChart({
   const activeBase = baselineProjections[safeIndex];
   const activeSim = simulatedProjections?.[safeIndex] ?? null;
 
-  const allValues: number[] = baselineProjections.map((p) => p.endingBalanceMinor);
+  const allValues: number[] = baselineProjections.map(
+    (p) => p.endingBalanceMinor,
+  );
   if (simulatedProjections) {
     for (const p of simulatedProjections) {
       allValues.push(p.endingBalanceMinor);
@@ -132,7 +134,10 @@ export function ForecastChart({
                   : "tabular-nums"
               }
             >
-              {formatMinorToCurrency(activeBase.endingBalanceMinor, currencyCode)}
+              {formatMinorToCurrency(
+                activeBase.endingBalanceMinor,
+                currencyCode,
+              )}
             </strong>
           </span>
 
@@ -147,7 +152,10 @@ export function ForecastChart({
                       : "tabular-nums"
                   }
                 >
-                  {formatMinorToCurrency(activeSim.endingBalanceMinor, currencyCode)}
+                  {formatMinorToCurrency(
+                    activeSim.endingBalanceMinor,
+                    currencyCode,
+                  )}
                 </strong>
               </span>
 
@@ -156,7 +164,7 @@ export function ForecastChart({
                 {(() => {
                   const delta = subtractMinorUnits(
                     activeSim.endingBalanceMinor,
-                    activeBase.endingBalanceMinor
+                    activeBase.endingBalanceMinor,
                   );
                   return (
                     <strong
@@ -193,7 +201,10 @@ export function ForecastChart({
           <desc id="forecast-chart-desc">
             Line chart comparing projected baseline ending liquid balance across{" "}
             {baselineProjections.length} months
-            {simulatedProjections ? " against the simulated What-If trajectory" : ""}.
+            {simulatedProjections
+              ? " against the simulated What-If trajectory"
+              : ""}
+            .
           </desc>
 
           {/* Horizontal Grid Lines & Y-Axis Labels */}
@@ -293,12 +304,12 @@ export function ForecastChart({
                 role="button"
                 aria-label={`Inspect ${point.monthKey}: Baseline ${formatMinorToCurrency(
                   point.endingBalanceMinor,
-                  currencyCode
+                  currencyCode,
                 )}${
                   simPoint
                     ? `, Simulated ${formatMinorToCurrency(
                         simPoint.endingBalanceMinor,
-                        currencyCode
+                        currencyCode,
                       )}`
                     : ""
                 }`}
@@ -328,7 +339,9 @@ export function ForecastChart({
                     textAnchor="middle"
                     fontSize="12"
                     fontWeight={isSelected ? "600" : "400"}
-                    fill={isSelected ? "var(--ink-primary)" : "var(--ink-secondary)"}
+                    fill={
+                      isSelected ? "var(--ink-primary)" : "var(--ink-secondary)"
+                    }
                     style={{ fontVariantNumeric: "tabular-nums" }}
                   >
                     {point.monthKey}

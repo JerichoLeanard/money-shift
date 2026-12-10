@@ -16,7 +16,7 @@ export const authRepository = {
       `SELECT id, email, password_hash, currency_code, created_at
        FROM users
        WHERE email = $1`,
-      [email]
+      [email],
     );
     return result.rows[0] ?? null;
   },
@@ -26,7 +26,7 @@ export const authRepository = {
       `SELECT id, email, currency_code, created_at
        FROM users
        WHERE id = $1`,
-      [id]
+      [id],
     );
     return result.rows[0] ?? null;
   },
@@ -40,18 +40,21 @@ export const authRepository = {
       `INSERT INTO users (email, password_hash, currency_code)
        VALUES ($1, $2, $3)
        RETURNING id, email, currency_code, created_at`,
-      [params.email, params.passwordHash, params.currencyCode]
+      [params.email, params.passwordHash, params.currencyCode],
     );
     return result.rows[0];
   },
 
-  async updateCurrency(userId: string, currencyCode: string): Promise<PublicUserRecord | null> {
+  async updateCurrency(
+    userId: string,
+    currencyCode: string,
+  ): Promise<PublicUserRecord | null> {
     const result = await pool.query<PublicUserRecord>(
       `UPDATE users
        SET currency_code = $1
        WHERE id = $2
        RETURNING id, email, currency_code, created_at`,
-      [currencyCode, userId]
+      [currencyCode, userId],
     );
     return result.rows[0] ?? null;
   },

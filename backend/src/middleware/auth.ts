@@ -8,11 +8,9 @@ export interface AuthenticatedUser {
   email: string;
 }
 
-declare global {
-  namespace Express {
-    interface Request {
-      user?: AuthenticatedUser;
-    }
+declare module "express-serve-static-core" {
+  interface Request {
+    user?: AuthenticatedUser;
   }
 }
 
@@ -21,7 +19,11 @@ interface JwtTokenPayload {
   email?: string;
 }
 
-export function requireAuth(req: Request, _res: Response, next: NextFunction): void {
+export function requireAuth(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): void {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     next(new UnauthorizedError("Missing or malformed Authorization header"));

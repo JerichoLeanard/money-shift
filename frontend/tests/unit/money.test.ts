@@ -20,10 +20,18 @@ describe("frontend money utilities (NFR-01 exact integer precision)", () => {
 
     it("throws on floating-point numbers, unsafe integers, and non-integer strings", () => {
       expect(() => toBigIntMinor(19.99)).toThrow(RangeError);
-      expect(() => toBigIntMinor(Number.MAX_SAFE_INTEGER + 1)).toThrow(RangeError);
-      expect(() => toBigIntMinor("12.34")).toThrow("Invalid integer minor-unit string");
-      expect(() => toBigIntMinor("abc")).toThrow("Invalid integer minor-unit string");
-      expect(() => toBigIntMinor("")).toThrow("Invalid integer minor-unit string");
+      expect(() => toBigIntMinor(Number.MAX_SAFE_INTEGER + 1)).toThrow(
+        RangeError,
+      );
+      expect(() => toBigIntMinor("12.34")).toThrow(
+        "Invalid integer minor-unit string",
+      );
+      expect(() => toBigIntMinor("abc")).toThrow(
+        "Invalid integer minor-unit string",
+      );
+      expect(() => toBigIntMinor("")).toThrow(
+        "Invalid integer minor-unit string",
+      );
     });
   });
 
@@ -37,14 +45,22 @@ describe("frontend money utilities (NFR-01 exact integer precision)", () => {
     });
 
     it("supports explicit plus signs on positive deltas without prefixing zero", () => {
-      expect(formatMinorToCurrency(125000, "PHP", { showPlusSign: true })).toBe("+₱1,250.00");
-      expect(formatMinorToCurrency(0, "PHP", { showPlusSign: true })).toBe("₱0.00");
-      expect(formatMinorToCurrency(-5000, "PHP", { showPlusSign: true })).toBe("-₱50.00");
+      expect(formatMinorToCurrency(125000, "PHP", { showPlusSign: true })).toBe(
+        "+₱1,250.00",
+      );
+      expect(formatMinorToCurrency(0, "PHP", { showPlusSign: true })).toBe(
+        "₱0.00",
+      );
+      expect(formatMinorToCurrency(-5000, "PHP", { showPlusSign: true })).toBe(
+        "-₱50.00",
+      );
     });
 
     it("formats bigints exceeding Number.MAX_SAFE_INTEGER without precision loss", () => {
       const hugeCentavos = MAX_SAFE_BIGINT + 100n; // 90,071,992,547,410.91
-      expect(formatMinorToCurrency(hugeCentavos, "PHP")).toBe("₱90,071,992,547,410.91");
+      expect(formatMinorToCurrency(hugeCentavos, "PHP")).toBe(
+        "₱90,071,992,547,410.91",
+      );
     });
 
     it("resolves ISO currency symbols and falls back safely for unknown codes", () => {

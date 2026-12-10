@@ -17,7 +17,7 @@ export const forecastRepository = {
         `SELECT COALESCE(SUM(current_balance_minor), 0)::TEXT AS liquid_minor
          FROM accounts
          WHERE user_id = $1 AND is_liquid = TRUE`,
-        [userId]
+        [userId],
       ),
       pool.query<{
         id: string;
@@ -40,7 +40,7 @@ export const forecastRepository = {
            is_active
          FROM recurring_rules
          WHERE user_id = $1 AND is_active = TRUE`,
-        [userId]
+        [userId],
       ),
       // Compute rolling average over up to the 3 most recent months of non-recurring expenses
       pool.query<{
@@ -60,13 +60,19 @@ export const forecastRepository = {
          GROUP BY TO_CHAR(t.occurred_on, 'YYYY-MM')
          ORDER BY month_key DESC
          LIMIT 3`,
-        [userId]
+        [userId],
       ),
     ]);
 
     const historicalMonthsUsed = historyRes.rows.length;
-    const totalEssential = historyRes.rows.reduce((s, r) => s + Number(r.essential_minor), 0);
-    const totalLuxury = historyRes.rows.reduce((s, r) => s + Number(r.luxury_minor), 0);
+    const totalEssential = historyRes.rows.reduce(
+      (s, r) => s + Number(r.essential_minor),
+      0,
+    );
+    const totalLuxury = historyRes.rows.reduce(
+      (s, r) => s + Number(r.luxury_minor),
+      0,
+    );
 
     return {
       liquidBalanceMinor: Number(liquidRes.rows[0]?.liquid_minor ?? 0),
@@ -81,9 +87,13 @@ export const forecastRepository = {
         isActive: r.is_active,
       })),
       avgVariableEssentialMinor:
-        historicalMonthsUsed > 0 ? Math.round(totalEssential / historicalMonthsUsed) : 0,
+        historicalMonthsUsed > 0
+          ? Math.round(totalEssential / historicalMonthsUsed)
+          : 0,
       avgVariableLuxuryMinor:
-        historicalMonthsUsed > 0 ? Math.round(totalLuxury / historicalMonthsUsed) : 0,
+        historicalMonthsUsed > 0
+          ? Math.round(totalLuxury / historicalMonthsUsed)
+          : 0,
       historicalMonthsUsed,
     };
   },

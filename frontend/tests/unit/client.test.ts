@@ -35,7 +35,7 @@ describe("frontend typed API client (src/api/client.ts)", () => {
       new Response(JSON.stringify({ ok: true }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
-      })
+      }),
     );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -46,7 +46,10 @@ describe("frontend typed API client (src/api/client.ts)", () => {
 
     expect(data).toEqual({ ok: true });
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [calledUrl, calledInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const [calledUrl, calledInit] = fetchMock.mock.calls[0] as [
+      string,
+      RequestInit,
+    ];
     expect(calledUrl).toBe("/api/v1/accounts");
     const headers = calledInit.headers as Headers;
     expect(headers.get("Authorization")).toBe("Bearer jwt-test-token");
@@ -59,12 +62,16 @@ describe("frontend typed API client (src/api/client.ts)", () => {
       new Response(JSON.stringify({ imported: 2, skippedDuplicates: 0 }), {
         status: 201,
         headers: { "Content-Type": "application/json" },
-      })
+      }),
     );
     vi.stubGlobal("fetch", fetchMock);
 
     const formData = new FormData();
-    formData.append("file", new Blob(["date,amount,merchant\n"], { type: "text/csv" }), "test.csv");
+    formData.append(
+      "file",
+      new Blob(["date,amount,merchant\n"], { type: "text/csv" }),
+      "test.csv",
+    );
 
     await apiRequest("/accounts/acc-1/import-csv", {
       method: "POST",
@@ -78,10 +85,14 @@ describe("frontend typed API client (src/api/client.ts)", () => {
   });
 
   it("returns undefined on 204 No Content without attempting JSON parsing", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 204 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    const res = await apiRequest<void>("/transactions/tx-1", { method: "DELETE" });
+    const res = await apiRequest<void>("/transactions/tx-1", {
+      method: "DELETE",
+    });
     expect(res).toBeUndefined();
   });
 
@@ -92,24 +103,37 @@ describe("frontend typed API client (src/api/client.ts)", () => {
           error: {
             code: "VALIDATION_ERROR",
             message: "Invalid CSV row detected",
-            details: [{ row: 3, field: "date", reason: "Invalid calendar date '2026-02-30'" }],
+            details: [
+              {
+                row: 3,
+                field: "date",
+                reason: "Invalid calendar date '2026-02-30'",
+              },
+            ],
           },
         }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
-      )
+        { status: 400, headers: { "Content-Type": "application/json" } },
+      ),
     );
     vi.stubGlobal("fetch", fetchValidation);
 
-    await expect(apiRequest("/accounts/acc-1/import-csv", { method: "POST" })).rejects.toMatchObject({
+    await expect(
+      apiRequest("/accounts/acc-1/import-csv", { method: "POST" }),
+    ).rejects.toMatchObject({
       name: "ApiClientError",
       status: 400,
       code: "VALIDATION_ERROR",
       message: "Invalid CSV row detected",
       isNetworkError: false,
-      details: [{ row: 3, field: "date", reason: "Invalid calendar date '2026-02-30'" }],
+      details: [
+        { row: 3, field: "date", reason: "Invalid calendar date '2026-02-30'" },
+      ],
     });
 
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(new TypeError("Failed to fetch")),
+    );
     await expect(apiRequest("/accounts")).rejects.toMatchObject({
       name: "ApiClientError",
       status: 0,
@@ -128,17 +152,20 @@ describe("frontend typed API client (src/api/client.ts)", () => {
         JSON.stringify({
           error: { code: "UNAUTHORIZED", message: "Invalid email or password" },
         }),
-        { status: 401, headers: { "Content-Type": "application/json" } }
-      )
+        { status: 401, headers: { "Content-Type": "application/json" } },
+      ),
     );
     vi.stubGlobal("fetch", loginFetchMock);
 
     await expect(
       apiRequest("/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email: "demo@moneyshift.local", password: "wrong" }),
+        body: JSON.stringify({
+          email: "demo@moneyshift.local",
+          password: "wrong",
+        }),
         skipAuth: true,
-      })
+      }),
     ).rejects.toMatchObject({
       name: "ApiClientError",
       status: 401,
@@ -150,8 +177,8 @@ describe("frontend typed API client (src/api/client.ts)", () => {
         JSON.stringify({
           error: { code: "UNAUTHORIZED", message: "Expired" },
         }),
-        { status: 401, headers: { "Content-Type": "application/json" } }
-      )
+        { status: 401, headers: { "Content-Type": "application/json" } },
+      ),
     );
     vi.stubGlobal("fetch", meFetchMock);
 

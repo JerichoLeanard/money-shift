@@ -12,7 +12,9 @@ describe("Security Hardening Controls", () => {
     expect(res.headers["x-powered-by"]).toBeUndefined();
     expect(res.headers["x-content-type-options"]).toBe("nosniff");
     expect(res.headers["x-frame-options"]).toBe("DENY");
-    expect(res.headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(res.headers["referrer-policy"]).toBe(
+      "strict-origin-when-cross-origin",
+    );
     expect(res.headers["x-request-id"]).toBeTruthy();
   });
 
@@ -22,7 +24,9 @@ describe("Security Hardening Controls", () => {
       .set("Origin", "http://localhost:5173");
 
     expect(allowed.status).toBe(200);
-    expect(allowed.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
+    expect(allowed.headers["access-control-allow-origin"]).toBe(
+      "http://localhost:5173",
+    );
 
     const blocked = await request(app)
       .get("/api/v1/health")
@@ -48,15 +52,24 @@ describe("Security Hardening Controls", () => {
       authRateLimitMax: 2,
     });
 
-    const payload = { email: "nobody@moneyshift.local", password: "WrongPassword123!" };
+    const payload = {
+      email: "nobody@moneyshift.local",
+      password: "WrongPassword123!",
+    };
 
-    const first = await request(rateLimitedApp).post("/api/v1/auth/login").send(payload);
+    const first = await request(rateLimitedApp)
+      .post("/api/v1/auth/login")
+      .send(payload);
     expect(first.status).toBe(401);
 
-    const second = await request(rateLimitedApp).post("/api/v1/auth/login").send(payload);
+    const second = await request(rateLimitedApp)
+      .post("/api/v1/auth/login")
+      .send(payload);
     expect(second.status).toBe(401);
 
-    const third = await request(rateLimitedApp).post("/api/v1/auth/login").send(payload);
+    const third = await request(rateLimitedApp)
+      .post("/api/v1/auth/login")
+      .send(payload);
     expect(third.status).toBe(429);
     expect(third.body.error.code).toBe("AUTH_RATE_LIMIT_EXCEEDED");
   });

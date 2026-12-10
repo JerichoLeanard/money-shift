@@ -14,7 +14,7 @@ const CURRENCY_OPTIONS = [
 export function SettingsPage() {
   const { user, updateCurrency } = useAuth();
   const [selectedCurrency, setSelectedCurrency] = useState(
-    user?.currency_code ?? "PHP"
+    user?.currency_code ?? "PHP",
   );
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -61,7 +61,9 @@ export function SettingsPage() {
             </div>
             <div className="detail-item">
               <div className="detail-label">Active Currency</div>
-              <div className="detail-value text-mono">{user?.currency_code}</div>
+              <div className="detail-value text-mono">
+                {user?.currency_code}
+              </div>
             </div>
             <div className="detail-item">
               <div className="detail-label">Account Created</div>
@@ -80,23 +82,39 @@ export function SettingsPage() {
 
         <section className="surface" aria-labelledby="currency-heading">
           <h2 id="currency-heading">Currency Preference</h2>
-          <p className="page-subtitle" style={{ marginBottom: "var(--space-4)" }}>
-            Changing currency updates how monetary minor units are formatted across Money Shift without altering stored integer values.
+          <p
+            className="page-subtitle"
+            style={{ marginBottom: "var(--space-4)" }}
+          >
+            Changing currency updates how monetary minor units are formatted
+            across Money Shift without altering stored integer values.
           </p>
 
           {statusMessage && (
-            <div className="banner banner-success" role="status" style={{ marginBottom: "var(--space-4)" }}>
+            <div
+              className="banner banner-success"
+              role="status"
+              style={{ marginBottom: "var(--space-4)" }}
+            >
               {statusMessage}
             </div>
           )}
 
           {errorMessage && (
-            <div className="banner banner-error" role="alert" style={{ marginBottom: "var(--space-4)" }}>
+            <div
+              className="banner banner-error"
+              role="alert"
+              style={{ marginBottom: "var(--space-4)" }}
+            >
               {errorMessage}
             </div>
           )}
 
-          <form className="form-stack" onSubmit={handleCurrencySubmit} style={{ maxWidth: "360px" }}>
+          <form
+            className="form-stack"
+            onSubmit={handleCurrencySubmit}
+            style={{ maxWidth: "360px" }}
+          >
             <div className="field">
               <label htmlFor="settings-currency" className="field-label">
                 Base currency

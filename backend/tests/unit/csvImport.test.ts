@@ -31,11 +31,26 @@ describe("csvImport domain engine", () => {
   describe("parseSignedDecimalToMinor", () => {
     it("parses signed decimals into exact integer centavos without floating-point drift", () => {
       // 0.29 * 100 and 1.15 * 100 produce imprecise IEEE-754 floats if computed naively
-      expect(parseSignedDecimalToMinor("-19.99")).toEqual({ type: "EXPENSE", amountMinor: 1999 });
-      expect(parseSignedDecimalToMinor("-0.29")).toEqual({ type: "EXPENSE", amountMinor: 29 });
-      expect(parseSignedDecimalToMinor("+1.15")).toEqual({ type: "INCOME", amountMinor: 115 });
-      expect(parseSignedDecimalToMinor("+1,250.5")).toEqual({ type: "INCOME", amountMinor: 125050 });
-      expect(parseSignedDecimalToMinor("300")).toEqual({ type: "INCOME", amountMinor: 30000 });
+      expect(parseSignedDecimalToMinor("-19.99")).toEqual({
+        type: "EXPENSE",
+        amountMinor: 1999,
+      });
+      expect(parseSignedDecimalToMinor("-0.29")).toEqual({
+        type: "EXPENSE",
+        amountMinor: 29,
+      });
+      expect(parseSignedDecimalToMinor("+1.15")).toEqual({
+        type: "INCOME",
+        amountMinor: 115,
+      });
+      expect(parseSignedDecimalToMinor("+1,250.5")).toEqual({
+        type: "INCOME",
+        amountMinor: 125050,
+      });
+      expect(parseSignedDecimalToMinor("300")).toEqual({
+        type: "INCOME",
+        amountMinor: 30000,
+      });
     });
 
     it("rejects zero, >2 decimal places, currency symbols, non-numeric input, and unsafe integers", () => {
@@ -88,7 +103,10 @@ describe("csvImport domain engine", () => {
         expect.objectContaining({ row: 1, field: "file" }),
       ]);
 
-      const missingCol = parseBankCsv("date,amount\n2026-03-01,-100.00", "acc-1");
+      const missingCol = parseBankCsv(
+        "date,amount\n2026-03-01,-100.00",
+        "acc-1",
+      );
       expect(missingCol.rows).toEqual([]);
       expect(missingCol.errors).toEqual([
         expect.objectContaining({ row: 1, field: "header" }),
@@ -131,7 +149,7 @@ describe("csvImport domain engine", () => {
 
       const resultA2 = parseBankCsv(csv, "acc-A");
       expect(resultA2.rows.map((r) => r.dedupeHash)).toEqual(
-        resultA1.rows.map((r) => r.dedupeHash)
+        resultA1.rows.map((r) => r.dedupeHash),
       );
 
       const resultB = parseBankCsv(csv, "acc-B");

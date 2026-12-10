@@ -12,12 +12,17 @@ function previousMonthKey(monthKey: string): string {
 
 export const budgetsService = {
   async upsertBudget(userId: string, input: UpsertBudgetInput) {
-    const category = await categoriesRepository.findCategoryByIdAndUser(input.categoryId, userId);
+    const category = await categoriesRepository.findCategoryByIdAndUser(
+      input.categoryId,
+      userId,
+    );
     if (!category) {
       throw new NotFoundError("Category not found");
     }
     if (category.kind !== "EXPENSE") {
-      throw new ValidationError("Budget caps can only be set on EXPENSE categories");
+      throw new ValidationError(
+        "Budget caps can only be set on EXPENSE categories",
+      );
     }
 
     const budget = await budgetsRepository.upsertBudget({
@@ -41,18 +46,30 @@ export const budgetsService = {
     ]);
 
     const totalExpenseMinor =
-      totals.essential_minor + totals.luxury_minor + totals.uncategorized_expense_minor;
+      totals.essential_minor +
+      totals.luxury_minor +
+      totals.uncategorized_expense_minor;
     const prevTotalExpenseMinor =
-      prevTotals.essential_minor + prevTotals.luxury_minor + prevTotals.uncategorized_expense_minor;
+      prevTotals.essential_minor +
+      prevTotals.luxury_minor +
+      prevTotals.uncategorized_expense_minor;
     const netSavingsMinor = totals.income_minor - totalExpenseMinor;
 
     const essentialSharePct =
-      totalExpenseMinor > 0 ? Math.round((totals.essential_minor / totalExpenseMinor) * 100) : 0;
+      totalExpenseMinor > 0
+        ? Math.round((totals.essential_minor / totalExpenseMinor) * 100)
+        : 0;
     const luxurySharePct =
-      totalExpenseMinor > 0 ? Math.round((totals.luxury_minor / totalExpenseMinor) * 100) : 0;
+      totalExpenseMinor > 0
+        ? Math.round((totals.luxury_minor / totalExpenseMinor) * 100)
+        : 0;
     const expenseMomChangePct =
       prevTotalExpenseMinor > 0
-        ? Math.round(((totalExpenseMinor - prevTotalExpenseMinor) / prevTotalExpenseMinor) * 100)
+        ? Math.round(
+            ((totalExpenseMinor - prevTotalExpenseMinor) /
+              prevTotalExpenseMinor) *
+              100,
+          )
         : null;
 
     const categories = [];
@@ -70,7 +87,11 @@ export const budgetsService = {
       }
 
       // FR-10/FR-11: Idempotently generate in-app threshold alerts
-      if (item.category_id && item.limit_minor && (status === "WARNING" || status === "EXCEEDED")) {
+      if (
+        item.category_id &&
+        item.limit_minor &&
+        (status === "WARNING" || status === "EXCEEDED")
+      ) {
         await alertsRepository.createIfNotExists({
           userId,
           type: status === "EXCEEDED" ? "BUDGET_EXCEEDED" : "BUDGET_WARNING",

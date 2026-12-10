@@ -22,13 +22,22 @@ export const listTransactionsQuerySchema = z.object({
 
 export const createTransactionSchema = z.object({
   accountId: z.string().uuid("Invalid accountId"),
-  categoryId: z.string().uuid("Invalid categoryId").nullable().optional().default(null),
+  categoryId: z
+    .string()
+    .uuid("Invalid categoryId")
+    .nullable()
+    .optional()
+    .default(null),
   type: z.enum(["INCOME", "EXPENSE"]),
   amountMinor: z
     .number()
     .int("Amount must be an integer in minor units (centavos)")
     .positive("Amount must be greater than zero"),
-  merchantRaw: z.string().trim().min(1, "Merchant or description is required").max(200),
+  merchantRaw: z
+    .string()
+    .trim()
+    .min(1, "Merchant or description is required")
+    .max(200),
   occurredOn: isoDateField,
 });
 

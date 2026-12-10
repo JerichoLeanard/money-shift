@@ -41,7 +41,7 @@ export function createApp(options: CreateAppOptions = {}) {
       },
       frameguard: { action: "deny" },
       referrerPolicy: { policy: "strict-origin-when-cross-origin" },
-    })
+    }),
   );
 
   app.use(
@@ -62,12 +62,13 @@ export function createApp(options: CreateAppOptions = {}) {
       allowedHeaders: ["Content-Type", "Authorization", "X-Request-Id"],
       exposedHeaders: ["X-Request-Id", "RateLimit", "RateLimit-Policy"],
       maxAge: 600,
-    })
+    }),
   );
 
   app.use(express.json({ limit: "1mb" }));
 
-  const skipRateLimit = () => env.nodeEnv === "test" && !options.enableRateLimitInTest;
+  const skipRateLimit = () =>
+    env.nodeEnv === "test" && !options.enableRateLimitInTest;
 
   const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -92,7 +93,8 @@ export function createApp(options: CreateAppOptions = {}) {
     message: {
       error: {
         code: "AUTH_RATE_LIMIT_EXCEEDED",
-        message: "Too many authentication attempts. Please try again in 15 minutes.",
+        message:
+          "Too many authentication attempts. Please try again in 15 minutes.",
       },
     },
   });

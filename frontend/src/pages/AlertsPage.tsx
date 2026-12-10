@@ -96,7 +96,7 @@ export function AlertsPage() {
 
   const visibleAlerts = useMemo(
     () => (filter === "unread" ? alerts.filter((a) => !a.is_read) : alerts),
-    [alerts, filter]
+    [alerts, filter],
   );
 
   async function handleMarkAsRead(alertId: string) {
@@ -106,7 +106,7 @@ export function AlertsPage() {
     try {
       const res = await alertsApi.markAsRead(alertId);
       setAlerts((prev) =>
-        prev.map((item) => (item.id === alertId ? res.alert : item))
+        prev.map((item) => (item.id === alertId ? res.alert : item)),
       );
       setUnreadCount((prev) => Math.max(0, prev - 1));
     } catch (err: unknown) {
@@ -126,7 +126,8 @@ export function AlertsPage() {
         <div>
           <h1>Alerts</h1>
           <p className="page-subtitle">
-            Automated budget threshold notifications and cashflow runway warnings.
+            Automated budget threshold notifications and cashflow runway
+            warnings.
           </p>
         </div>
 
@@ -155,7 +156,8 @@ export function AlertsPage() {
           <div>
             <h2 id="alerts-feed-heading">Alert Feed</h2>
             <p className="page-subtitle">
-              Duplicate alerts for the same monthly threshold event are deduplicated automatically.
+              Duplicate alerts for the same monthly threshold event are
+              deduplicated automatically.
             </p>
           </div>
           <button
@@ -201,7 +203,9 @@ export function AlertsPage() {
         {!isLoading && !loadError && visibleAlerts.length === 0 && (
           <div className="empty-state">
             <div className="empty-state-title">
-              {filter === "unread" ? "No unread alerts" : "No alerts recorded yet"}
+              {filter === "unread"
+                ? "No unread alerts"
+                : "No alerts recorded yet"}
             </div>
             <p className="empty-state-body">
               {filter === "unread"
@@ -227,7 +231,9 @@ export function AlertsPage() {
                   <div style={{ flex: 1, minWidth: "240px" }}>
                     <div className="alert-meta">
                       <span className={sev.badgeClass}>{sev.label}</span>
-                      <span className="badge">{formatAlertTypeLabel(alert.type)}</span>
+                      <span className="badge">
+                        {formatAlertTypeLabel(alert.type)}
+                      </span>
                       <span className="field-hint tabular-nums">
                         {formatAlertTimestamp(alert.created_at)}
                       </span>

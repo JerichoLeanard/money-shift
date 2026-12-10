@@ -22,11 +22,11 @@ export const authController = {
     res.status(200).json(result);
   },
   async updateCurrency(req: Request, res: Response): Promise<void> {
-  if (!req.user) {
-    throw new UnauthorizedError();
-  }
-  const { currencyCode } = req.body as UpdateCurrencyInput;
-  const result = await authService.updateCurrency(req.user.id, currencyCode);
-  res.status(200).json(result);
+    if (!req.user) {
+      throw new UnauthorizedError();
+    }
+    const { currencyCode } = req.body as UpdateCurrencyInput;
+    const result = await authService.updateCurrency(req.user.id, currencyCode);
+    res.status(200).json(result);
   },
 };

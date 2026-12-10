@@ -24,17 +24,20 @@ export const categoriesRepository = {
        FROM categories
        WHERE user_id = $1
        ORDER BY kind ASC, spending_class ASC NULLS FIRST, name ASC`,
-      [userId]
+      [userId],
     );
     return result.rows;
   },
 
-  async findCategoryByIdAndUser(id: string, userId: string): Promise<CategoryDto | null> {
+  async findCategoryByIdAndUser(
+    id: string,
+    userId: string,
+  ): Promise<CategoryDto | null> {
     const result = await pool.query<CategoryDto>(
       `SELECT id, name, kind, spending_class, created_at
        FROM categories
        WHERE id = $1 AND user_id = $2`,
-      [id, userId]
+      [id, userId],
     );
     return result.rows[0] ?? null;
   },
@@ -49,7 +52,7 @@ export const categoriesRepository = {
       `INSERT INTO categories (user_id, name, kind, spending_class)
        VALUES ($1, $2, $3, $4)
        RETURNING id, name, kind, spending_class, created_at`,
-      [params.userId, params.name, params.kind, params.spendingClass]
+      [params.userId, params.name, params.kind, params.spendingClass],
     );
     return result.rows[0];
   },
@@ -58,7 +61,7 @@ export const categoriesRepository = {
     const result = await pool.query(
       `DELETE FROM categories
        WHERE id = $1 AND user_id = $2`,
-      [id, userId]
+      [id, userId],
     );
     return (result.rowCount ?? 0) > 0;
   },
@@ -70,7 +73,7 @@ export const categoriesRepository = {
        JOIN categories c ON c.id = r.category_id
        WHERE r.user_id = $1
        ORDER BY r.priority ASC, r.match_keyword ASC`,
-      [userId]
+      [userId],
     );
     return result.rows;
   },
@@ -90,7 +93,7 @@ export const categoriesRepository = {
        SELECT i.id, i.match_keyword, i.category_id, c.name AS category_name, i.priority, i.created_at
        FROM inserted i
        JOIN categories c ON c.id = i.category_id`,
-      [params.userId, params.matchKeyword, params.categoryId, params.priority]
+      [params.userId, params.matchKeyword, params.categoryId, params.priority],
     );
     return result.rows[0];
   },
@@ -99,7 +102,7 @@ export const categoriesRepository = {
     const result = await pool.query(
       `DELETE FROM categorization_rules
        WHERE id = $1 AND user_id = $2`,
-      [id, userId]
+      [id, userId],
     );
     return (result.rowCount ?? 0) > 0;
   },

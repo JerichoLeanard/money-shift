@@ -8,4 +8,8 @@ import { upsertBudgetSchema } from "./budgets.schema";
 export const budgetsRouter = Router();
 
 budgetsRouter.use(requireAuth);
-budgetsRouter.put("/", validate(upsertBudgetSchema), asyncHandler(budgetsController.upsert));
+budgetsRouter.put(
+  "/",
+  validate(upsertBudgetSchema),
+  asyncHandler(budgetsController.upsert),
+);

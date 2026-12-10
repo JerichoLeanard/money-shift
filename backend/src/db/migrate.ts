@@ -13,7 +13,7 @@ async function ensureMigrationsTable(): Promise<void> {
 
 async function getAppliedMigrations(): Promise<Set<string>> {
   const result = await pool.query<{ filename: string }>(
-    "SELECT filename FROM schema_migrations ORDER BY filename ASC"
+    "SELECT filename FROM schema_migrations ORDER BY filename ASC",
   );
   return new Set(result.rows.map((row) => row.filename));
 }
@@ -30,7 +30,22 @@ export async function runMigrations(): Promise<void> {
 
   for (const filename of sqlFiles) {
     if (applied.has(filename)) {
-      console.log(`[migrate] Skipping already applied: ${filename}`); continue; }  const fullPath = path.join(migrationsDir, filename); const sql = await fs.readFile(fullPath, "utf8");  const client = await pool.connect(); try { await client.query("BEGIN"); await client.query(sql); await client.query("INSERT INTO schema_migrations (filename) VALUES ($1)", [filename]); await client.query("COMMIT"); appliedCount += 1; console.log(`[migrate] Applied: ${filename}`);
+      console.log(`[migrate] Skipping already applied: ${filename}`);
+      continue;
+    }
+    const fullPath = path.join(migrationsDir, filename);
+    const sql = await fs.readFile(fullPath, "utf8");
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query(sql);
+      await client.query(
+        "INSERT INTO schema_migrations (filename) VALUES ($1)",
+        [filename],
+      );
+      await client.query("COMMIT");
+      appliedCount += 1;
+      console.log(`[migrate] Applied: ${filename}`);
     } catch (error) {
       await client.query("ROLLBACK");
       console.error(`[migrate] Failed on ${filename}; rolled back.`);

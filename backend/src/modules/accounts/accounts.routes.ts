@@ -21,16 +21,20 @@ export const accountsRouter = Router();
 accountsRouter.use(requireAuth);
 
 accountsRouter.get("/", asyncHandler(accountsController.list));
-accountsRouter.post("/", validate(createAccountSchema), asyncHandler(accountsController.create));
+accountsRouter.post(
+  "/",
+  validate(createAccountSchema),
+  asyncHandler(accountsController.create),
+);
 accountsRouter.patch(
   "/:id",
   validate(accountIdParamSchema, "params"),
   validate(updateAccountSchema),
-  asyncHandler(accountsController.update)
+  asyncHandler(accountsController.update),
 );
 accountsRouter.post(
   "/:id/import-csv",
   validate(accountIdParamSchema, "params"),
   csvUpload.single("file"),
-  asyncHandler(transactionsController.importCsv)
+  asyncHandler(transactionsController.importCsv),
 );

@@ -14,14 +14,17 @@ export const categoriesController = {
     if (!req.user) throw new UnauthorizedError();
     const result = await categoriesService.createCategory(
       req.user.id,
-      req.body as CreateCategoryInput
+      req.body as CreateCategoryInput,
     );
     res.status(201).json(result);
   },
 
   async deleteCategory(req: Request, res: Response): Promise<void> {
     if (!req.user) throw new UnauthorizedError();
-    await categoriesService.deleteCategory(req.user.id, req.params.id as string);
+    await categoriesService.deleteCategory(
+      req.user.id,
+      req.params.id as string,
+    );
     res.status(204).send();
   },
 
@@ -33,7 +36,10 @@ export const categoriesController = {
 
   async createRule(req: Request, res: Response): Promise<void> {
     if (!req.user) throw new UnauthorizedError();
-    const result = await categoriesService.createRule(req.user.id, req.body as CreateRuleInput);
+    const result = await categoriesService.createRule(
+      req.user.id,
+      req.body as CreateRuleInput,
+    );
     res.status(201).json(result);
   },
 

@@ -56,7 +56,11 @@ export function ConfirmDialog({
     >
       <div className="dialog-body">
         <h2 id="confirm-dialog-title">{title}</h2>
-        <p id="confirm-dialog-desc" className="text-secondary" style={{ marginTop: "var(--space-2)" }}>
+        <p
+          id="confirm-dialog-desc"
+          className="text-secondary"
+          style={{ marginTop: "var(--space-2)" }}
+        >
           {description}
         </p>
 
@@ -71,7 +75,9 @@ export function ConfirmDialog({
           </button>
           <button
             type="button"
-            className={isDestructive ? "btn btn-destructive" : "btn btn-primary"}
+            className={
+              isDestructive ? "btn btn-destructive" : "btn btn-primary"
+            }
             onClick={onConfirm}
             disabled={isBusy}
           >

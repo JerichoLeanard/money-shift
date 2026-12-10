@@ -55,7 +55,9 @@ export const categoriesApi = {
     });
   },
 
-  createCategory(input: CreateCategoryInput): Promise<CategoryEnvelopeResponse> {
+  createCategory(
+    input: CreateCategoryInput,
+  ): Promise<CategoryEnvelopeResponse> {
     return apiRequest<CategoryEnvelopeResponse>("/categories", {
       method: "POST",
       body: JSON.stringify(input),

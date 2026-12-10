@@ -2,10 +2,7 @@ import { apiRequest } from "./client";
 import type { SpendingClass } from "./categories.api";
 
 export type TransactionType =
-  | "INCOME"
-  | "EXPENSE"
-  | "TRANSFER_IN"
-  | "TRANSFER_OUT";
+  "INCOME" | "EXPENSE" | "TRANSFER_IN" | "TRANSFER_OUT";
 
 export interface TransactionDto {
   id: string;
@@ -96,7 +93,7 @@ export const transactionsApi = {
   list(query: ListTransactionsQuery = {}): Promise<ListTransactionsResponse> {
     return apiRequest<ListTransactionsResponse>(
       `/transactions${buildQueryString(query)}`,
-      { method: "GET" }
+      { method: "GET" },
     );
   },
 

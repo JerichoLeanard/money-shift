@@ -15,7 +15,7 @@ export function normalizeMerchant(raw: string): string {
  */
 export function matchCategoryByKeyword(
   merchantRaw: string,
-  rules: readonly KeywordRule[]
+  rules: readonly KeywordRule[],
 ): string | null {
   const normalizedMerchant = normalizeMerchant(merchantRaw);
   if (!normalizedMerchant || rules.length === 0) {

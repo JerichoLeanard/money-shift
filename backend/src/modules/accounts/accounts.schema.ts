@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-export const accountTypeEnum = z.enum(["CHECKING", "SAVINGS", "CASH", "CREDIT"]);
+export const accountTypeEnum = z.enum([
+  "CHECKING",
+  "SAVINGS",
+  "CASH",
+  "CREDIT",
+]);
 
 export const accountIdParamSchema = z.object({
   id: z.string().uuid("Invalid account ID format"),

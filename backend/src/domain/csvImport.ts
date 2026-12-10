@@ -39,7 +39,7 @@ export function isValidIsoDate(value: string): boolean {
  * positive minor units + flow direction without floating-point arithmetic.
  */
 export function parseSignedDecimalToMinor(
-  raw: string
+  raw: string,
 ): { type: "INCOME" | "EXPENSE"; amountMinor: number } | null {
   const cleaned = raw.trim().replace(/,/g, "");
   const match = /^([+-]?)(\d+)(?:\.(\d{1,2}))?$/.exec(cleaned);
@@ -90,8 +90,14 @@ function splitCsvLine(line: string): string[] {
  * Computes sha256(accountId|date|type|amountMinor|merchantNormalized|dailySeq)
  * so identical legitimate same-day purchases are preserved while re-uploads deduplicate.
  */
-export function parseBankCsv(csvText: string, accountId: string): CsvParseResult {
-  const normalizedText = csvText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+export function parseBankCsv(
+  csvText: string,
+  accountId: string,
+): CsvParseResult {
+  const normalizedText = csvText
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n");
   const rawLines = normalizedText.split("\n");
 
   const nonEmptyLines: { lineNumber: number; text: string }[] = [];
@@ -104,11 +110,20 @@ export function parseBankCsv(csvText: string, accountId: string): CsvParseResult
   if (nonEmptyLines.length < 2) {
     return {
       rows: [],
-      errors: [{ row: 1, field: "file", reason: "CSV must include a header row and at least one transaction row" }],
+      errors: [
+        {
+          row: 1,
+          field: "file",
+          reason:
+            "CSV must include a header row and at least one transaction row",
+        },
+      ],
     };
   }
 
-  const headers = splitCsvLine(nonEmptyLines[0].text).map((h) => h.toLowerCase());
+  const headers = splitCsvLine(nonEmptyLines[0].text).map((h) =>
+    h.toLowerCase(),
+  );
   const dateIdx = headers.indexOf("date");
   const amountIdx = headers.indexOf("amount");
   const merchantIdx = headers.indexOf("merchant");
@@ -120,7 +135,8 @@ export function parseBankCsv(csvText: string, accountId: string): CsvParseResult
         {
           row: nonEmptyLines[0].lineNumber,
           field: "header",
-          reason: "CSV header must contain 'date', 'amount', and 'merchant' columns",
+          reason:
+            "CSV header must contain 'date', 'amount', and 'merchant' columns",
         },
       ],
     };

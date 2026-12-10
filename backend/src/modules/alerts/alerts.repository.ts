@@ -17,7 +17,7 @@ export const alertsRepository = {
        FROM alerts
        WHERE user_id = $1
        ORDER BY is_read ASC, created_at DESC`,
-      [userId]
+      [userId],
     );
     return result.rows;
   },
@@ -28,7 +28,7 @@ export const alertsRepository = {
        SET is_read = TRUE
        WHERE id = $1 AND user_id = $2
        RETURNING id, type, severity, message, context_key, is_read, created_at`,
-      [id, userId]
+      [id, userId],
     );
     return result.rows[0] ?? null;
   },
@@ -44,7 +44,13 @@ export const alertsRepository = {
       `INSERT INTO alerts (user_id, type, severity, message, context_key)
        VALUES ($1, $2, $3, $4, $5)
        ON CONFLICT (user_id, context_key) DO NOTHING`,
-      [params.userId, params.type, params.severity, params.message, params.contextKey]
+      [
+        params.userId,
+        params.type,
+        params.severity,
+        params.message,
+        params.contextKey,
+      ],
     );
   },
 };

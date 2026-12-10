@@ -73,7 +73,7 @@ describe("Multipart CSV Batch Import & Deduplication (HTTP + PostgreSQL)", () =>
       .set(authHeader(token))
       .expect(200);
     const meralcoTx = txList.body.transactions.find(
-      (t: { merchant_raw: string }) => t.merchant_raw === "MERALCO ONLINE"
+      (t: { merchant_raw: string }) => t.merchant_raw === "MERALCO ONLINE",
     );
     expect(meralcoTx.category_id).toBe(utilities.id);
 
@@ -117,7 +117,7 @@ describe("Multipart CSV Batch Import & Deduplication (HTTP + PostgreSQL)", () =>
 
     // Zero rows committed and balance completely untouched
     const countRes = await pool.query<{ count: number }>(
-      "SELECT COUNT(*)::int AS count FROM transactions"
+      "SELECT COUNT(*)::int AS count FROM transactions",
     );
     expect(countRes.rows[0].count).toBe(0);
 

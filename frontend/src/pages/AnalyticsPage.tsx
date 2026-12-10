@@ -62,10 +62,12 @@ export function AnalyticsPage() {
     void loadAnalytics();
   }, [loadAnalytics]);
 
- 
   const derivedRatios = useMemo(() => {
     if (!data) {
-      return { uncategorizedSharePct: 0, savingsRatePct: null as number | null };
+      return {
+        uncategorizedSharePct: 0,
+        savingsRatePct: null as number | null,
+      };
     }
 
     const totalExpense = toBigIntMinor(data.totals.totalExpenseMinor);
@@ -84,9 +86,9 @@ export function AnalyticsPage() {
 
   const hasAnyActivity = Boolean(
     data &&
-      (data.totals.incomeMinor > 0 ||
-        data.totals.totalExpenseMinor > 0 ||
-        data.categories.length > 0)
+    (data.totals.incomeMinor > 0 ||
+      data.totals.totalExpenseMinor > 0 ||
+      data.categories.length > 0),
   );
 
   return (
@@ -95,7 +97,8 @@ export function AnalyticsPage() {
         <div>
           <h1>Analytics</h1>
           <p className="page-subtitle">
-            Monthly income, net savings, and Essential vs. Luxury spending distribution.
+            Monthly income, net savings, and Essential vs. Luxury spending
+            distribution.
           </p>
         </div>
 
@@ -148,7 +151,8 @@ export function AnalyticsPage() {
               No recorded activity for {data.monthKey}
             </div>
             <p className="empty-state-body">
-              There are no income or expense entries recorded in {data.monthKey}. Select another month above or record entries in{" "}
+              There are no income or expense entries recorded in {data.monthKey}
+              . Select another month above or record entries in{" "}
               <Link to="/transactions">Transactions</Link>.
             </p>
           </div>
@@ -158,14 +162,18 @@ export function AnalyticsPage() {
       {!isLoading && !loadError && data && hasAnyActivity && (
         <div className="section-stack">
           {/* 1. Monthly Cashflow Summary */}
-          <section className="surface" aria-labelledby="monthly-summary-heading">
+          <section
+            className="surface"
+            aria-labelledby="monthly-summary-heading"
+          >
             <div className="section-header-row">
               <div>
                 <h2 id="monthly-summary-heading">
                   Cashflow Summary ({data.monthKey})
                 </h2>
                 <p className="page-subtitle">
-                  Internal account transfers are excluded so income and expenses are never double-counted.
+                  Internal account transfers are excluded so income and expenses
+                  are never double-counted.
                 </p>
               </div>
               <Link to="/budgets" className="btn btn-secondary btn-sm">
@@ -177,9 +185,13 @@ export function AnalyticsPage() {
               <div className="metric-cell">
                 <div className="metric-cell-label">Total Income</div>
                 <div className="metric-cell-value money-positive">
-                  {formatMinorToCurrency(data.totals.incomeMinor, currencyCode, {
-                    showPlusSign: true,
-                  })}
+                  {formatMinorToCurrency(
+                    data.totals.incomeMinor,
+                    currencyCode,
+                    {
+                      showPlusSign: true,
+                    },
+                  )}
                 </div>
                 <div className="metric-cell-note">Actual ledger inflows</div>
               </div>
@@ -189,7 +201,7 @@ export function AnalyticsPage() {
                 <div className="metric-cell-value money-negative">
                   {formatMinorToCurrency(
                     -data.totals.totalExpenseMinor,
-                    currencyCode
+                    currencyCode,
                   )}
                 </div>
                 <div className="metric-cell-note tabular-nums">
@@ -211,7 +223,7 @@ export function AnalyticsPage() {
                   {formatMinorToCurrency(
                     data.totals.netSavingsMinor,
                     currencyCode,
-                    { showPlusSign: true }
+                    { showPlusSign: true },
                   )}
                 </div>
                 <div className="metric-cell-note tabular-nums">
@@ -222,9 +234,12 @@ export function AnalyticsPage() {
               </div>
 
               <div className="metric-cell">
-                <div className="metric-cell-label">Essential / Luxury Split</div>
+                <div className="metric-cell-label">
+                  Essential / Luxury Split
+                </div>
                 <div className="metric-cell-value">
-                  {data.totals.essentialSharePct}% / {data.totals.luxurySharePct}%
+                  {data.totals.essentialSharePct}% /{" "}
+                  {data.totals.luxurySharePct}%
                 </div>
                 <div className="metric-cell-note">
                   Share of total monthly expenses
@@ -238,15 +253,22 @@ export function AnalyticsPage() {
             <h2 id="spending-mix-heading">
               Essential vs. Luxury Spending ({data.monthKey})
             </h2>
-            <p className="page-subtitle" style={{ marginBottom: "var(--space-4)" }}>
-              Separating fixed essentials from discretionary luxury spending powers your What-If runway simulations.
+            <p
+              className="page-subtitle"
+              style={{ marginBottom: "var(--space-4)" }}
+            >
+              Separating fixed essentials from discretionary luxury spending
+              powers your What-If runway simulations.
             </p>
 
             {data.totals.totalExpenseMinor === 0 ? (
               <div className="empty-state">
-                <div className="empty-state-title">No expenses recorded in {data.monthKey}</div>
+                <div className="empty-state-title">
+                  No expenses recorded in {data.monthKey}
+                </div>
                 <p className="empty-state-body">
-                  Essential and Luxury spending ratios will appear once expense transactions are posted.
+                  Essential and Luxury spending ratios will appear once expense
+                  transactions are posted.
                 </p>
               </div>
             ) : (
@@ -260,10 +282,13 @@ export function AnalyticsPage() {
                     <div
                       className="stacked-segment-essential"
                       style={{
-                        width: `${Number(
-                          (toBigIntMinor(data.totals.essentialMinor) * 10000n) /
-                            toBigIntMinor(data.totals.totalExpenseMinor)
-                        ) / 100}%`,
+                        width: `${
+                          Number(
+                            (toBigIntMinor(data.totals.essentialMinor) *
+                              10000n) /
+                              toBigIntMinor(data.totals.totalExpenseMinor),
+                          ) / 100
+                        }%`,
                       }}
                     />
                   )}
@@ -271,10 +296,12 @@ export function AnalyticsPage() {
                     <div
                       className="stacked-segment-luxury"
                       style={{
-                        width: `${Number(
-                          (toBigIntMinor(data.totals.luxuryMinor) * 10000n) /
-                            toBigIntMinor(data.totals.totalExpenseMinor)
-                        ) / 100}%`,
+                        width: `${
+                          Number(
+                            (toBigIntMinor(data.totals.luxuryMinor) * 10000n) /
+                              toBigIntMinor(data.totals.totalExpenseMinor),
+                          ) / 100
+                        }%`,
                       }}
                     />
                   )}
@@ -282,10 +309,15 @@ export function AnalyticsPage() {
                     <div
                       className="stacked-segment-uncategorized"
                       style={{
-                        width: `${Number(
-                          (toBigIntMinor(data.totals.uncategorizedExpenseMinor) * 10000n) /
-                            toBigIntMinor(data.totals.totalExpenseMinor)
-                        ) / 100}%`,
+                        width: `${
+                          Number(
+                            (toBigIntMinor(
+                              data.totals.uncategorizedExpenseMinor,
+                            ) *
+                              10000n) /
+                              toBigIntMinor(data.totals.totalExpenseMinor),
+                          ) / 100
+                        }%`,
                       }}
                     />
                   )}
@@ -298,9 +330,7 @@ export function AnalyticsPage() {
                       style={{ backgroundColor: "var(--accent-primary)" }}
                       aria-hidden="true"
                     />
-                    <span>
-                      Essential ({data.totals.essentialSharePct}%)
-                    </span>
+                    <span>Essential ({data.totals.essentialSharePct}%)</span>
                   </span>
                   <span className="legend-item">
                     <span
@@ -308,9 +338,7 @@ export function AnalyticsPage() {
                       style={{ backgroundColor: "var(--status-warning)" }}
                       aria-hidden="true"
                     />
-                    <span>
-                      Luxury ({data.totals.luxurySharePct}%)
-                    </span>
+                    <span>Luxury ({data.totals.luxurySharePct}%)</span>
                   </span>
                   {data.totals.uncategorizedExpenseMinor > 0 && (
                     <span className="legend-item">
@@ -326,7 +354,10 @@ export function AnalyticsPage() {
                   )}
                 </div>
 
-                <div className="table-scroll" style={{ marginTop: "var(--space-4)" }}>
+                <div
+                  className="table-scroll"
+                  style={{ marginTop: "var(--space-4)" }}
+                >
                   <table className="ledger-table">
                     <thead>
                       <tr>
@@ -343,17 +374,21 @@ export function AnalyticsPage() {
                     <tbody>
                       <tr>
                         <td>
-                          <span className="badge badge-essential">Essential</span>
+                          <span className="badge badge-essential">
+                            Essential
+                          </span>
                         </td>
                         <td className="text-secondary">
                           Fixed obligations &amp; baseline living needs
                         </td>
-                        <td className="col-num">{data.totals.essentialSharePct}%</td>
+                        <td className="col-num">
+                          {data.totals.essentialSharePct}%
+                        </td>
                         <td className="col-num">
                           <strong>
                             {formatMinorToCurrency(
                               data.totals.essentialMinor,
-                              currencyCode
+                              currencyCode,
                             )}
                           </strong>
                         </td>
@@ -365,12 +400,14 @@ export function AnalyticsPage() {
                         <td className="text-secondary">
                           Discretionary spending adjustable in What-If scenarios
                         </td>
-                        <td className="col-num">{data.totals.luxurySharePct}%</td>
+                        <td className="col-num">
+                          {data.totals.luxurySharePct}%
+                        </td>
                         <td className="col-num">
                           <strong>
                             {formatMinorToCurrency(
                               data.totals.luxuryMinor,
-                              currencyCode
+                              currencyCode,
                             )}
                           </strong>
                         </td>
@@ -389,7 +426,7 @@ export function AnalyticsPage() {
                           <strong>
                             {formatMinorToCurrency(
                               data.totals.uncategorizedExpenseMinor,
-                              currencyCode
+                              currencyCode,
                             )}
                           </strong>
                         </td>
@@ -399,9 +436,13 @@ export function AnalyticsPage() {
                 </div>
 
                 {data.totals.uncategorizedExpenseMinor > 0 && (
-                  <p className="field-hint" style={{ marginTop: "var(--space-3)" }}>
+                  <p
+                    className="field-hint"
+                    style={{ marginTop: "var(--space-3)" }}
+                  >
                     Tip: Assign categories to uncategorized expenses in{" "}
-                    <Link to="/transactions">Transactions</Link> so your Essential vs. Luxury ratio reflects 100% of spending.
+                    <Link to="/transactions">Transactions</Link> so your
+                    Essential vs. Luxury ratio reflects 100% of spending.
                   </p>
                 )}
               </>
@@ -409,20 +450,32 @@ export function AnalyticsPage() {
           </section>
 
           {/* 3. Category Breakdown Table */}
-          <section className="surface" aria-labelledby="category-breakdown-heading">
+          <section
+            className="surface"
+            aria-labelledby="category-breakdown-heading"
+          >
             <h2 id="category-breakdown-heading">
               Expense Breakdown by Category ({data.monthKey})
             </h2>
 
             {data.categories.length === 0 ? (
-              <div className="empty-state" style={{ marginTop: "var(--space-3)" }}>
-                <div className="empty-state-title">No category expenses in {data.monthKey}</div>
+              <div
+                className="empty-state"
+                style={{ marginTop: "var(--space-3)" }}
+              >
+                <div className="empty-state-title">
+                  No category expenses in {data.monthKey}
+                </div>
                 <p className="empty-state-body">
-                  Categorized expense totals will appear here once transactions are recorded.
+                  Categorized expense totals will appear here once transactions
+                  are recorded.
                 </p>
               </div>
             ) : (
-              <div className="table-scroll" style={{ marginTop: "var(--space-4)" }}>
+              <div
+                className="table-scroll"
+                style={{ marginTop: "var(--space-4)" }}
+              >
                 <table className="ledger-table">
                   <thead>
                     <tr>
@@ -447,7 +500,7 @@ export function AnalyticsPage() {
                         data.totals.totalExpenseMinor > 0
                           ? Number(
                               (toBigIntMinor(cat.spentMinor) * 100n) /
-                                toBigIntMinor(data.totals.totalExpenseMinor)
+                                toBigIntMinor(data.totals.totalExpenseMinor),
                             )
                           : 0;
 
@@ -458,7 +511,9 @@ export function AnalyticsPage() {
                           </td>
                           <td>
                             {cat.spendingClass === "ESSENTIAL" && (
-                              <span className="badge badge-essential">Essential</span>
+                              <span className="badge badge-essential">
+                                Essential
+                              </span>
                             )}
                             {cat.spendingClass === "LUXURY" && (
                               <span className="badge badge-luxury">Luxury</span>
@@ -469,13 +524,21 @@ export function AnalyticsPage() {
                           </td>
                           <td className="col-num">
                             <strong>
-                              {formatMinorToCurrency(cat.spentMinor, currencyCode)}
+                              {formatMinorToCurrency(
+                                cat.spentMinor,
+                                currencyCode,
+                              )}
                             </strong>
                           </td>
-                          <td className="col-num text-secondary">{sharePct}%</td>
+                          <td className="col-num text-secondary">
+                            {sharePct}%
+                          </td>
                           <td className="col-num text-secondary">
                             {cat.limitMinor !== null
-                              ? formatMinorToCurrency(cat.limitMinor, currencyCode)
+                              ? formatMinorToCurrency(
+                                  cat.limitMinor,
+                                  currencyCode,
+                                )
                               : "No cap"}
                           </td>
                           <td>

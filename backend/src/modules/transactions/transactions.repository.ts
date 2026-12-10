@@ -2,7 +2,8 @@ import { PoolClient } from "pg";
 import { pool } from "../../config/db";
 import { ListTransactionsQuery } from "./transactions.schema";
 
-export type TransactionType = "INCOME" | "EXPENSE" | "TRANSFER_IN" | "TRANSFER_OUT";
+export type TransactionType =
+  "INCOME" | "EXPENSE" | "TRANSFER_IN" | "TRANSFER_OUT";
 
 interface TransactionDbRow {
   id: string;
@@ -72,7 +73,7 @@ function toTransactionDto(row: TransactionDbRow): TransactionDto {
 export const transactionsRepository = {
   async listByUser(
     userId: string,
-    query: ListTransactionsQuery
+    query: ListTransactionsQuery,
   ): Promise<{ transactions: TransactionDto[]; total: number }> {
     const conditions: string[] = ["t.user_id = $1"];
     const values: unknown[] = [userId];
@@ -104,7 +105,7 @@ export const transactionsRepository = {
       `SELECT COUNT(*)::TEXT AS total
        FROM transactions t
        WHERE ${whereClause}`,
-      values
+      values,
     );
     const total = Number(countResult.rows[0]?.total ?? 0);
 
@@ -134,7 +135,7 @@ export const transactionsRepository = {
        WHERE ${whereClause}
        ORDER BY t.occurred_on DESC, t.created_at DESC
        LIMIT $${values.length + 1} OFFSET $${values.length + 2}`,
-      listValues
+      listValues,
     );
 
     return {
@@ -150,16 +151,20 @@ export const transactionsRepository = {
   async lockAccountsForUpdate(
     client: PoolClient,
     userId: string,
-    accountIds: string[]
+    accountIds: string[],
   ): Promise<LockedAccountRow[]> {
     const uniqueIds = Array.from(new Set(accountIds));
-    const result = await client.query<{ id: string; name: string; current_balance_minor: string }>(
+    const result = await client.query<{
+      id: string;
+      name: string;
+      current_balance_minor: string;
+    }>(
       `SELECT id, name, current_balance_minor::TEXT AS current_balance_minor
        FROM accounts
        WHERE user_id = $1 AND id = ANY($2::uuid[])
        ORDER BY id ASC
        FOR UPDATE`,
-      [userId, uniqueIds]
+      [userId, uniqueIds],
     );
     return result.rows.map((r) => ({
       id: r.id,
@@ -171,14 +176,14 @@ export const transactionsRepository = {
   async adjustAccountBalance(
     client: PoolClient,
     accountId: string,
-    deltaMinor: number
+    deltaMinor: number,
   ): Promise<number> {
     const result = await client.query<{ current_balance_minor: string }>(
       `UPDATE accounts
        SET current_balance_minor = current_balance_minor + $1
        WHERE id = $2
        RETURNING current_balance_minor::TEXT AS current_balance_minor`,
-      [deltaMinor, accountId]
+      [deltaMinor, accountId],
     );
     return Number(result.rows[0].current_balance_minor);
   },
@@ -186,18 +191,18 @@ export const transactionsRepository = {
   async findCategoryKind(
     client: PoolClient,
     categoryId: string,
-    userId: string
+    userId: string,
   ): Promise<"INCOME" | "EXPENSE" | null> {
     const result = await client.query<{ kind: "INCOME" | "EXPENSE" }>(
       `SELECT kind FROM categories WHERE id = $1 AND user_id = $2`,
-      [categoryId, userId]
+      [categoryId, userId],
     );
     return result.rows[0]?.kind ?? null;
   },
 
   async listAutoCategorizationRules(
     client: PoolClient,
-    userId: string
+    userId: string,
   ): Promise<RuleWithKind[]> {
     const result = await client.query<{
       id: string;
@@ -211,7 +216,7 @@ export const transactionsRepository = {
        JOIN categories c ON c.id = r.category_id
        WHERE r.user_id = $1
        ORDER BY r.priority ASC, r.match_keyword ASC`,
-      [userId]
+      [userId],
     );
 
     return result.rows.map((r) => ({
@@ -235,7 +240,7 @@ export const transactionsRepository = {
       merchantRaw: string;
       merchantNormalized: string;
       occurredOn: string;
-    }
+    },
   ): Promise<TransactionDto> {
     const result = await client.query<TransactionDbRow>(
       `WITH inserted AS (
@@ -275,7 +280,7 @@ export const transactionsRepository = {
         params.merchantRaw,
         params.merchantNormalized,
         params.occurredOn,
-      ]
+      ],
     );
     return toTransactionDto(result.rows[0]);
   },
@@ -292,7 +297,7 @@ export const transactionsRepository = {
       merchantNormalized: string;
       occurredOn: string;
       dedupeHash: string;
-    }
+    },
   ): Promise<boolean> {
     const result = await client.query(
       `INSERT INTO transactions (
@@ -313,7 +318,7 @@ export const transactionsRepository = {
         params.merchantNormalized,
         params.occurredOn,
         params.dedupeHash,
-      ]
+      ],
     );
     return (result.rowCount ?? 0) > 0;
   },
@@ -321,7 +326,7 @@ export const transactionsRepository = {
   async findByIdAndUser(
     client: PoolClient,
     id: string,
-    userId: string
+    userId: string,
   ): Promise<RawTransactionRow | null> {
     const result = await client.query<{
       id: string;
@@ -333,7 +338,7 @@ export const transactionsRepository = {
       `SELECT id, account_id, type, amount_minor::TEXT AS amount_minor, transfer_group_id
        FROM transactions
        WHERE id = $1 AND user_id = $2`,
-      [id, userId]
+      [id, userId],
     );
     const row = result.rows[0];
     return row ? { ...row, amount_minor: Number(row.amount_minor) } : null;
@@ -342,7 +347,7 @@ export const transactionsRepository = {
   async findByTransferGroup(
     client: PoolClient,
     transferGroupId: string,
-    userId: string
+    userId: string,
   ): Promise<RawTransactionRow[]> {
     const result = await client.query<{
       id: string;
@@ -354,23 +359,33 @@ export const transactionsRepository = {
       `SELECT id, account_id, type, amount_minor::TEXT AS amount_minor, transfer_group_id
        FROM transactions
        WHERE transfer_group_id = $1 AND user_id = $2`,
-      [transferGroupId, userId]
+      [transferGroupId, userId],
     );
-    return result.rows.map((r) => ({ ...r, amount_minor: Number(r.amount_minor) }));
+    return result.rows.map((r) => ({
+      ...r,
+      amount_minor: Number(r.amount_minor),
+    }));
   },
 
-  async deleteById(client: PoolClient, id: string, userId: string): Promise<void> {
-    await client.query(`DELETE FROM transactions WHERE id = $1 AND user_id = $2`, [id, userId]);
+  async deleteById(
+    client: PoolClient,
+    id: string,
+    userId: string,
+  ): Promise<void> {
+    await client.query(
+      `DELETE FROM transactions WHERE id = $1 AND user_id = $2`,
+      [id, userId],
+    );
   },
 
   async deleteByTransferGroup(
     client: PoolClient,
     transferGroupId: string,
-    userId: string
+    userId: string,
   ): Promise<void> {
     await client.query(
       `DELETE FROM transactions WHERE transfer_group_id = $1 AND user_id = $2`,
-      [transferGroupId, userId]
+      [transferGroupId, userId],
     );
   },
 };

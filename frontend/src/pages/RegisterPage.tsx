@@ -61,12 +61,16 @@ export function RegisterPage() {
       if (err instanceof ApiClientError) {
         const mapped: Record<string, string> = {};
         for (const item of err.details) {
-          if (item.field) { mapped[item.field] = item.reason; }
+          if (item.field) {
+            mapped[item.field] = item.reason;
+          }
         }
         setFieldErrors(mapped);
         setFormError(err.message);
       } else {
-        setFormError("Unable to create your account right now. Please try again.");
+        setFormError(
+          "Unable to create your account right now. Please try again.",
+        );
       }
     } finally {
       setSubmitting(false);
@@ -89,12 +93,17 @@ export function RegisterPage() {
               Create your ledger account
             </h1>
             <p className="auth-description">
-              Set your base reporting currency to start tracking balances and cashflow.
+              Set your base reporting currency to start tracking balances and
+              cashflow.
             </p>
           </div>
 
           {formError && (
-            <div className="banner banner-error" role="alert" style={{ marginBottom: "var(--space-4)" }}>
+            <div
+              className="banner banner-error"
+              role="alert"
+              style={{ marginBottom: "var(--space-4)" }}
+            >
               {formError}
             </div>
           )}
@@ -114,7 +123,9 @@ export function RegisterPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={submitting}
                 aria-invalid={Boolean(fieldErrors.email)}
-                aria-describedby={fieldErrors.email ? "register-email-error" : undefined}
+                aria-describedby={
+                  fieldErrors.email ? "register-email-error" : undefined
+                }
                 placeholder="you@example.com"
                 required
               />

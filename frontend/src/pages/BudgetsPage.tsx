@@ -50,7 +50,10 @@ function formatMajorFromMinor(minor: number): string {
   return `${whole}.${frac}`;
 }
 
-function getStatusBadge(status: BudgetStatus): { label: string; className: string } {
+function getStatusBadge(status: BudgetStatus): {
+  label: string;
+  className: string;
+} {
   switch (status) {
     case "OK":
       return { label: "Within Cap", className: "badge badge-income" };
@@ -68,7 +71,9 @@ export function BudgetsPage() {
   const currencyCode = user?.currency_code ?? "PHP";
 
   const [monthKey, setMonthKey] = useState<string>(getCurrentMonthKey);
-  const [analytics, setAnalytics] = useState<MonthlyAnalyticsResponse | null>(null);
+  const [analytics, setAnalytics] = useState<MonthlyAnalyticsResponse | null>(
+    null,
+  );
   const [expenseCategories, setExpenseCategories] = useState<CategoryDto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -91,14 +96,14 @@ export function BudgetsPage() {
         categoriesApi.listCategories(),
       ]);
       const onlyExpenses = categoriesRes.categories.filter(
-        (c) => c.kind === "EXPENSE"
+        (c) => c.kind === "EXPENSE",
       );
       setAnalytics(analyticsRes);
       setExpenseCategories(onlyExpenses);
       setSelectedCategoryId((prev) =>
         prev && onlyExpenses.some((c) => c.id === prev)
           ? prev
-          : (onlyExpenses[0]?.id ?? "")
+          : (onlyExpenses[0]?.id ?? ""),
       );
     } catch (err: unknown) {
       if (err instanceof ApiClientError) {
@@ -178,7 +183,7 @@ export function BudgetsPage() {
     if (!row.categoryId) return;
     setSelectedCategoryId(row.categoryId);
     setLimitInput(
-      row.limitMinor !== null ? formatMajorFromMinor(row.limitMinor) : ""
+      row.limitMinor !== null ? formatMajorFromMinor(row.limitMinor) : "",
     );
     setFieldErrors({});
     setSaveError(null);
@@ -223,7 +228,7 @@ export function BudgetsPage() {
       });
       setLimitInput("");
       setSaveSuccess(
-        `Saved ${formatMinorToCurrency(res.budget.limit_minor, currencyCode)} monthly cap for ${res.budget.category_name} (${res.budget.month_key}).`
+        `Saved ${formatMinorToCurrency(res.budget.limit_minor, currencyCode)} monthly cap for ${res.budget.category_name} (${res.budget.month_key}).`,
       );
       await loadBudgetData();
     } catch (err: unknown) {
@@ -248,7 +253,8 @@ export function BudgetsPage() {
         <div>
           <h1>Budgets</h1>
           <p className="page-subtitle">
-            Set monthly spending limits per expense category and track real-time utilization.
+            Set monthly spending limits per expense category and track real-time
+            utilization.
           </p>
         </div>
 
@@ -276,8 +282,12 @@ export function BudgetsPage() {
         {/* Set / Update Monthly Cap Form */}
         <section className="surface" aria-labelledby="set-budget-heading">
           <h2 id="set-budget-heading">Set Category Cap ({monthKey})</h2>
-          <p className="page-subtitle" style={{ marginBottom: "var(--space-4)" }}>
-            Saving a cap for a category that already has a limit in {monthKey} replaces the previous cap.
+          <p
+            className="page-subtitle"
+            style={{ marginBottom: "var(--space-4)" }}
+          >
+            Saving a cap for a category that already has a limit in {monthKey}{" "}
+            replaces the previous cap.
           </p>
 
           {saveSuccess && (
@@ -302,9 +312,12 @@ export function BudgetsPage() {
 
           {expenseCategories.length === 0 && !isLoading ? (
             <div className="empty-state">
-              <div className="empty-state-title">No expense categories available</div>
+              <div className="empty-state-title">
+                No expense categories available
+              </div>
               <p className="empty-state-body">
-                Create an Expense category under Transactions → Categories &amp; Rules before assigning monthly budget caps.
+                Create an Expense category under Transactions → Categories &amp;
+                Rules before assigning monthly budget caps.
               </p>
             </div>
           ) : (
@@ -325,12 +338,17 @@ export function BudgetsPage() {
                     {expenseCategories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
                         {cat.name} (
-                        {cat.spending_class === "LUXURY" ? "Luxury" : "Essential"})
+                        {cat.spending_class === "LUXURY"
+                          ? "Luxury"
+                          : "Essential"}
+                        )
                       </option>
                     ))}
                   </select>
                   {fieldErrors.categoryId && (
-                    <span className="field-error">{fieldErrors.categoryId}</span>
+                    <span className="field-error">
+                      {fieldErrors.categoryId}
+                    </span>
                   )}
                 </div>
 
@@ -365,7 +383,9 @@ export function BudgetsPage() {
                   <button
                     type="submit"
                     className="btn btn-primary"
-                    disabled={isSaving || isLoading || expenseCategories.length === 0}
+                    disabled={
+                      isSaving || isLoading || expenseCategories.length === 0
+                    }
                   >
                     {isSaving ? "Saving cap…" : "Save monthly cap"}
                   </button>
@@ -376,12 +396,18 @@ export function BudgetsPage() {
         </section>
 
         {/* Budget Utilization Table */}
-        <section className="surface" aria-labelledby="budget-utilization-heading">
+        <section
+          className="surface"
+          aria-labelledby="budget-utilization-heading"
+        >
           <div className="section-header-row">
             <div>
-              <h2 id="budget-utilization-heading">Category Utilization ({monthKey})</h2>
+              <h2 id="budget-utilization-heading">
+                Category Utilization ({monthKey})
+              </h2>
               <p className="page-subtitle">
-                Alerts trigger automatically when category spending reaches 80% (Warning) or exceeds 100% (Exceeded).
+                Alerts trigger automatically when category spending reaches 80%
+                (Warning) or exceeds 100% (Exceeded).
               </p>
             </div>
           </div>
@@ -408,10 +434,15 @@ export function BudgetsPage() {
 
           {!isLoading && !loadError && (
             <>
-              <div className="metric-strip" style={{ marginBottom: "var(--space-5)" }}>
+              <div
+                className="metric-strip"
+                style={{ marginBottom: "var(--space-5)" }}
+              >
                 <div className="metric-cell">
                   <div className="metric-cell-label">Capped Categories</div>
-                  <div className="metric-cell-value">{budgetSummary.cappedCount}</div>
+                  <div className="metric-cell-value">
+                    {budgetSummary.cappedCount}
+                  </div>
                   <div className="metric-cell-note">
                     of {expenseCategories.length} expense categories
                   </div>
@@ -420,24 +451,33 @@ export function BudgetsPage() {
                 <div className="metric-cell">
                   <div className="metric-cell-label">Total Budgeted Cap</div>
                   <div className="metric-cell-value">
-                    {formatMinorToCurrency(budgetSummary.totalCapMinor, currencyCode)}
+                    {formatMinorToCurrency(
+                      budgetSummary.totalCapMinor,
+                      currencyCode,
+                    )}
                   </div>
-                  <div className="metric-cell-note">Across capped categories</div>
+                  <div className="metric-cell-note">
+                    Across capped categories
+                  </div>
                 </div>
 
                 <div className="metric-cell">
-                  <div className="metric-cell-label">Spent in Capped Categories</div>
+                  <div className="metric-cell-label">
+                    Spent in Capped Categories
+                  </div>
                   <div className="metric-cell-value">
                     {formatMinorToCurrency(
                       budgetSummary.totalSpentInCappedMinor,
-                      currencyCode
+                      currencyCode,
                     )}
                   </div>
                   <div className="metric-cell-note">Actual ledger expenses</div>
                 </div>
 
                 <div className="metric-cell">
-                  <div className="metric-cell-label">Remaining Capped Headroom</div>
+                  <div className="metric-cell-label">
+                    Remaining Capped Headroom
+                  </div>
                   <div
                     className={
                       budgetSummary.remainingCapMinor < 0n
@@ -447,7 +487,7 @@ export function BudgetsPage() {
                   >
                     {formatMinorToCurrency(
                       budgetSummary.remainingCapMinor,
-                      currencyCode
+                      currencyCode,
                     )}
                   </div>
                   <div className="metric-cell-note">
@@ -460,9 +500,12 @@ export function BudgetsPage() {
 
               {mergedRows.length === 0 ? (
                 <div className="empty-state">
-                  <div className="empty-state-title">No expense activity or caps for {monthKey}</div>
+                  <div className="empty-state-title">
+                    No expense activity or caps for {monthKey}
+                  </div>
                   <p className="empty-state-body">
-                    Create an expense category and assign a monthly limit above to monitor spending progress.
+                    Create an expense category and assign a monthly limit above
+                    to monitor spending progress.
                   </p>
                 </div>
               ) : (
@@ -506,10 +549,14 @@ export function BudgetsPage() {
 
                             <td>
                               {row.spendingClass === "ESSENTIAL" && (
-                                <span className="badge badge-essential">Essential</span>
+                                <span className="badge badge-essential">
+                                  Essential
+                                </span>
                               )}
                               {row.spendingClass === "LUXURY" && (
-                                <span className="badge badge-luxury">Luxury</span>
+                                <span className="badge badge-luxury">
+                                  Luxury
+                                </span>
                               )}
                               {row.spendingClass === null && (
                                 <span className="text-muted">—</span>
@@ -517,12 +564,18 @@ export function BudgetsPage() {
                             </td>
 
                             <td className="col-num">
-                              {formatMinorToCurrency(row.spentMinor, currencyCode)}
+                              {formatMinorToCurrency(
+                                row.spentMinor,
+                                currencyCode,
+                              )}
                             </td>
 
                             <td className="col-num">
                               {row.limitMinor !== null ? (
-                                formatMinorToCurrency(row.limitMinor, currencyCode)
+                                formatMinorToCurrency(
+                                  row.limitMinor,
+                                  currencyCode,
+                                )
                               ) : (
                                 <span className="text-muted">No cap</span>
                               )}
@@ -538,7 +591,10 @@ export function BudgetsPage() {
                               }
                             >
                               {remainingMinor !== null
-                                ? formatMinorToCurrency(remainingMinor, currencyCode)
+                                ? formatMinorToCurrency(
+                                    remainingMinor,
+                                    currencyCode,
+                                  )
                                 : "—"}
                             </td>
 
@@ -574,7 +630,9 @@ export function BudgetsPage() {
                             </td>
 
                             <td>
-                              <span className={badge.className}>{badge.label}</span>
+                              <span className={badge.className}>
+                                {badge.label}
+                              </span>
                             </td>
 
                             <td>
@@ -584,10 +642,14 @@ export function BudgetsPage() {
                                   className="btn btn-secondary btn-sm"
                                   onClick={() => handleSelectRowForEdit(row)}
                                 >
-                                  {row.limitMinor !== null ? "Edit cap" : "Set cap"}
+                                  {row.limitMinor !== null
+                                    ? "Edit cap"
+                                    : "Set cap"}
                                 </button>
                               ) : (
-                                <span className="field-hint">Categorize first</span>
+                                <span className="field-hint">
+                                  Categorize first
+                                </span>
                               )}
                             </td>
                           </tr>

@@ -18,21 +18,21 @@ recurringRouter.get("/", asyncHandler(recurringController.list));
 recurringRouter.post(
   "/",
   validate(createRecurringRuleSchema),
-  asyncHandler(recurringController.create)
+  asyncHandler(recurringController.create),
 );
 recurringRouter.post(
   "/materialize",
   validate(materializeRecurringSchema),
-  asyncHandler(recurringController.materialize)
+  asyncHandler(recurringController.materialize),
 );
 recurringRouter.patch(
   "/:id",
   validate(recurringIdParamSchema, "params"),
   validate(updateRecurringRuleSchema),
-  asyncHandler(recurringController.update)
+  asyncHandler(recurringController.update),
 );
 recurringRouter.delete(
   "/:id",
   validate(recurringIdParamSchema, "params"),
-  asyncHandler(recurringController.remove)
+  asyncHandler(recurringController.remove),
 );

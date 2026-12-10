@@ -17,7 +17,10 @@ export const registerSchema = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^[A-Z]{3}$/, "Currency must be a 3-letter ISO-4217 code (e.g., PHP, USD)")
+    .regex(
+      /^[A-Z]{3}$/,
+      "Currency must be a 3-letter ISO-4217 code (e.g., PHP, USD)",
+    )
     .default("PHP"),
 });
 
@@ -31,7 +34,10 @@ export const updateCurrencySchema = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^[A-Z]{3}$/, "Currency must be a 3-letter ISO-4217 code (e.g., PHP, USD)"),
+    .regex(
+      /^[A-Z]{3}$/,
+      "Currency must be a 3-letter ISO-4217 code (e.g., PHP, USD)",
+    ),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

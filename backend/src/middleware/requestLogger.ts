@@ -2,18 +2,22 @@ import crypto from "crypto";
 import { NextFunction, Request, Response } from "express";
 import { env } from "../config/env";
 
-declare global {
-  namespace Express {
-    interface Request {
-      requestId?: string;
-    }
+declare module "express-serve-static-core" {
+  interface Request {
+    requestId?: string;
   }
 }
 
-export function requestLogger(req: Request, res: Response, next: NextFunction): void {
+export function requestLogger(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void {
   const incomingId = req.headers["x-request-id"];
   const requestId =
-    typeof incomingId === "string" && incomingId.trim().length > 0 && incomingId.length <= 128
+    typeof incomingId === "string" &&
+    incomingId.trim().length > 0 &&
+    incomingId.length <= 128
       ? incomingId.trim()
       : crypto.randomUUID();
 
@@ -32,14 +36,19 @@ export function requestLogger(req: Request, res: Response, next: NextFunction): 
 
     console.log(
       JSON.stringify({
-        level: res.statusCode >= 500 ? "error" : res.statusCode >= 400 ? "warn" : "info",
+        level:
+          res.statusCode >= 500
+            ? "error"
+            : res.statusCode >= 400
+              ? "warn"
+              : "info",
         requestId,
         method: req.method,
         path: sanitizedPath,
         status: res.statusCode,
         durationMs: Number(durationMs.toFixed(2)),
         timestamp: new Date().toISOString(),
-      })
+      }),
     );
   });
 

@@ -13,10 +13,10 @@ categoriesRouter.get("/", asyncHandler(categoriesController.listCategories));
 categoriesRouter.post(
   "/",
   validate(createCategorySchema),
-  asyncHandler(categoriesController.createCategory)
+  asyncHandler(categoriesController.createCategory),
 );
 categoriesRouter.delete(
   "/:id",
   validate(uuidParamSchema, "params"),
-  asyncHandler(categoriesController.deleteCategory)
+  asyncHandler(categoriesController.deleteCategory),
 );

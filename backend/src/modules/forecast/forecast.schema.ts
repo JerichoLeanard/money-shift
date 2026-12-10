@@ -27,9 +27,12 @@ export const simulateForecastSchema = z.object({
     .array(
       z.object({
         monthOffset: z.number().int().min(1).max(12),
-        amountMinor: z.number().int().positive("Purchase amount must be greater than zero"),
+        amountMinor: z
+          .number()
+          .int()
+          .positive("Purchase amount must be greater than zero"),
         label: z.string().trim().min(1).max(120),
-      })
+      }),
     )
     .default([]),
 });

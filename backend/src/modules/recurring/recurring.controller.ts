@@ -18,7 +18,7 @@ export const recurringController = {
     if (!req.user) throw new UnauthorizedError();
     const result = await recurringService.createRule(
       req.user.id,
-      req.body as CreateRecurringRuleInput
+      req.body as CreateRecurringRuleInput,
     );
     res.status(201).json(result);
   },
@@ -28,7 +28,7 @@ export const recurringController = {
     const result = await recurringService.updateRule(
       req.user.id,
       req.params.id as string,
-      req.body as UpdateRecurringRuleInput
+      req.body as UpdateRecurringRuleInput,
     );
     res.status(200).json(result);
   },
@@ -42,7 +42,10 @@ export const recurringController = {
   async materialize(req: Request, res: Response): Promise<void> {
     if (!req.user) throw new UnauthorizedError();
     const body = req.body as MaterializeRecurringInput | undefined;
-    const result = await recurringService.materializeDue(req.user.id, body?.upToDate);
+    const result = await recurringService.materializeDue(
+      req.user.id,
+      body?.upToDate,
+    );
     res.status(200).json(result);
   },
 };

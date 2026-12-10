@@ -42,7 +42,9 @@ export function AccountsPage() {
   const [type, setType] = useState<AccountType>("CHECKING");
   const [openingBalanceInput, setOpeningBalanceInput] = useState("0.00");
   const [isLiquid, setIsLiquid] = useState(true);
-  const [createFieldErrors, setCreateFieldErrors] = useState<Record<string, string>>({});
+  const [createFieldErrors, setCreateFieldErrors] = useState<
+    Record<string, string>
+  >({});
   const [createError, setCreateError] = useState<string | null>(null);
   const [createSuccess, setCreateSuccess] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -179,7 +181,8 @@ export function AccountsPage() {
         <div>
           <h1>Accounts</h1>
           <p className="page-subtitle">
-            Track liquid cash reserves, credit liabilities, and exact minor-unit balances.
+            Track liquid cash reserves, credit liabilities, and exact minor-unit
+            balances.
           </p>
         </div>
       </header>
@@ -197,7 +200,9 @@ export function AccountsPage() {
 
             {!isLoading && !loadError && (
               <div style={{ textAlign: "right" }}>
-                <div className="field-hint">Available Liquid Balance ({currencyCode})</div>
+                <div className="field-hint">
+                  Available Liquid Balance ({currencyCode})
+                </div>
                 <div
                   className={
                     liquidBalanceMinor < 0
@@ -235,7 +240,8 @@ export function AccountsPage() {
             <div className="empty-state">
               <div className="empty-state-title">No accounts recorded yet</div>
               <p className="empty-state-body">
-                Create a checking, savings, cash, or credit account below to begin recording transactions and forecasting cash runway.
+                Create a checking, savings, cash, or credit account below to
+                begin recording transactions and forecasting cash runway.
               </p>
             </div>
           )}
@@ -290,11 +296,16 @@ export function AccountsPage() {
                           <td>{formatAccountType(account.type)}</td>
                           <td>
                             {isEditing ? (
-                              <label className="inline-actions" style={{ fontSize: "var(--text-label)" }}>
+                              <label
+                                className="inline-actions"
+                                style={{ fontSize: "var(--text-label)" }}
+                              >
                                 <input
                                   type="checkbox"
                                   checked={editIsLiquid}
-                                  onChange={(e) => setEditIsLiquid(e.target.checked)}
+                                  onChange={(e) =>
+                                    setEditIsLiquid(e.target.checked)
+                                  }
                                   disabled={isSavingEdit}
                                 />
                                 <span>Include in liquid balance</span>
@@ -302,7 +313,9 @@ export function AccountsPage() {
                             ) : (
                               <span
                                 className={
-                                  account.is_liquid ? "badge badge-essential" : "badge"
+                                  account.is_liquid
+                                    ? "badge badge-essential"
+                                    : "badge"
                                 }
                               >
                                 {account.is_liquid ? "Liquid" : "Non-liquid"}
@@ -312,7 +325,7 @@ export function AccountsPage() {
                           <td className="col-num text-secondary">
                             {formatMinorToCurrency(
                               account.opening_balance_minor,
-                              currencyCode
+                              currencyCode,
                             )}
                           </td>
                           <td
@@ -325,7 +338,7 @@ export function AccountsPage() {
                             <strong>
                               {formatMinorToCurrency(
                                 account.current_balance_minor,
-                                currencyCode
+                                currencyCode,
                               )}
                             </strong>
                           </td>
@@ -336,7 +349,9 @@ export function AccountsPage() {
                                   type="button"
                                   className="btn btn-primary btn-sm"
                                   disabled={isSavingEdit}
-                                  onClick={() => void handleSaveEdit(account.id)}
+                                  onClick={() =>
+                                    void handleSaveEdit(account.id)
+                                  }
                                 >
                                   {isSavingEdit ? "Saving…" : "Save"}
                                 </button>
@@ -366,7 +381,8 @@ export function AccountsPage() {
                 </table>
               </div>
               <p className="field-hint" style={{ marginTop: "var(--space-3)" }}>
-                Account balances update automatically when transactions or transfers are recorded and cannot be overwritten directly.
+                Account balances update automatically when transactions or
+                transfers are recorded and cannot be overwritten directly.
               </p>
             </>
           )}
@@ -375,8 +391,12 @@ export function AccountsPage() {
         {/* Create Account Section */}
         <section className="surface" aria-labelledby="create-account-heading">
           <h2 id="create-account-heading">Add Account</h2>
-          <p className="page-subtitle" style={{ marginBottom: "var(--space-4)" }}>
-            Enter amounts in major units ({currencyCode}) with up to 2 decimal places.
+          <p
+            className="page-subtitle"
+            style={{ marginBottom: "var(--space-4)" }}
+          >
+            Enter amounts in major units ({currencyCode}) with up to 2 decimal
+            places.
           </p>
 
           {createSuccess && (
@@ -434,7 +454,9 @@ export function AccountsPage() {
                   id="account-type"
                   className="field-select"
                   value={type}
-                  onChange={(e) => handleTypeChange(e.target.value as AccountType)}
+                  onChange={(e) =>
+                    handleTypeChange(e.target.value as AccountType)
+                  }
                   disabled={isCreating}
                 >
                   {ACCOUNT_TYPES.map((t) => (
@@ -482,14 +504,19 @@ export function AccountsPage() {
                 marginTop: "var(--space-4)",
               }}
             >
-              <label className="inline-actions" style={{ fontSize: "var(--text-ui)" }}>
+              <label
+                className="inline-actions"
+                style={{ fontSize: "var(--text-ui)" }}
+              >
                 <input
                   type="checkbox"
                   checked={isLiquid}
                   onChange={(e) => setIsLiquid(e.target.checked)}
                   disabled={isCreating}
                 />
-                <span>Include in Available Liquid Balance (used for cashflow runway)</span>
+                <span>
+                  Include in Available Liquid Balance (used for cashflow runway)
+                </span>
               </label>
 
               <button

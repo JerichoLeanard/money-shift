@@ -40,7 +40,9 @@ export class ApiClientError extends Error {
 type UnauthorizedListener = () => void;
 let onUnauthorizedListener: UnauthorizedListener | null = null;
 
-export function setUnauthorizedHandler(handler: UnauthorizedListener | null): void {
+export function setUnauthorizedHandler(
+  handler: UnauthorizedListener | null,
+): void {
   onUnauthorizedListener = handler;
 }
 
@@ -74,7 +76,7 @@ export interface ApiRequestOptions extends RequestInit {
 
 export async function apiRequest<T>(
   path: string,
-  options: ApiRequestOptions = {}
+  options: ApiRequestOptions = {},
 ): Promise<T> {
   const { skipAuth = false, headers: customHeaders, body, ...rest } = options;
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
@@ -83,7 +85,8 @@ export async function apiRequest<T>(
     : `${API_BASE}${normalizedPath}`;
 
   const headers = new Headers(customHeaders);
-  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
+  const isFormData =
+    typeof FormData !== "undefined" && body instanceof FormData;
 
   if (!isFormData && body !== undefined && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
@@ -105,7 +108,8 @@ export async function apiRequest<T>(
     throw new ApiClientError({
       status: 0,
       code: "NETWORK_ERROR",
-      message: "Unable to connect to Money Shift. Check your internet connection and try again.",
+      message:
+        "Unable to connect to Money Shift. Check your internet connection and try again.",
       isNetworkError: true,
     });
   }
@@ -131,7 +135,7 @@ export async function apiRequest<T>(
           (item): item is ApiFieldError =>
             typeof item === "object" &&
             item !== null &&
-            typeof item.reason === "string"
+            typeof item.reason === "string",
         )
       : [];
 

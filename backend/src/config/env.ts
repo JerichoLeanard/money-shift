@@ -18,7 +18,9 @@ function parseCorsOrigins(raw: string | undefined, nodeEnv: string): string[] {
   const value = (raw ?? fallback).trim();
   if (!value) {
     if (nodeEnv === "production") {
-      throw new Error("CORS_ORIGINS must be explicitly configured in production");
+      throw new Error(
+        "CORS_ORIGINS must be explicitly configured in production",
+      );
     }
     return [];
   }
@@ -36,10 +38,14 @@ function parseCorsOrigins(raw: string | undefined, nodeEnv: string): string[] {
 function validateJwtSecret(secret: string, nodeEnv: string): string {
   if (nodeEnv === "production") {
     if (secret.length < 32) {
-      throw new Error("JWT_SECRET must be at least 32 characters in production");
+      throw new Error(
+        "JWT_SECRET must be at least 32 characters in production",
+      );
     }
     if (KNOWN_INSECURE_SECRETS.has(secret)) {
-      throw new Error("JWT_SECRET cannot use a default/placeholder secret in production");
+      throw new Error(
+        "JWT_SECRET cannot use a default/placeholder secret in production",
+      );
     }
   }
   return secret;
@@ -54,5 +60,7 @@ export const env = {
   jwtSecret: validateJwtSecret(requireEnv("JWT_SECRET"), nodeEnv),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? "7d",
   corsOrigins: parseCorsOrigins(process.env.CORS_ORIGINS, nodeEnv),
-  trustProxy: Number(process.env.TRUST_PROXY ?? (nodeEnv === "production" ? 1 : 0)),
+  trustProxy: Number(
+    process.env.TRUST_PROXY ?? (nodeEnv === "production" ? 1 : 0),
+  ),
 };

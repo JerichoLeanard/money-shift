@@ -30,7 +30,7 @@ export function toBigIntMinor(value: MinorUnitsInput): bigint {
   if (typeof value === "number") {
     if (!Number.isSafeInteger(value)) {
       throw new RangeError(
-        `Unsafe or non-integer minor-unit number: ${String(value)}`
+        `Unsafe or non-integer minor-unit number: ${String(value)}`,
       );
     }
     return BigInt(value);
@@ -80,7 +80,7 @@ export function getCurrencySymbol(currencyCode = "PHP"): string {
 export function formatMinorToCurrency(
   minorUnits: MinorUnitsInput,
   currencyCode = "PHP",
-  options?: { showPlusSign?: boolean }
+  options?: { showPlusSign?: boolean },
 ): string {
   const minor = toBigIntMinor(minorUnits);
   const isNegative = minor < 0n;
@@ -110,7 +110,7 @@ export function formatMinorToCurrency(
  */
 export function parseMajorToMinor(
   rawInput: string,
-  options: ParseMoneyOptions = {}
+  options: ParseMoneyOptions = {},
 ): ParseMoneyResult {
   const cleaned = rawInput.trim().replace(/,/g, "");
   if (!cleaned) {
@@ -118,7 +118,10 @@ export function parseMajorToMinor(
   }
 
   if (/^[+-]?\d+\.$/.test(cleaned)) {
-    return { ok: false, error: "Enter cents/centavos after the decimal point." };
+    return {
+      ok: false,
+      error: "Enter cents/centavos after the decimal point.",
+    };
   }
 
   const match = cleaned.match(/^([+-])?(\d+)(?:\.(\d+))?$/);
@@ -162,7 +165,7 @@ export function parseMajorToMinor(
  */
 export function parseMajorToSafeInteger(
   rawInput: string,
-  options: ParseMoneyOptions = {}
+  options: ParseMoneyOptions = {},
 ): number | null {
   const result = parseMajorToMinor(rawInput, options);
   return result.ok ? result.minor : null;
@@ -171,10 +174,7 @@ export function parseMajorToSafeInteger(
 /**
  * Exact BigInt addition for combining multiple minor-unit values without drift.
  */
-export function addMinorUnits(
-  a: MinorUnitsInput,
-  b: MinorUnitsInput
-): bigint {
+export function addMinorUnits(a: MinorUnitsInput, b: MinorUnitsInput): bigint {
   return toBigIntMinor(a) + toBigIntMinor(b);
 }
 
@@ -183,7 +183,7 @@ export function addMinorUnits(
  */
 export function subtractMinorUnits(
   a: MinorUnitsInput,
-  b: MinorUnitsInput
+  b: MinorUnitsInput,
 ): bigint {
   return toBigIntMinor(a) - toBigIntMinor(b);
 }

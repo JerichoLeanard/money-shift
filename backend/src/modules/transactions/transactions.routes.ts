@@ -17,20 +17,20 @@ transactionsRouter.use(requireAuth);
 transactionsRouter.get(
   "/",
   validate(listTransactionsQuerySchema, "query"),
-  asyncHandler(transactionsController.list)
+  asyncHandler(transactionsController.list),
 );
 transactionsRouter.post(
   "/",
   validate(createTransactionSchema),
-  asyncHandler(transactionsController.create)
+  asyncHandler(transactionsController.create),
 );
 transactionsRouter.post(
   "/transfer",
   validate(createTransferSchema),
-  asyncHandler(transactionsController.transfer)
+  asyncHandler(transactionsController.transfer),
 );
 transactionsRouter.delete(
   "/:id",
   validate(transactionIdParamSchema, "params"),
-  asyncHandler(transactionsController.remove)
+  asyncHandler(transactionsController.remove),
 );

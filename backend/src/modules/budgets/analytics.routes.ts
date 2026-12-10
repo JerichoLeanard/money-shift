@@ -11,5 +11,5 @@ analyticsRouter.use(requireAuth);
 analyticsRouter.get(
   "/monthly",
   validate(monthlyAnalyticsQuerySchema, "query"),
-  asyncHandler(budgetsController.monthlyAnalytics)
+  asyncHandler(budgetsController.monthlyAnalytics),
 );

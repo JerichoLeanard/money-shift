@@ -13,5 +13,5 @@ alertsRouter.get("/", asyncHandler(alertsController.list));
 alertsRouter.patch(
   "/:id/read",
   validate(alertIdParamSchema, "params"),
-  asyncHandler(alertsController.markRead)
+  asyncHandler(alertsController.markRead),
 );

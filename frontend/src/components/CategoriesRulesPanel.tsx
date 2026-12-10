@@ -23,8 +23,11 @@ export function CategoriesRulesPanel() {
   // Create category form state
   const [catName, setCatName] = useState("");
   const [catKind, setCatKind] = useState<CategoryKind>("EXPENSE");
-  const [spendingClass, setSpendingClass] = useState<SpendingClass>("ESSENTIAL");
-  const [catFieldErrors, setCatFieldErrors] = useState<Record<string, string>>({});
+  const [spendingClass, setSpendingClass] =
+    useState<SpendingClass>("ESSENTIAL");
+  const [catFieldErrors, setCatFieldErrors] = useState<Record<string, string>>(
+    {},
+  );
   const [catError, setCatError] = useState<string | null>(null);
   const [catSuccess, setCatSuccess] = useState<string | null>(null);
   const [isCreatingCat, setIsCreatingCat] = useState(false);
@@ -33,7 +36,9 @@ export function CategoriesRulesPanel() {
   const [matchKeyword, setMatchKeyword] = useState("");
   const [ruleCategoryId, setRuleCategoryId] = useState("");
   const [priorityInput, setPriorityInput] = useState("50");
-  const [ruleFieldErrors, setRuleFieldErrors] = useState<Record<string, string>>({});
+  const [ruleFieldErrors, setRuleFieldErrors] = useState<
+    Record<string, string>
+  >({});
   const [ruleError, setRuleError] = useState<string | null>(null);
   const [ruleSuccess, setRuleSuccess] = useState<string | null>(null);
   const [isCreatingRule, setIsCreatingRule] = useState(false);
@@ -56,7 +61,7 @@ export function CategoriesRulesPanel() {
       setRuleCategoryId((prev) =>
         prev && catRes.categories.some((c) => c.id === prev)
           ? prev
-          : (catRes.categories[0]?.id ?? "")
+          : (catRes.categories[0]?.id ?? ""),
       );
     } catch (err: unknown) {
       if (err instanceof ApiClientError) {
@@ -114,7 +119,6 @@ export function CategoriesRulesPanel() {
     }
   }
 
-  
   async function handleCreateRule(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setRuleError(null);
@@ -130,8 +134,14 @@ export function CategoriesRulesPanel() {
     }
 
     const trimmedPriority = priorityInput.trim();
-    const priorityNum = /^\d+$/.test(trimmedPriority) ? Number(trimmedPriority) : NaN;
-    if (!Number.isInteger(priorityNum) || priorityNum < 1 || priorityNum > 10000) {
+    const priorityNum = /^\d+$/.test(trimmedPriority)
+      ? Number(trimmedPriority)
+      : NaN;
+    if (
+      !Number.isInteger(priorityNum) ||
+      priorityNum < 1 ||
+      priorityNum > 10000
+    ) {
       nextErrors.priority = "Enter a whole number between 1 and 10,000.";
     }
 
@@ -236,7 +246,8 @@ export function CategoriesRulesPanel() {
           <div>
             <h2 id="categories-heading">Categories</h2>
             <p className="page-subtitle">
-              Classify expense categories as Essential or Luxury for spending ratio and forecast simulations.
+              Classify expense categories as Essential or Luxury for spending
+              ratio and forecast simulations.
             </p>
           </div>
         </div>
@@ -261,7 +272,11 @@ export function CategoriesRulesPanel() {
           </div>
         )}
 
-        <form onSubmit={handleCreateCategory} noValidate style={{ marginBottom: "var(--space-6)" }}>
+        <form
+          onSubmit={handleCreateCategory}
+          noValidate
+          style={{ marginBottom: "var(--space-6)" }}
+        >
           <div className="form-grid">
             <div className="field">
               <label htmlFor="category-name" className="field-label">
@@ -275,7 +290,9 @@ export function CategoriesRulesPanel() {
                 onChange={(e) => setCatName(e.target.value)}
                 disabled={isCreatingCat}
                 aria-invalid={Boolean(catFieldErrors.name)}
-                aria-describedby={catFieldErrors.name ? "category-name-error" : undefined}
+                aria-describedby={
+                  catFieldErrors.name ? "category-name-error" : undefined
+                }
                 placeholder="e.g., Healthcare or Subscriptions"
                 required
               />
@@ -304,18 +321,27 @@ export function CategoriesRulesPanel() {
 
             {catKind === "EXPENSE" && (
               <div className="field">
-                <label htmlFor="category-spending-class" className="field-label">
+                <label
+                  htmlFor="category-spending-class"
+                  className="field-label"
+                >
                   Spending classification
                 </label>
                 <select
                   id="category-spending-class"
                   className="field-select"
                   value={spendingClass}
-                  onChange={(e) => setSpendingClass(e.target.value as SpendingClass)}
+                  onChange={(e) =>
+                    setSpendingClass(e.target.value as SpendingClass)
+                  }
                   disabled={isCreatingCat}
                 >
-                  <option value="ESSENTIAL">Essential (needs &amp; fixed obligations)</option>
-                  <option value="LUXURY">Luxury (discretionary spending)</option>
+                  <option value="ESSENTIAL">
+                    Essential (needs &amp; fixed obligations)
+                  </option>
+                  <option value="LUXURY">
+                    Luxury (discretionary spending)
+                  </option>
                 </select>
               </div>
             )}
@@ -336,7 +362,8 @@ export function CategoriesRulesPanel() {
           <div className="empty-state">
             <div className="empty-state-title">No categories configured</div>
             <p className="empty-state-body">
-              Add at least one Income or Expense category above to organize your ledger and budgets.
+              Add at least one Income or Expense category above to organize your
+              ledger and budgets.
             </p>
           </div>
         ) : (
@@ -408,7 +435,8 @@ export function CategoriesRulesPanel() {
           <div>
             <h2 id="rules-heading">Auto-Categorization Rules</h2>
             <p className="page-subtitle">
-              Automatically assign a category when a merchant name contains a keyword (case-insensitive). Lower priority numbers match first.
+              Automatically assign a category when a merchant name contains a
+              keyword (case-insensitive). Lower priority numbers match first.
             </p>
           </div>
         </div>
@@ -433,7 +461,11 @@ export function CategoriesRulesPanel() {
           </div>
         )}
 
-        <form onSubmit={handleCreateRule} noValidate style={{ marginBottom: "var(--space-6)" }}>
+        <form
+          onSubmit={handleCreateRule}
+          noValidate
+          style={{ marginBottom: "var(--space-6)" }}
+        >
           <div className="form-grid">
             <div className="field">
               <label htmlFor="rule-keyword" className="field-label">
@@ -448,7 +480,9 @@ export function CategoriesRulesPanel() {
                 disabled={isCreatingRule || categories.length === 0}
                 aria-invalid={Boolean(ruleFieldErrors.matchKeyword)}
                 aria-describedby={
-                  ruleFieldErrors.matchKeyword ? "rule-keyword-error" : undefined
+                  ruleFieldErrors.matchKeyword
+                    ? "rule-keyword-error"
+                    : undefined
                 }
                 placeholder="e.g., GRAB or MERALCO"
                 required
@@ -483,7 +517,9 @@ export function CategoriesRulesPanel() {
                 )}
               </select>
               {ruleFieldErrors.categoryId && (
-                <span className="field-error">{ruleFieldErrors.categoryId}</span>
+                <span className="field-error">
+                  {ruleFieldErrors.categoryId}
+                </span>
               )}
             </div>
 
@@ -526,9 +562,12 @@ export function CategoriesRulesPanel() {
 
         {rules.length === 0 ? (
           <div className="empty-state">
-            <div className="empty-state-title">No auto-categorization rules yet</div>
+            <div className="empty-state-title">
+              No auto-categorization rules yet
+            </div>
             <p className="empty-state-body">
-              Add a keyword rule above so recurring merchants and bank CSV rows categorize automatically.
+              Add a keyword rule above so recurring merchants and bank CSV rows
+              categorize automatically.
             </p>
           </div>
         ) : (

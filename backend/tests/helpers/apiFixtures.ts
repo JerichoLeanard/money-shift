@@ -16,7 +16,7 @@ export interface RegisteredUser {
 export async function registerUser(
   email: string,
   password = "StrongPassword123!",
-  currencyCode = "PHP"
+  currencyCode = "PHP",
 ): Promise<RegisteredUser> {
   const res = await request(app)
     .post("/api/v1/auth/register")
@@ -37,7 +37,7 @@ export async function createAccount(
     type: "CHECKING" | "SAVINGS" | "CASH" | "CREDIT";
     openingBalanceMinor: number;
     isLiquid?: boolean;
-  }
+  },
 ) {
   const res = await request(app)
     .post("/api/v1/accounts")
@@ -61,7 +61,7 @@ export async function createCategory(
     name: string;
     kind: "INCOME" | "EXPENSE";
     spendingClass?: "ESSENTIAL" | "LUXURY" | null;
-  }
+  },
 ) {
   const res = await request(app)
     .post("/api/v1/categories")

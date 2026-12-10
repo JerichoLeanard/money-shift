@@ -12,14 +12,19 @@ export const createCategorySchema = z
       .min(1, "Category name is required")
       .max(80, "Category name must be at most 80 characters"),
     kind: z.enum(["INCOME", "EXPENSE"]),
-    spendingClass: z.enum(["ESSENTIAL", "LUXURY"]).nullable().optional().default(null),
+    spendingClass: z
+      .enum(["ESSENTIAL", "LUXURY"])
+      .nullable()
+      .optional()
+      .default(null),
   })
   .superRefine((data, ctx) => {
     if (data.kind === "EXPENSE" && !data.spendingClass) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["spendingClass"],
-        message: "EXPENSE categories must specify spendingClass ('ESSENTIAL' or 'LUXURY')",
+        message:
+          "EXPENSE categories must specify spendingClass ('ESSENTIAL' or 'LUXURY')",
       });
     }
     if (data.kind === "INCOME" && data.spendingClass !== null) {

@@ -20,7 +20,8 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   if (!isLoading && user) {
-    const redirectTo = (location.state as LocationState | null)?.from?.pathname || "/";
+    const redirectTo =
+      (location.state as LocationState | null)?.from?.pathname || "/";
     return <Navigate to={redirectTo} replace />;
   }
 
@@ -48,13 +49,16 @@ export function LoginPage() {
 
     try {
       await login({ email: trimmedEmail, password });
-      const redirectTo = (location.state as LocationState | null)?.from?.pathname || "/";
+      const redirectTo =
+        (location.state as LocationState | null)?.from?.pathname || "/";
       navigate(redirectTo, { replace: true });
     } catch (err: unknown) {
       if (err instanceof ApiClientError) {
         const mapped: Record<string, string> = {};
         for (const item of err.details) {
-          if (item.field) { mapped[item.field] = item.reason; }
+          if (item.field) {
+            mapped[item.field] = item.reason;
+          }
         }
         setFieldErrors(mapped);
         setFormError(err.message);
@@ -82,12 +86,17 @@ export function LoginPage() {
               Sign in to your ledger
             </h1>
             <p className="auth-description">
-              Access your accounts, budgets, and deterministic cashflow forecast.
+              Access your accounts, budgets, and deterministic cashflow
+              forecast.
             </p>
           </div>
 
           {formError && (
-            <div className="banner banner-error" role="alert" style={{ marginBottom: "var(--space-4)" }}>
+            <div
+              className="banner banner-error"
+              role="alert"
+              style={{ marginBottom: "var(--space-4)" }}
+            >
               {formError}
             </div>
           )}
@@ -107,7 +116,9 @@ export function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={submitting}
                 aria-invalid={Boolean(fieldErrors.email)}
-                aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
+                aria-describedby={
+                  fieldErrors.email ? "login-email-error" : undefined
+                }
                 placeholder="you@example.com"
                 required
               />
@@ -132,7 +143,9 @@ export function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={submitting}
                 aria-invalid={Boolean(fieldErrors.password)}
-                aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
+                aria-describedby={
+                  fieldErrors.password ? "login-password-error" : undefined
+                }
                 required
               />
               {fieldErrors.password && (

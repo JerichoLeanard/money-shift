@@ -1,5 +1,8 @@
 import { ConflictError, NotFoundError } from "../../shared/errors";
-import { isPgForeignKeyViolation, isPgUniqueViolation } from "../../shared/pgErrors";
+import {
+  isPgForeignKeyViolation,
+  isPgUniqueViolation,
+} from "../../shared/pgErrors";
 import { categoriesRepository } from "./categories.repository";
 import { CreateCategoryInput, CreateRuleInput } from "./categories.schema";
 
@@ -20,7 +23,9 @@ export const categoriesService = {
       return { category };
     } catch (err) {
       if (isPgUniqueViolation(err)) {
-        throw new ConflictError(`Category '${input.name}' (${input.kind}) already exists`);
+        throw new ConflictError(
+          `Category '${input.name}' (${input.kind}) already exists`,
+        );
       }
       throw err;
     }
@@ -28,14 +33,17 @@ export const categoriesService = {
 
   async deleteCategory(userId: string, categoryId: string) {
     try {
-      const deleted = await categoriesRepository.deleteCategory(categoryId, userId);
+      const deleted = await categoriesRepository.deleteCategory(
+        categoryId,
+        userId,
+      );
       if (!deleted) {
         throw new NotFoundError("Category not found");
       }
     } catch (err) {
       if (isPgForeignKeyViolation(err)) {
         throw new ConflictError(
-          "Cannot delete category while transactions or recurring rules reference it"
+          "Cannot delete category while transactions or recurring rules reference it",
         );
       }
       throw err;
@@ -49,7 +57,10 @@ export const categoriesService = {
 
   async createRule(userId: string, input: CreateRuleInput) {
     // Verify target category exists and belongs to the authenticated user (prevents IDOR)
-    const category = await categoriesRepository.findCategoryByIdAndUser(input.categoryId, userId);
+    const category = await categoriesRepository.findCategoryByIdAndUser(
+      input.categoryId,
+      userId,
+    );
     if (!category) {
       throw new NotFoundError("Target category not found");
     }
@@ -64,7 +75,9 @@ export const categoriesService = {
       return { rule };
     } catch (err) {
       if (isPgUniqueViolation(err)) {
-        throw new ConflictError(`A rule for keyword '${input.matchKeyword}' already exists`);
+        throw new ConflictError(
+          `A rule for keyword '${input.matchKeyword}' already exists`,
+        );
       }
       throw err;
     }

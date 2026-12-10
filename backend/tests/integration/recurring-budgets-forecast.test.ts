@@ -83,7 +83,12 @@ describe("Recurring Materialization, Budget Alerts & Non-Destructive Forecasting
     const dates = txRes.body.transactions
       .map((t: { occurred_on: string }) => t.occurred_on)
       .sort();
-    expect(dates).toEqual(["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30"]);
+    expect(dates).toEqual([
+      "2026-01-31",
+      "2026-02-28",
+      "2026-03-31",
+      "2026-04-30",
+    ]);
 
     // Run #2 (idempotent re-run): 0 materialized, 4 skippedExisting, balance unchanged
     const mat2 = await request(app)
@@ -282,7 +287,7 @@ describe("Recurring Materialization, Budget Alerts & Non-Destructive Forecasting
     expect(baselineRes.body.confidenceLevel).toBe("MEDIUM");
 
     void pool;
-    
+
     // 1. Run What-If simulation (50% luxury cut + PHP 12,000 laptop in Month 1)
     const simRes = await request(app)
       .post("/api/v1/forecast/simulate")
@@ -298,7 +303,9 @@ describe("Recurring Materialization, Budget Alerts & Non-Destructive Forecasting
       .expect(200);
 
     // 2. Baseline inside simulation response matches GET /api/v1/forecast
-    expect(simRes.body.baseline.projections).toEqual(baselineRes.body.projections);
+    expect(simRes.body.baseline.projections).toEqual(
+      baselineRes.body.projections,
+    );
 
     // 3. Simulated runway flags negative deficit in Month 1 (2026-06)
     expect(simRes.body.simulated.summary.hasNegativeRunway).toBe(true);
@@ -306,7 +313,7 @@ describe("Recurring Materialization, Budget Alerts & Non-Destructive Forecasting
 
     // 4. Non-destructive guarantee: PostgreSQL ledger and account balances are untouched
     const countRes = await pool.query<{ count: number }>(
-      "SELECT COUNT(*)::int AS count FROM transactions"
+      "SELECT COUNT(*)::int AS count FROM transactions",
     );
     expect(countRes.rows[0].count).toBe(1);
 

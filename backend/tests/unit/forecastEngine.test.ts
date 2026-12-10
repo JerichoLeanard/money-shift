@@ -6,7 +6,11 @@ import {
   summarizeProjection,
 } from "../../src/domain/forecastEngine";
 
-function makePoint(monthKey: string, monthOffset: number, endingBalanceMinor: number): ForecastMonthPoint {
+function makePoint(
+  monthKey: string,
+  monthOffset: number,
+  endingBalanceMinor: number,
+): ForecastMonthPoint {
   return {
     monthKey,
     monthOffset,

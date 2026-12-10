@@ -64,7 +64,10 @@ export interface ForecastResult {
   projections: ForecastMonthPoint[];
 }
 
-function addMonths(monthKey: string, offset: number): { year: number; month: number; key: string } {
+function addMonths(
+  monthKey: string,
+  offset: number,
+): { year: number; month: number; key: string } {
   const [y, m] = monthKey.split("-").map(Number);
   const totalMonths = y * 12 + (m - 1) + offset;
   const year = Math.floor(totalMonths / 12);
@@ -77,7 +80,9 @@ function addMonths(monthKey: string, offset: number): { year: number; month: num
 }
 
 // HANDS-ON EXERCISE (Step 5.5): Implement summarizeProjection below.
-export function summarizeProjection(projections: ForecastMonthPoint[]): ForecastSummary {
+export function summarizeProjection(
+  projections: ForecastMonthPoint[],
+): ForecastSummary {
   let lowestPoint = projections[0];
   let firstDeficitMonth: string | null = null;
 
@@ -103,7 +108,7 @@ export function runCashflowForecast(input: ForecastInput): ForecastResult {
   const purchases = input.scenario?.oneTimePurchases ?? [];
 
   const adjustedLuxuryMinor = Math.round(
-    (input.avgVariableLuxuryMinor * (100 - luxuryReductionPct)) / 100
+    (input.avgVariableLuxuryMinor * (100 - luxuryReductionPct)) / 100,
   );
 
   const projections: ForecastMonthPoint[] = [];
@@ -119,7 +124,11 @@ export function runCashflowForecast(input: ForecastInput): ForecastResult {
     let recurringExpenseMinor = 0;
 
     for (const rule of input.recurringRules) {
-      const occurrences = generateOccurrencesInRange(rule, rangeStart, rangeEnd);
+      const occurrences = generateOccurrencesInRange(
+        rule,
+        rangeStart,
+        rangeEnd,
+      );
       const total = occurrences.length * rule.amountMinor;
       if (rule.type === "INCOME") {
         recurringIncomeMinor += total;

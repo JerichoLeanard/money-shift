@@ -12,7 +12,10 @@ export const accountsController = {
 
   async create(req: Request, res: Response): Promise<void> {
     if (!req.user) throw new UnauthorizedError();
-    const result = await accountsService.createAccount(req.user.id, req.body as CreateAccountInput);
+    const result = await accountsService.createAccount(
+      req.user.id,
+      req.body as CreateAccountInput,
+    );
     res.status(201).json(result);
   },
 
@@ -21,7 +24,7 @@ export const accountsController = {
     const result = await accountsService.updateAccount(
       req.user.id,
       req.params.id as string,
-      req.body as UpdateAccountInput
+      req.body as UpdateAccountInput,
     );
     res.status(200).json(result);
   },

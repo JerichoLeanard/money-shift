@@ -11,7 +11,10 @@ export const alertsController = {
 
   async markRead(req: Request, res: Response): Promise<void> {
     if (!req.user) throw new UnauthorizedError();
-    const result = await alertsService.markAsRead(req.user.id, req.params.id as string);
+    const result = await alertsService.markAsRead(
+      req.user.id,
+      req.params.id as string,
+    );
     res.status(200).json(result);
   },
 };

@@ -208,17 +208,19 @@ describe("Ledger Transactions & Atomic Paired Transfers (HTTP + PostgreSQL)", ()
       .expect(200);
 
     const balancesById = new Map<string, number>(
-      accountsRes.body.accounts.map((a: { id: string; current_balance_minor: number }) => [
-        a.id,
-        a.current_balance_minor,
-      ])
+      accountsRes.body.accounts.map(
+        (a: { id: string; current_balance_minor: number }) => [
+          a.id,
+          a.current_balance_minor,
+        ],
+      ),
     );
     expect(balancesById.get(checking.id)).toBe(1500000);
     expect(balancesById.get(savings.id)).toBe(400000);
 
     // 4. Confirm zero orphaned rows remain in PostgreSQL
     const countRes = await pool.query<{ count: number }>(
-      "SELECT COUNT(*)::int AS count FROM transactions"
+      "SELECT COUNT(*)::int AS count FROM transactions",
     );
     expect(countRes.rows[0].count).toBe(0);
   });

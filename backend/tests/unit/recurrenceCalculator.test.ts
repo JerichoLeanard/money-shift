@@ -37,7 +37,9 @@ describe("recurrenceCalculator domain engine", () => {
         isActive: true,
       };
 
-      expect(generateOccurrencesInRange(rule, "2025-12-01", "2026-05-31")).toEqual([
+      expect(
+        generateOccurrencesInRange(rule, "2025-12-01", "2026-05-31"),
+      ).toEqual([
         "2025-12-31",
         "2026-01-31",
         "2026-02-28",
@@ -56,11 +58,9 @@ describe("recurrenceCalculator domain engine", () => {
         isActive: true,
       };
 
-      expect(generateOccurrencesInRange(rule, "2028-01-01", "2028-03-31")).toEqual([
-        "2028-01-31",
-        "2028-02-29",
-        "2028-03-31",
-      ]);
+      expect(
+        generateOccurrencesInRange(rule, "2028-01-01", "2028-03-31"),
+      ).toEqual(["2028-01-31", "2028-02-29", "2028-03-31"]);
     });
 
     it("respects isActive=false, startDate, endDate, and inclusive range boundaries", () => {
@@ -71,7 +71,9 @@ describe("recurrenceCalculator domain engine", () => {
         endDate: null,
         isActive: false,
       };
-      expect(generateOccurrencesInRange(inactive, "2026-01-01", "2026-12-31")).toEqual([]);
+      expect(
+        generateOccurrencesInRange(inactive, "2026-01-01", "2026-12-31"),
+      ).toEqual([]);
 
       const bounded: RecurrenceRuleSpec = {
         cadence: "MONTHLY",
@@ -80,10 +82,9 @@ describe("recurrenceCalculator domain engine", () => {
         endDate: "2026-04-14",
         isActive: true,
       };
-      expect(generateOccurrencesInRange(bounded, "2026-01-01", "2026-06-30")).toEqual([
-        "2026-02-15",
-        "2026-03-15",
-      ]);
+      expect(
+        generateOccurrencesInRange(bounded, "2026-01-01", "2026-06-30"),
+      ).toEqual(["2026-02-15", "2026-03-15"]);
     });
 
     it("fast-forwards WEEKLY rules accurately when startDate precedes rangeStart", () => {
@@ -95,12 +96,9 @@ describe("recurrenceCalculator domain engine", () => {
         isActive: true,
       };
 
-      expect(generateOccurrencesInRange(weekly, "2026-02-10", "2026-03-10")).toEqual([
-        "2026-02-13",
-        "2026-02-20",
-        "2026-02-27",
-        "2026-03-06",
-      ]);
+      expect(
+        generateOccurrencesInRange(weekly, "2026-02-10", "2026-03-10"),
+      ).toEqual(["2026-02-13", "2026-02-20", "2026-02-27", "2026-03-06"]);
     });
 
     it("steps BIWEEKLY rules across leap day without UTC date drift", () => {
@@ -112,12 +110,9 @@ describe("recurrenceCalculator domain engine", () => {
         isActive: true,
       };
 
-      expect(generateOccurrencesInRange(biweekly, "2028-02-01", "2028-03-20")).toEqual([
-        "2028-02-01",
-        "2028-02-15",
-        "2028-02-29",
-        "2028-03-14",
-      ]);
+      expect(
+        generateOccurrencesInRange(biweekly, "2028-02-01", "2028-03-20"),
+      ).toEqual(["2028-02-01", "2028-02-15", "2028-02-29", "2028-03-14"]);
     });
   });
 });

@@ -2,10 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { accountsApi, type ListAccountsResponse } from "../api/accounts.api";
 import { alertsApi, type ListAlertsResponse } from "../api/alerts.api";
-import {
-  budgetsApi,
-  type MonthlyAnalyticsResponse,
-} from "../api/budgets.api";
+import { budgetsApi, type MonthlyAnalyticsResponse } from "../api/budgets.api";
 import { ApiClientError } from "../api/client";
 import { forecastApi, type ForecastResponse } from "../api/forecast.api";
 import {
@@ -40,10 +37,9 @@ function formatTransactionType(type: TransactionType): string {
   }
 }
 
-
 function unwrapSettled<T>(
   result: PromiseSettledResult<T>,
-  fallbackError: string
+  fallbackError: string,
 ): { data: T | null; error: string | null } {
   if (result.status === "fulfilled") {
     return { data: result.value, error: null };
@@ -64,43 +60,50 @@ export function OverviewPage() {
 
   const [isLoading, setIsLoading] = useState(true);
 
-  const [accountsData, setAccountsData] = useState<ListAccountsResponse | null>(null);
+  const [accountsData, setAccountsData] = useState<ListAccountsResponse | null>(
+    null,
+  );
   const [accountsError, setAccountsError] = useState<string | null>(null);
 
-  const [analyticsData, setAnalyticsData] = useState<MonthlyAnalyticsResponse | null>(null);
+  const [analyticsData, setAnalyticsData] =
+    useState<MonthlyAnalyticsResponse | null>(null);
   const [analyticsError, setAnalyticsError] = useState<string | null>(null);
 
-  const [forecastData, setForecastData] = useState<ForecastResponse | null>(null);
+  const [forecastData, setForecastData] = useState<ForecastResponse | null>(
+    null,
+  );
   const [forecastError, setForecastError] = useState<string | null>(null);
 
   const [alertsData, setAlertsData] = useState<ListAlertsResponse | null>(null);
   const [alertsError, setAlertsError] = useState<string | null>(null);
 
-  const [recentTransactions, setRecentTransactions] = useState<TransactionDto[]>([]);
-  const [transactionsError, setTransactionsError] = useState<string | null>(null);
+  const [recentTransactions, setRecentTransactions] = useState<
+    TransactionDto[]
+  >([]);
+  const [transactionsError, setTransactionsError] = useState<string | null>(
+    null,
+  );
 
   const loadOverview = useCallback(async () => {
     setIsLoading(true);
 
-    const [
-      accountsRes,
-      analyticsRes,
-      forecastRes,
-      alertsRes,
-      transactionsRes,
-    ] = await Promise.allSettled([
-      accountsApi.list(),
-      budgetsApi.getMonthlyAnalytics(currentMonth),
-      forecastApi.getBaseline(3),
-      alertsApi.list(),
-      transactionsApi.list({ page: 1, limit: 5 }),
-    ]);
+    const [accountsRes, analyticsRes, forecastRes, alertsRes, transactionsRes] =
+      await Promise.allSettled([
+        accountsApi.list(),
+        budgetsApi.getMonthlyAnalytics(currentMonth),
+        forecastApi.getBaseline(3),
+        alertsApi.list(),
+        transactionsApi.list({ page: 1, limit: 5 }),
+      ]);
 
     const acc = unwrapSettled(accountsRes, "Unable to load account balances.");
     setAccountsData(acc.data);
     setAccountsError(acc.error);
 
-    const anl = unwrapSettled(analyticsRes, "Unable to load monthly analytics.");
+    const anl = unwrapSettled(
+      analyticsRes,
+      "Unable to load monthly analytics.",
+    );
     setAnalyticsData(anl.data);
     setAnalyticsError(anl.error);
 
@@ -112,7 +115,10 @@ export function OverviewPage() {
     setAlertsData(alt.data);
     setAlertsError(alt.error);
 
-    const txs = unwrapSettled(transactionsRes, "Unable to load recent transactions.");
+    const txs = unwrapSettled(
+      transactionsRes,
+      "Unable to load recent transactions.",
+    );
     setRecentTransactions(txs.data?.transactions ?? []);
     setTransactionsError(txs.error);
 
@@ -131,7 +137,8 @@ export function OverviewPage() {
         <div>
           <h1>Overview</h1>
           <p className="page-subtitle">
-            Consolidated cash position, {currentMonth} activity, and 3-month runway outlook.
+            Consolidated cash position, {currentMonth} activity, and 3-month
+            runway outlook.
           </p>
         </div>
 
@@ -159,19 +166,25 @@ export function OverviewPage() {
       ) : (
         <div className="section-stack">
           {/* 1. Executive Financial Position Strip */}
-          <section className="surface" aria-labelledby="overview-position-heading">
+          <section
+            className="surface"
+            aria-labelledby="overview-position-heading"
+          >
             <div className="section-header-row">
               <div>
                 <h2 id="overview-position-heading">Financial Position</h2>
                 <p className="page-subtitle">
-                  Verified figures across accounts, {currentMonth} ledger activity, and 3-month projection.
+                  Verified figures across accounts, {currentMonth} ledger
+                  activity, and 3-month projection.
                 </p>
               </div>
             </div>
 
             <div className="metric-strip">
               <div className="metric-cell">
-                <div className="metric-cell-label">Available Liquid Balance</div>
+                <div className="metric-cell-label">
+                  Available Liquid Balance
+                </div>
                 {accountsData ? (
                   <>
                     <div
@@ -183,15 +196,20 @@ export function OverviewPage() {
                     >
                       {formatMinorToCurrency(
                         accountsData.liquidBalanceMinor,
-                        currencyCode
+                        currencyCode,
                       )}
                     </div>
                     <div className="metric-cell-note">
-                      Across {accountsData.accounts.filter((a) => a.is_liquid).length} liquid account(s)
+                      Across{" "}
+                      {accountsData.accounts.filter((a) => a.is_liquid).length}{" "}
+                      liquid account(s)
                     </div>
                   </>
                 ) : (
-                  <div className="field-error" style={{ marginTop: "var(--space-1)" }}>
+                  <div
+                    className="field-error"
+                    style={{ marginTop: "var(--space-1)" }}
+                  >
                     {accountsError ?? "Unavailable"}
                   </div>
                 )}
@@ -213,16 +231,27 @@ export function OverviewPage() {
                       {formatMinorToCurrency(
                         analyticsData.totals.netSavingsMinor,
                         currencyCode,
-                        { showPlusSign: true }
+                        { showPlusSign: true },
                       )}
                     </div>
                     <div className="metric-cell-note tabular-nums">
-                      In {formatMinorToCurrency(analyticsData.totals.incomeMinor, currencyCode)} · Out{" "}
-                      {formatMinorToCurrency(analyticsData.totals.totalExpenseMinor, currencyCode)}
+                      In{" "}
+                      {formatMinorToCurrency(
+                        analyticsData.totals.incomeMinor,
+                        currencyCode,
+                      )}{" "}
+                      · Out{" "}
+                      {formatMinorToCurrency(
+                        analyticsData.totals.totalExpenseMinor,
+                        currencyCode,
+                      )}
                     </div>
                   </>
                 ) : (
-                  <div className="field-error" style={{ marginTop: "var(--space-1)" }}>
+                  <div
+                    className="field-error"
+                    style={{ marginTop: "var(--space-1)" }}
+                  >
                     {analyticsError ?? "Unavailable"}
                   </div>
                 )}
@@ -241,7 +270,7 @@ export function OverviewPage() {
                     >
                       {formatMinorToCurrency(
                         forecastData.summary.lowestProjectedBalanceMinor,
-                        currencyCode
+                        currencyCode,
                       )}
                     </div>
                     <div className="metric-cell-note tabular-nums">
@@ -251,7 +280,10 @@ export function OverviewPage() {
                     </div>
                   </>
                 ) : (
-                  <div className="field-error" style={{ marginTop: "var(--space-1)" }}>
+                  <div
+                    className="field-error"
+                    style={{ marginTop: "var(--space-1)" }}
+                  >
                     {forecastError ?? "Unavailable"}
                   </div>
                 )}
@@ -275,7 +307,10 @@ export function OverviewPage() {
                     </div>
                   </>
                 ) : (
-                  <div className="field-error" style={{ marginTop: "var(--space-1)" }}>
+                  <div
+                    className="field-error"
+                    style={{ marginTop: "var(--space-1)" }}
+                  >
                     {alertsError ?? "Unavailable"}
                   </div>
                 )}
@@ -285,7 +320,10 @@ export function OverviewPage() {
 
           {/* 2. Accounts Snapshot & Active Alerts */}
           <div className="two-col-grid">
-            <section className="surface" aria-labelledby="overview-accounts-heading">
+            <section
+              className="surface"
+              aria-labelledby="overview-accounts-heading"
+            >
               <div className="section-header-row">
                 <h2 id="overview-accounts-heading">Accounts</h2>
                 <Link to="/accounts" className="btn btn-secondary btn-sm">
@@ -303,7 +341,8 @@ export function OverviewPage() {
                 <div className="empty-state">
                   <div className="empty-state-title">No accounts yet</div>
                   <p className="empty-state-body">
-                    Add a checking, savings, cash, or credit account to track balances.
+                    Add a checking, savings, cash, or credit account to track
+                    balances.
                   </p>
                 </div>
               )}
@@ -329,7 +368,9 @@ export function OverviewPage() {
                           <td>
                             <span
                               className={
-                                acc.is_liquid ? "badge badge-essential" : "badge"
+                                acc.is_liquid
+                                  ? "badge badge-essential"
+                                  : "badge"
                               }
                             >
                               {acc.is_liquid ? "Liquid" : "Non-liquid"}
@@ -345,7 +386,7 @@ export function OverviewPage() {
                             <strong>
                               {formatMinorToCurrency(
                                 acc.current_balance_minor,
-                                currencyCode
+                                currencyCode,
                               )}
                             </strong>
                           </td>
@@ -357,7 +398,10 @@ export function OverviewPage() {
               )}
             </section>
 
-            <section className="surface" aria-labelledby="overview-alerts-heading">
+            <section
+              className="surface"
+              aria-labelledby="overview-alerts-heading"
+            >
               <div className="section-header-row">
                 <h2 id="overview-alerts-heading">Attention Required</h2>
                 <Link to="/alerts" className="btn btn-secondary btn-sm">
@@ -377,7 +421,8 @@ export function OverviewPage() {
                   <p className="empty-state-body">
                     All budget threshold warnings have been reviewed. Visit{" "}
                     <Link to="/budgets">Budgets</Link> or{" "}
-                    <Link to="/forecast">Forecast</Link> to inspect upcoming limits.
+                    <Link to="/forecast">Forecast</Link> to inspect upcoming
+                    limits.
                   </p>
                 </div>
               )}
@@ -419,7 +464,10 @@ export function OverviewPage() {
           </div>
 
           {/* 3. Recent Ledger Activity */}
-          <section className="surface" aria-labelledby="overview-recent-heading">
+          <section
+            className="surface"
+            aria-labelledby="overview-recent-heading"
+          >
             <div className="section-header-row">
               <div>
                 <h2 id="overview-recent-heading">Recent Ledger Entries</h2>
@@ -440,7 +488,9 @@ export function OverviewPage() {
 
             {!transactionsError && recentTransactions.length === 0 && (
               <div className="empty-state">
-                <div className="empty-state-title">No transactions recorded yet</div>
+                <div className="empty-state-title">
+                  No transactions recorded yet
+                </div>
                 <p className="empty-state-body">
                   Record income, expenses, or import a bank CSV file in{" "}
                   <Link to="/transactions">Transactions</Link>.
@@ -505,9 +555,13 @@ export function OverviewPage() {
                             }
                           >
                             <strong>
-                              {formatMinorToCurrency(signedMinor, currencyCode, {
-                                showPlusSign: true,
-                              })}
+                              {formatMinorToCurrency(
+                                signedMinor,
+                                currencyCode,
+                                {
+                                  showPlusSign: true,
+                                },
+                              )}
                             </strong>
                           </td>
                         </tr>

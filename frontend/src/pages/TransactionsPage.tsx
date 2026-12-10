@@ -82,7 +82,9 @@ export function TransactionsPage() {
   const [page, setPage] = useState(1);
 
   // Delete transaction dialog
-  const [pendingDeleteTx, setPendingDeleteTx] = useState<TransactionDto | null>(null);
+  const [pendingDeleteTx, setPendingDeleteTx] = useState<TransactionDto | null>(
+    null,
+  );
   const [isDeletingTx, setIsDeletingTx] = useState(false);
   const [deleteTxError, setDeleteTxError] = useState<string | null>(null);
 
@@ -93,7 +95,9 @@ export function TransactionsPage() {
   const [entryAmountInput, setEntryAmountInput] = useState("");
   const [entryMerchant, setEntryMerchant] = useState("");
   const [entryDate, setEntryDate] = useState(getTodayIsoDate);
-  const [entryFieldErrors, setEntryFieldErrors] = useState<Record<string, string>>({});
+  const [entryFieldErrors, setEntryFieldErrors] = useState<
+    Record<string, string>
+  >({});
   const [entryError, setEntryError] = useState<string | null>(null);
   const [entrySuccess, setEntrySuccess] = useState<string | null>(null);
   const [isRecording, setIsRecording] = useState(false);
@@ -104,7 +108,9 @@ export function TransactionsPage() {
   const [transferAmountInput, setTransferAmountInput] = useState("");
   const [transferDate, setTransferDate] = useState(getTodayIsoDate);
   const [transferNote, setTransferNote] = useState("");
-  const [transferFieldErrors, setTransferFieldErrors] = useState<Record<string, string>>({});
+  const [transferFieldErrors, setTransferFieldErrors] = useState<
+    Record<string, string>
+  >({});
   const [transferError, setTransferError] = useState<string | null>(null);
   const [transferSuccess, setTransferSuccess] = useState<string | null>(null);
   const [isTransferring, setIsTransferring] = useState(false);
@@ -133,16 +139,16 @@ export function TransactionsPage() {
       const secondId = accRes.accounts[1]?.id ?? firstId;
 
       setEntryAccountId((prev) =>
-        prev && accRes.accounts.some((a) => a.id === prev) ? prev : firstId
+        prev && accRes.accounts.some((a) => a.id === prev) ? prev : firstId,
       );
       setCsvAccountId((prev) =>
-        prev && accRes.accounts.some((a) => a.id === prev) ? prev : firstId
+        prev && accRes.accounts.some((a) => a.id === prev) ? prev : firstId,
       );
       setFromAccountId((prev) =>
-        prev && accRes.accounts.some((a) => a.id === prev) ? prev : firstId
+        prev && accRes.accounts.some((a) => a.id === prev) ? prev : firstId,
       );
       setToAccountId((prev) =>
-        prev && accRes.accounts.some((a) => a.id === prev) ? prev : secondId
+        prev && accRes.accounts.some((a) => a.id === prev) ? prev : secondId,
       );
     } catch (err: unknown) {
       if (err instanceof ApiClientError) {
@@ -177,7 +183,14 @@ export function TransactionsPage() {
     } finally {
       setIsLoadingLedger(false);
     }
-  }, [filterAccountId, filterCategoryId, filterType, filterFrom, filterTo, page]);
+  }, [
+    filterAccountId,
+    filterCategoryId,
+    filterType,
+    filterFrom,
+    filterTo,
+    page,
+  ]);
 
   useEffect(() => {
     void loadReferenceData();
@@ -196,11 +209,11 @@ export function TransactionsPage() {
 
   const compatibleCategories = useMemo(
     () => categories.filter((c) => c.kind === entryType),
-    [categories, entryType]
+    [categories, entryType],
   );
 
   const hasActiveFilters = Boolean(
-    filterAccountId || filterCategoryId || filterType || filterFrom || filterTo
+    filterAccountId || filterCategoryId || filterType || filterFrom || filterTo,
   );
 
   function clearFilters() {
@@ -263,7 +276,7 @@ export function TransactionsPage() {
       setEntryMerchant("");
       setEntryCategoryId("");
       setEntrySuccess(
-        `Recorded ${formatMinorToCurrency(res.transaction.amount_minor, currencyCode)} for "${res.transaction.merchant_raw}"${assignedLabel}.`
+        `Recorded ${formatMinorToCurrency(res.transaction.amount_minor, currencyCode)} for "${res.transaction.merchant_raw}"${assignedLabel}.`,
       );
       setPage(1);
       await Promise.all([loadTransactions(), loadReferenceData()]);
@@ -296,7 +309,8 @@ export function TransactionsPage() {
       nextErrors.toAccountId = "Select a destination account.";
     }
     if (fromAccountId && toAccountId && fromAccountId === toAccountId) {
-      nextErrors.toAccountId = "Source and destination accounts must be different.";
+      nextErrors.toAccountId =
+        "Source and destination accounts must be different.";
     }
     if (!transferDate) {
       nextErrors.occurredOn = "Transfer date is required.";
@@ -329,7 +343,7 @@ export function TransactionsPage() {
       setTransferAmountInput("");
       setTransferNote("");
       setTransferSuccess(
-        `Transferred ${formatMinorToCurrency(parsed.minor, currencyCode)} between accounts.`
+        `Transferred ${formatMinorToCurrency(parsed.minor, currencyCode)} between accounts.`,
       );
       setPage(1);
       await Promise.all([loadTransactions(), loadReferenceData()]);
@@ -443,7 +457,8 @@ export function TransactionsPage() {
         <div>
           <h1>Transactions</h1>
           <p className="page-subtitle">
-            Inspect ledger history, record income and expenses, transfer funds, or import bank CSV statements.
+            Inspect ledger history, record income and expenses, transfer funds,
+            or import bank CSV statements.
           </p>
         </div>
       </header>
@@ -459,7 +474,11 @@ export function TransactionsPage() {
       )}
 
       {/* Workspace Sub-Navigation */}
-      <div className="subnav-tabs" role="tablist" aria-label="Transaction tools">
+      <div
+        className="subnav-tabs"
+        role="tablist"
+        aria-label="Transaction tools"
+      >
         <button
           type="button"
           role="tab"
@@ -737,7 +756,9 @@ export function TransactionsPage() {
                                   )}
                                 </div>
                               ) : (
-                                <span className="text-muted">Uncategorized</span>
+                                <span className="text-muted">
+                                  Uncategorized
+                                </span>
                               )}
                             </td>
                             <td>
@@ -764,7 +785,7 @@ export function TransactionsPage() {
                                 {formatMinorToCurrency(
                                   signedMinor,
                                   currencyCode,
-                                  { showPlusSign: true }
+                                  { showPlusSign: true },
                                 )}
                               </strong>
                             </td>
@@ -789,7 +810,9 @@ export function TransactionsPage() {
 
                 <div className="pagination-bar">
                   <span className="text-secondary tabular-nums">
-                    Page {pagination.page} of {Math.max(1, pagination.totalPages)} ({pagination.total} total entries)
+                    Page {pagination.page} of{" "}
+                    {Math.max(1, pagination.totalPages)} ({pagination.total}{" "}
+                    total entries)
                   </span>
                   <div className="inline-actions">
                     <button
@@ -820,8 +843,12 @@ export function TransactionsPage() {
       {activeTab === "record" && (
         <section className="surface" aria-labelledby="record-entry-heading">
           <h2 id="record-entry-heading">Record Income or Expense</h2>
-          <p className="page-subtitle" style={{ marginBottom: "var(--space-4)" }}>
-            Leave Category on automatic matching to apply your keyword categorization rules.
+          <p
+            className="page-subtitle"
+            style={{ marginBottom: "var(--space-4)" }}
+          >
+            Leave Category on automatic matching to apply your keyword
+            categorization rules.
           </p>
 
           {entrySuccess && (
@@ -848,7 +875,8 @@ export function TransactionsPage() {
             <div className="empty-state">
               <div className="empty-state-title">No accounts available</div>
               <p className="empty-state-body">
-                Create an account in the Accounts section before recording transactions.
+                Create an account in the Accounts section before recording
+                transactions.
               </p>
             </div>
           ) : (
@@ -887,12 +915,19 @@ export function TransactionsPage() {
                   >
                     {accounts.map((acc) => (
                       <option key={acc.id} value={acc.id}>
-                        {acc.name} ({formatMinorToCurrency(acc.current_balance_minor, currencyCode)})
+                        {acc.name} (
+                        {formatMinorToCurrency(
+                          acc.current_balance_minor,
+                          currencyCode,
+                        )}
+                        )
                       </option>
                     ))}
                   </select>
                   {entryFieldErrors.accountId && (
-                    <span className="field-error">{entryFieldErrors.accountId}</span>
+                    <span className="field-error">
+                      {entryFieldErrors.accountId}
+                    </span>
                   )}
                 </div>
 
@@ -935,7 +970,9 @@ export function TransactionsPage() {
                     disabled={isRecording}
                     aria-invalid={Boolean(entryFieldErrors.merchantRaw)}
                     aria-describedby={
-                      entryFieldErrors.merchantRaw ? "entry-merchant-error" : undefined
+                      entryFieldErrors.merchantRaw
+                        ? "entry-merchant-error"
+                        : undefined
                     }
                     placeholder="e.g., Puregold Groceries or Client Retainer"
                     required
@@ -982,7 +1019,9 @@ export function TransactionsPage() {
                     required
                   />
                   {entryFieldErrors.occurredOn && (
-                    <span className="field-error">{entryFieldErrors.occurredOn}</span>
+                    <span className="field-error">
+                      {entryFieldErrors.occurredOn}
+                    </span>
                   )}
                 </div>
               </div>
@@ -1005,8 +1044,12 @@ export function TransactionsPage() {
       {activeTab === "transfer" && (
         <section className="surface" aria-labelledby="transfer-heading">
           <h2 id="transfer-heading">Account-to-Account Transfer</h2>
-          <p className="page-subtitle" style={{ marginBottom: "var(--space-4)" }}>
-            Records paired Transfer Out and Transfer In entries atomically without inflating income or expense analytics.
+          <p
+            className="page-subtitle"
+            style={{ marginBottom: "var(--space-4)" }}
+          >
+            Records paired Transfer Out and Transfer In entries atomically
+            without inflating income or expense analytics.
           </p>
 
           {transferSuccess && (
@@ -1031,9 +1074,12 @@ export function TransactionsPage() {
 
           {accounts.length < 2 ? (
             <div className="empty-state">
-              <div className="empty-state-title">At least two accounts required</div>
+              <div className="empty-state-title">
+                At least two accounts required
+              </div>
               <p className="empty-state-body">
-                Create a second account in the Accounts section before recording internal transfers.
+                Create a second account in the Accounts section before recording
+                internal transfers.
               </p>
             </div>
           ) : (
@@ -1053,7 +1099,12 @@ export function TransactionsPage() {
                   >
                     {accounts.map((acc) => (
                       <option key={acc.id} value={acc.id}>
-                        {acc.name} ({formatMinorToCurrency(acc.current_balance_minor, currencyCode)})
+                        {acc.name} (
+                        {formatMinorToCurrency(
+                          acc.current_balance_minor,
+                          currencyCode,
+                        )}
+                        )
                       </option>
                     ))}
                   </select>
@@ -1078,7 +1129,12 @@ export function TransactionsPage() {
                   >
                     {accounts.map((acc) => (
                       <option key={acc.id} value={acc.id}>
-                        {acc.name} ({formatMinorToCurrency(acc.current_balance_minor, currencyCode)})
+                        {acc.name} (
+                        {formatMinorToCurrency(
+                          acc.current_balance_minor,
+                          currencyCode,
+                        )}
+                        )
                       </option>
                     ))}
                   </select>
@@ -1106,7 +1162,9 @@ export function TransactionsPage() {
                     required
                   />
                   {transferFieldErrors.amount && (
-                    <span className="field-error">{transferFieldErrors.amount}</span>
+                    <span className="field-error">
+                      {transferFieldErrors.amount}
+                    </span>
                   )}
                 </div>
 
@@ -1125,7 +1183,9 @@ export function TransactionsPage() {
                     required
                   />
                   {transferFieldErrors.occurredOn && (
-                    <span className="field-error">{transferFieldErrors.occurredOn}</span>
+                    <span className="field-error">
+                      {transferFieldErrors.occurredOn}
+                    </span>
                   )}
                 </div>
 
@@ -1163,10 +1223,14 @@ export function TransactionsPage() {
       {activeTab === "import" && (
         <section className="surface" aria-labelledby="csv-import-heading">
           <h2 id="csv-import-heading">Import Bank Statement (CSV)</h2>
-          <p className="page-subtitle" style={{ marginBottom: "var(--space-4)" }}>
+          <p
+            className="page-subtitle"
+            style={{ marginBottom: "var(--space-4)" }}
+          >
             Upload a UTF-8 CSV file (up to 2 MB) with columns{" "}
             <code className="text-mono">occurred_on,merchant,amount</code> (or{" "}
-            <code className="text-mono">date,description,amount</code>). Duplicate rows are skipped automatically.
+            <code className="text-mono">date,description,amount</code>).
+            Duplicate rows are skipped automatically.
           </p>
 
           {csvResult && (
@@ -1175,8 +1239,10 @@ export function TransactionsPage() {
               role="status"
               style={{ marginBottom: "var(--space-4)" }}
             >
-              Import complete: <strong>{csvResult.imported}</strong> transaction(s) added,{" "}
-              <strong>{csvResult.skippedDuplicates}</strong> duplicate(s) skipped.
+              Import complete: <strong>{csvResult.imported}</strong>{" "}
+              transaction(s) added,{" "}
+              <strong>{csvResult.skippedDuplicates}</strong> duplicate(s)
+              skipped.
             </div>
           )}
 
@@ -1189,7 +1255,10 @@ export function TransactionsPage() {
               <p>{csvClientError || csvServerError}</p>
 
               {csvRowErrors.length > 0 && (
-                <div className="table-scroll" style={{ marginTop: "var(--space-3)" }}>
+                <div
+                  className="table-scroll"
+                  style={{ marginTop: "var(--space-3)" }}
+                >
                   <table className="ledger-table">
                     <thead>
                       <tr>
@@ -1200,7 +1269,9 @@ export function TransactionsPage() {
                     </thead>
                     <tbody>
                       {csvRowErrors.map((errItem, idx) => (
-                        <tr key={`${errItem.row ?? "r"}-${errItem.field ?? "f"}-${idx}`}>
+                        <tr
+                          key={`${errItem.row ?? "r"}-${errItem.field ?? "f"}-${idx}`}
+                        >
                           <td className="tabular-nums">
                             {errItem.row !== undefined ? errItem.row : "—"}
                           </td>
@@ -1217,9 +1288,12 @@ export function TransactionsPage() {
 
           {accounts.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state-title">No target account available</div>
+              <div className="empty-state-title">
+                No target account available
+              </div>
               <p className="empty-state-body">
-                Create an account in the Accounts section before importing CSV statements.
+                Create an account in the Accounts section before importing CSV
+                statements.
               </p>
             </div>
           ) : (
@@ -1259,7 +1333,8 @@ export function TransactionsPage() {
                   />
                   {csvFile && (
                     <span className="field-hint tabular-nums">
-                      Selected: {csvFile.name} ({Math.max(1, Math.round(csvFile.size / 1024))} KB)
+                      Selected: {csvFile.name} (
+                      {Math.max(1, Math.round(csvFile.size / 1024))} KB)
                     </span>
                   )}
                 </div>
@@ -1271,7 +1346,9 @@ export function TransactionsPage() {
                   className="btn btn-primary"
                   disabled={isImportingCsv || !csvFile}
                 >
-                  {isImportingCsv ? "Importing statement…" : "Upload and import CSV"}
+                  {isImportingCsv
+                    ? "Importing statement…"
+                    : "Upload and import CSV"}
                 </button>
               </div>
             </form>

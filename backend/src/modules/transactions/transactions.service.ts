@@ -1,6 +1,9 @@
 import crypto from "node:crypto";
 import { pool } from "../../config/db";
-import { matchCategoryByKeyword, normalizeMerchant } from "../../domain/autoCategorize";
+import {
+  matchCategoryByKeyword,
+  normalizeMerchant,
+} from "../../domain/autoCategorize";
 import { parseBankCsv } from "../../domain/csvImport";
 import { NotFoundError, ValidationError } from "../../shared/errors";
 import { transactionsRepository } from "./transactions.repository";
@@ -12,7 +15,10 @@ import {
 
 export const transactionsService = {
   async listTransactions(userId: string, query: ListTransactionsQuery) {
-    const { transactions, total } = await transactionsRepository.listByUser(userId, query);
+    const { transactions, total } = await transactionsRepository.listByUser(
+      userId,
+      query,
+    );
     return {
       transactions,
       pagination: {
@@ -30,9 +36,11 @@ export const transactionsService = {
     try {
       await client.query("BEGIN");
 
-      const lockedAccounts = await transactionsRepository.lockAccountsForUpdate(client, userId, [
-        input.accountId,
-      ]);
+      const lockedAccounts = await transactionsRepository.lockAccountsForUpdate(
+        client,
+        userId,
+        [input.accountId],
+      );
       if (lockedAccounts.length !== 1) {
         throw new NotFoundError("Account not found");
       }
@@ -43,40 +51,53 @@ export const transactionsService = {
         const categoryKind = await transactionsRepository.findCategoryKind(
           client,
           resolvedCategoryId,
-          userId
+          userId,
         );
         if (!categoryKind) {
           throw new NotFoundError("Category not found");
         }
         if (categoryKind !== input.type) {
           throw new ValidationError(
-            `Category kind '${categoryKind}' does not match transaction type '${input.type}'`
+            `Category kind '${categoryKind}' does not match transaction type '${input.type}'`,
           );
         }
       } else {
         // FR-10: Auto-categorize via keyword rules matching this transaction's kind
-        const rules = await transactionsRepository.listAutoCategorizationRules(client, userId);
-        const compatibleRules = rules.filter((r) => r.categoryKind === input.type);
-        resolvedCategoryId = matchCategoryByKeyword(input.merchantRaw, compatibleRules);
+        const rules = await transactionsRepository.listAutoCategorizationRules(
+          client,
+          userId,
+        );
+        const compatibleRules = rules.filter(
+          (r) => r.categoryKind === input.type,
+        );
+        resolvedCategoryId = matchCategoryByKeyword(
+          input.merchantRaw,
+          compatibleRules,
+        );
       }
 
-      const transaction = await transactionsRepository.insertTransaction(client, {
-        userId,
-        accountId: input.accountId,
-        categoryId: resolvedCategoryId,
-        type: input.type,
-        amountMinor: input.amountMinor,
-        merchantRaw: input.merchantRaw,
-        merchantNormalized: normalizeMerchant(input.merchantRaw),
-        occurredOn: input.occurredOn,
-      });
-
-      const deltaMinor = input.type === "INCOME" ? input.amountMinor : -input.amountMinor;
-      const accountBalanceMinor = await transactionsRepository.adjustAccountBalance(
+      const transaction = await transactionsRepository.insertTransaction(
         client,
-        input.accountId,
-        deltaMinor
+        {
+          userId,
+          accountId: input.accountId,
+          categoryId: resolvedCategoryId,
+          type: input.type,
+          amountMinor: input.amountMinor,
+          merchantRaw: input.merchantRaw,
+          merchantNormalized: normalizeMerchant(input.merchantRaw),
+          occurredOn: input.occurredOn,
+        },
       );
+
+      const deltaMinor =
+        input.type === "INCOME" ? input.amountMinor : -input.amountMinor;
+      const accountBalanceMinor =
+        await transactionsRepository.adjustAccountBalance(
+          client,
+          input.accountId,
+          deltaMinor,
+        );
 
       await client.query("COMMIT");
       return { transaction, accountBalanceMinor };
@@ -95,10 +116,11 @@ export const transactionsService = {
       await client.query("BEGIN");
 
       // Lock both accounts in deterministic ascending UUID order to prevent deadlocks
-      const lockedAccounts = await transactionsRepository.lockAccountsForUpdate(client, userId, [
-        input.fromAccountId,
-        input.toAccountId,
-      ]);
+      const lockedAccounts = await transactionsRepository.lockAccountsForUpdate(
+        client,
+        userId,
+        [input.fromAccountId, input.toAccountId],
+      );
 
       if (lockedAccounts.length !== 2) {
         throw new NotFoundError("One or both accounts were not found");
@@ -108,42 +130,53 @@ export const transactionsService = {
       const toAcc = lockedAccounts.find((a) => a.id === input.toAccountId)!;
       const transferGroupId = crypto.randomUUID();
 
-      const outMerchant = input.note ? `Transfer to ${toAcc.name}:${input.note}` : `Transfer to ${toAcc.name}`;
-      const inMerchant = input.note ? `Transfer from ${fromAcc.name}:${input.note}` : `Transfer from ${fromAcc.name}`;
+      const outMerchant = input.note
+        ? `Transfer to ${toAcc.name}:${input.note}`
+        : `Transfer to ${toAcc.name}`;
+      const inMerchant = input.note
+        ? `Transfer from ${fromAcc.name}:${input.note}`
+        : `Transfer from ${fromAcc.name}`;
 
-      const transferOut = await transactionsRepository.insertTransaction(client, {
-        userId,
-        accountId: input.fromAccountId,
-        categoryId: null,
-        type: "TRANSFER_OUT",
-        amountMinor: input.amountMinor,
-        transferGroupId,
-        merchantRaw: outMerchant,
-        merchantNormalized: normalizeMerchant(outMerchant),
-        occurredOn: input.occurredOn,
-      });
-
-      const transferIn = await transactionsRepository.insertTransaction(client, {
-        userId,
-        accountId: input.toAccountId,
-        categoryId: null,
-        type: "TRANSFER_IN",
-        amountMinor: input.amountMinor,
-        transferGroupId,
-        merchantRaw: inMerchant,
-        merchantNormalized: normalizeMerchant(inMerchant),
-        occurredOn: input.occurredOn,
-      });
-
-      const fromBalanceMinor = await transactionsRepository.adjustAccountBalance(
+      const transferOut = await transactionsRepository.insertTransaction(
         client,
-        input.fromAccountId,
-        -input.amountMinor
+        {
+          userId,
+          accountId: input.fromAccountId,
+          categoryId: null,
+          type: "TRANSFER_OUT",
+          amountMinor: input.amountMinor,
+          transferGroupId,
+          merchantRaw: outMerchant,
+          merchantNormalized: normalizeMerchant(outMerchant),
+          occurredOn: input.occurredOn,
+        },
       );
+
+      const transferIn = await transactionsRepository.insertTransaction(
+        client,
+        {
+          userId,
+          accountId: input.toAccountId,
+          categoryId: null,
+          type: "TRANSFER_IN",
+          amountMinor: input.amountMinor,
+          transferGroupId,
+          merchantRaw: inMerchant,
+          merchantNormalized: normalizeMerchant(inMerchant),
+          occurredOn: input.occurredOn,
+        },
+      );
+
+      const fromBalanceMinor =
+        await transactionsRepository.adjustAccountBalance(
+          client,
+          input.fromAccountId,
+          -input.amountMinor,
+        );
       const toBalanceMinor = await transactionsRepository.adjustAccountBalance(
         client,
         input.toAccountId,
-        input.amountMinor
+        input.amountMinor,
       );
 
       await client.query("COMMIT");
@@ -177,14 +210,19 @@ export const transactionsService = {
     try {
       await client.query("BEGIN");
 
-      const lockedAccounts = await transactionsRepository.lockAccountsForUpdate(client, userId, [
-        accountId,
-      ]);
+      const lockedAccounts = await transactionsRepository.lockAccountsForUpdate(
+        client,
+        userId,
+        [accountId],
+      );
       if (lockedAccounts.length !== 1) {
         throw new NotFoundError("Account not found");
       }
 
-      const rules = await transactionsRepository.listAutoCategorizationRules(client, userId);
+      const rules = await transactionsRepository.listAutoCategorizationRules(
+        client,
+        userId,
+      );
       const incomeRules = rules.filter((r) => r.categoryKind === "INCOME");
       const expenseRules = rules.filter((r) => r.categoryKind === "EXPENSE");
 
@@ -193,24 +231,32 @@ export const transactionsService = {
       let netDeltaMinor = 0;
 
       for (const row of parsed.rows) {
-        const compatibleRules = row.type === "INCOME" ? incomeRules : expenseRules;
-        const categoryId = matchCategoryByKeyword(row.merchantRaw, compatibleRules);
+        const compatibleRules =
+          row.type === "INCOME" ? incomeRules : expenseRules;
+        const categoryId = matchCategoryByKeyword(
+          row.merchantRaw,
+          compatibleRules,
+        );
 
-        const inserted = await transactionsRepository.insertCsvTransaction(client, {
-          userId,
-          accountId,
-          categoryId,
-          type: row.type,
-          amountMinor: row.amountMinor,
-          merchantRaw: row.merchantRaw,
-          merchantNormalized: row.merchantNormalized,
-          occurredOn: row.occurredOn,
-          dedupeHash: row.dedupeHash,
-        });
+        const inserted = await transactionsRepository.insertCsvTransaction(
+          client,
+          {
+            userId,
+            accountId,
+            categoryId,
+            type: row.type,
+            amountMinor: row.amountMinor,
+            merchantRaw: row.merchantRaw,
+            merchantNormalized: row.merchantNormalized,
+            occurredOn: row.occurredOn,
+            dedupeHash: row.dedupeHash,
+          },
+        );
 
         if (inserted) {
           imported += 1;
-          netDeltaMinor += row.type === "INCOME" ? row.amountMinor : -row.amountMinor;
+          netDeltaMinor +=
+            row.type === "INCOME" ? row.amountMinor : -row.amountMinor;
         } else {
           skippedDuplicates += 1;
         }
@@ -218,7 +264,11 @@ export const transactionsService = {
 
       const accountBalanceMinor =
         netDeltaMinor !== 0
-          ? await transactionsRepository.adjustAccountBalance(client, accountId, netDeltaMinor)
+          ? await transactionsRepository.adjustAccountBalance(
+              client,
+              accountId,
+              netDeltaMinor,
+            )
           : lockedAccounts[0].current_balance_minor;
 
       await client.query("COMMIT");
@@ -231,8 +281,11 @@ export const transactionsService = {
     }
   },
 
- // HANDS-ON EXERCISE (Step 5.3): Implement atomic deletion & balance reversal below.
- async deleteTransaction(userId: string, transactionId: string): Promise<void> {
+  // HANDS-ON EXERCISE (Step 5.3): Implement atomic deletion & balance reversal below.
+  async deleteTransaction(
+    userId: string,
+    transactionId: string,
+  ): Promise<void> {
     const client = await pool.connect();
 
     try {
@@ -241,7 +294,7 @@ export const transactionsService = {
       const tx = await transactionsRepository.findByIdAndUser(
         client,
         transactionId,
-        userId
+        userId,
       );
       if (!tx) {
         throw new NotFoundError("Transaction not found");
@@ -252,7 +305,7 @@ export const transactionsService = {
         ? await transactionsRepository.findByTransferGroup(
             client,
             tx.transfer_group_id,
-            userId
+            userId,
           )
         : [tx];
 
@@ -260,14 +313,14 @@ export const transactionsService = {
       await transactionsRepository.lockAccountsForUpdate(
         client,
         userId,
-        rowsToDelete.map((r) => r.account_id)
+        rowsToDelete.map((r) => r.account_id),
       );
 
       if (tx.transfer_group_id) {
         await transactionsRepository.deleteByTransferGroup(
           client,
           tx.transfer_group_id,
-          userId
+          userId,
         );
       } else {
         await transactionsRepository.deleteById(client, tx.id, userId);
@@ -282,7 +335,7 @@ export const transactionsService = {
         await transactionsRepository.adjustAccountBalance(
           client,
           row.account_id,
-          reverseDelta
+          reverseDelta,
         );
       }
 

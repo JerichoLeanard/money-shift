@@ -5,37 +5,39 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 
 const LoginPage = lazy(() =>
-  import("./pages/LoginPage").then((m) => ({ default: m.LoginPage }))
+  import("./pages/LoginPage").then((m) => ({ default: m.LoginPage })),
 );
 const RegisterPage = lazy(() =>
-  import("./pages/RegisterPage").then((m) => ({ default: m.RegisterPage }))
+  import("./pages/RegisterPage").then((m) => ({ default: m.RegisterPage })),
 );
 const OverviewPage = lazy(() =>
-  import("./pages/OverviewPage").then((m) => ({ default: m.OverviewPage }))
+  import("./pages/OverviewPage").then((m) => ({ default: m.OverviewPage })),
 );
 const AccountsPage = lazy(() =>
-  import("./pages/AccountsPage").then((m) => ({ default: m.AccountsPage }))
+  import("./pages/AccountsPage").then((m) => ({ default: m.AccountsPage })),
 );
 const TransactionsPage = lazy(() =>
-  import("./pages/TransactionsPage").then((m) => ({ default: m.TransactionsPage }))
+  import("./pages/TransactionsPage").then((m) => ({
+    default: m.TransactionsPage,
+  })),
 );
 const RecurringPage = lazy(() =>
-  import("./pages/RecurringPage").then((m) => ({ default: m.RecurringPage }))
+  import("./pages/RecurringPage").then((m) => ({ default: m.RecurringPage })),
 );
 const BudgetsPage = lazy(() =>
-  import("./pages/BudgetsPage").then((m) => ({ default: m.BudgetsPage }))
+  import("./pages/BudgetsPage").then((m) => ({ default: m.BudgetsPage })),
 );
 const AnalyticsPage = lazy(() =>
-  import("./pages/AnalyticsPage").then((m) => ({ default: m.AnalyticsPage }))
+  import("./pages/AnalyticsPage").then((m) => ({ default: m.AnalyticsPage })),
 );
 const ForecastPage = lazy(() =>
-  import("./pages/ForecastPage").then((m) => ({ default: m.ForecastPage }))
+  import("./pages/ForecastPage").then((m) => ({ default: m.ForecastPage })),
 );
 const AlertsPage = lazy(() =>
-  import("./pages/AlertsPage").then((m) => ({ default: m.AlertsPage }))
+  import("./pages/AlertsPage").then((m) => ({ default: m.AlertsPage })),
 );
 const SettingsPage = lazy(() =>
-  import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage }))
+  import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage })),
 );
 
 function RouteFallback() {

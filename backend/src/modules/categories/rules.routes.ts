@@ -9,14 +9,17 @@ export const categorizationRulesRouter = Router();
 
 categorizationRulesRouter.use(requireAuth);
 
-categorizationRulesRouter.get("/", asyncHandler(categoriesController.listRules));
+categorizationRulesRouter.get(
+  "/",
+  asyncHandler(categoriesController.listRules),
+);
 categorizationRulesRouter.post(
   "/",
   validate(createRuleSchema),
-  asyncHandler(categoriesController.createRule)
+  asyncHandler(categoriesController.createRule),
 );
 categorizationRulesRouter.delete(
   "/:id",
   validate(uuidParamSchema, "params"),
-  asyncHandler(categoriesController.deleteRule)
+  asyncHandler(categoriesController.deleteRule),
 );

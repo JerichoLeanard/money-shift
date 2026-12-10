@@ -51,7 +51,6 @@ export interface MonthlyAnalyticsResponse {
 }
 
 export const budgetsApi = {
-  
   upsertBudget(input: UpsertBudgetInput): Promise<UpsertBudgetResponse> {
     return apiRequest<UpsertBudgetResponse>("/budgets", {
       method: "PUT",

@@ -1,5 +1,7 @@
 # Money Shift
 
+[![CI](https://github.com/JerichoLeanard/money-shift/actions/workflows/ci.yml/badge.svg)](https://github.com/JerichoLeanard/money-shift/actions/workflows/ci.yml)
+
 Predictive personal finance ledger and deterministic cashflow forecasting platform.
 
 ## Tech Stack
@@ -41,3 +43,4 @@ docker compose up --build
 
 - [Testing & QA Architecture](docs/testing.md)
 - [Security & Performance Hardening](docs/security-performance.md)
+- [CI/CD & Automation Architecture](docs/ci-cd.md)

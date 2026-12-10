@@ -24,11 +24,20 @@ function formatConfidenceBadge(level: ConfidenceLevel): {
 } {
   switch (level) {
     case "HIGH":
-      return { label: "High Confidence (3+ mos history)", className: "badge badge-income" };
+      return {
+        label: "High Confidence (3+ mos history)",
+        className: "badge badge-income",
+      };
     case "MEDIUM":
-      return { label: "Medium Confidence (1–2 mos history)", className: "badge badge-warning" };
+      return {
+        label: "Medium Confidence (1–2 mos history)",
+        className: "badge badge-warning",
+      };
     case "LOW":
-      return { label: "Low Confidence (No variable history)", className: "badge" };
+      return {
+        label: "Low Confidence (No variable history)",
+        className: "badge",
+      };
   }
 }
 
@@ -38,13 +47,17 @@ export function ForecastPage() {
 
   const [months, setMonths] = useState<ForecastHorizon>(6);
   const [baseline, setBaseline] = useState<ForecastResponse | null>(null);
-  const [simulation, setSimulation] = useState<SimulateForecastResponse | null>(null);
+  const [simulation, setSimulation] = useState<SimulateForecastResponse | null>(
+    null,
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   // What-If simulator controls
   const [luxuryReductionInput, setLuxuryReductionInput] = useState("20");
-  const [plannedPurchases, setPlannedPurchases] = useState<SimulatePurchaseInput[]>([]);
+  const [plannedPurchases, setPlannedPurchases] = useState<
+    SimulatePurchaseInput[]
+  >([]);
   const [purchaseMonthOffset, setPurchaseMonthOffset] = useState("1");
   const [purchaseLabel, setPurchaseLabel] = useState("");
   const [purchaseAmountInput, setPurchaseAmountInput] = useState("");
@@ -79,11 +92,9 @@ export function ForecastPage() {
     setSimulation(null);
     setSimError(null);
     setPlannedPurchases((prev) =>
-      prev.filter((item) => item.monthOffset <= nextMonths)
+      prev.filter((item) => item.monthOffset <= nextMonths),
     );
-    setPurchaseMonthOffset((prev) =>
-      Number(prev) > nextMonths ? "1" : prev
-    );
+    setPurchaseMonthOffset((prev) => (Number(prev) > nextMonths ? "1" : prev));
   }
 
   function handleAddPurchase() {
@@ -124,7 +135,7 @@ export function ForecastPage() {
 
   function handleRemovePurchase(indexToRemove: number) {
     setPlannedPurchases((prev) =>
-      prev.filter((_, idx) => idx !== indexToRemove)
+      prev.filter((_, idx) => idx !== indexToRemove),
     );
   }
 
@@ -138,15 +149,20 @@ export function ForecastPage() {
     setPurchaseError(null);
   }
 
-  
   async function handleRunSimulation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSimError(null);
 
     const trimmedPct = luxuryReductionInput.trim();
     const reductionPct = /^\d+$/.test(trimmedPct) ? Number(trimmedPct) : NaN;
-    if (!Number.isInteger(reductionPct) || reductionPct < 0 || reductionPct > 100) {
-      setSimError("Luxury spending reduction must be a whole percentage between 0 and 100.");
+    if (
+      !Number.isInteger(reductionPct) ||
+      reductionPct < 0 ||
+      reductionPct > 100
+    ) {
+      setSimError(
+        "Luxury spending reduction must be a whole percentage between 0 and 100.",
+      );
       return;
     }
 
@@ -179,11 +195,16 @@ export function ForecastPage() {
         <div>
           <h1>Forecast</h1>
           <p className="page-subtitle">
-            Deterministic cashflow runway and non-destructive What-If scenario modeling.
+            Deterministic cashflow runway and non-destructive What-If scenario
+            modeling.
           </p>
         </div>
 
-        <div className="inline-actions" role="group" aria-label="Forecast horizon">
+        <div
+          className="inline-actions"
+          role="group"
+          aria-label="Forecast horizon"
+        >
           {HORIZONS.map((h) => (
             <button
               key={h}
@@ -233,26 +254,37 @@ export function ForecastPage() {
 
           {simulation && (
             <div className="banner banner-info" role="status">
-              <strong>Simulated Scenario Active:</strong> Viewing a non-destructive What-If projection ({luxuryReductionInput}% luxury reduction
+              <strong>Simulated Scenario Active:</strong> Viewing a
+              non-destructive What-If projection ({luxuryReductionInput}% luxury
+              reduction
               {plannedPurchases.length > 0
                 ? ` + ${plannedPurchases.length} planned purchase(s)`
                 : ""}
-              ). No actual account balances or ledger records have been modified.
+              ). No actual account balances or ledger records have been
+              modified.
             </div>
           )}
 
           {/* 1. Runway Summary Strip */}
-          <section className="surface" aria-labelledby="forecast-summary-heading">
+          <section
+            className="surface"
+            aria-labelledby="forecast-summary-heading"
+          >
             <div className="section-header-row">
               <div>
                 <h2 id="forecast-summary-heading">
                   {months}-Month Runway Summary (Starting {baseline.startMonth})
                 </h2>
                 <p className="page-subtitle">
-                  Combines current liquid reserves, active recurring rules, and rolling variable spending averages.
+                  Combines current liquid reserves, active recurring rules, and
+                  rolling variable spending averages.
                 </p>
               </div>
-              <span className={formatConfidenceBadge(baseline.confidenceLevel).className}>
+              <span
+                className={
+                  formatConfidenceBadge(baseline.confidenceLevel).className
+                }
+              >
                 {formatConfidenceBadge(baseline.confidenceLevel).label}
               </span>
             </div>
@@ -263,10 +295,12 @@ export function ForecastPage() {
                 <div className="metric-cell-value">
                   {formatMinorToCurrency(
                     baseline.startingLiquidBalanceMinor,
-                    currencyCode
+                    currencyCode,
                   )}
                 </div>
-                <div className="metric-cell-note">Actual liquid accounts today</div>
+                <div className="metric-cell-note">
+                  Actual liquid accounts today
+                </div>
               </div>
 
               <div className="metric-cell">
@@ -280,7 +314,7 @@ export function ForecastPage() {
                 >
                   {formatMinorToCurrency(
                     baseline.summary.lowestProjectedBalanceMinor,
-                    currencyCode
+                    currencyCode,
                   )}
                 </div>
                 <div className="metric-cell-note tabular-nums">
@@ -293,21 +327,23 @@ export function ForecastPage() {
                   <div className="metric-cell-label">Simulated What-If Low</div>
                   <div
                     className={
-                      simulation.simulated.summary.lowestProjectedBalanceMinor < 0
+                      simulation.simulated.summary.lowestProjectedBalanceMinor <
+                      0
                         ? "metric-cell-value money-negative"
                         : "metric-cell-value money-positive"
                     }
                   >
                     {formatMinorToCurrency(
                       simulation.simulated.summary.lowestProjectedBalanceMinor,
-                      currencyCode
+                      currencyCode,
                     )}
                   </div>
                   <div className="metric-cell-note tabular-nums">
                     {(() => {
                       const diff = subtractMinorUnits(
-                        simulation.simulated.summary.lowestProjectedBalanceMinor,
-                        baseline.summary.lowestProjectedBalanceMinor
+                        simulation.simulated.summary
+                          .lowestProjectedBalanceMinor,
+                        baseline.summary.lowestProjectedBalanceMinor,
                       );
                       return `${formatMinorToCurrency(diff, currencyCode, {
                         showPlusSign: true,
@@ -318,21 +354,30 @@ export function ForecastPage() {
               ) : (
                 <div className="metric-cell">
                   <div className="metric-cell-label">
-                    Projected Ending ({baseline.projections[baseline.projections.length - 1]?.monthKey})
+                    Projected Ending (
+                    {
+                      baseline.projections[baseline.projections.length - 1]
+                        ?.monthKey
+                    }
+                    )
                   </div>
                   <div
                     className={
-                      (baseline.projections[baseline.projections.length - 1]?.endingBalanceMinor ?? 0) < 0
+                      (baseline.projections[baseline.projections.length - 1]
+                        ?.endingBalanceMinor ?? 0) < 0
                         ? "metric-cell-value money-negative"
                         : "metric-cell-value money-positive"
                     }
                   >
                     {formatMinorToCurrency(
-                      baseline.projections[baseline.projections.length - 1]?.endingBalanceMinor ?? 0,
-                      currencyCode
+                      baseline.projections[baseline.projections.length - 1]
+                        ?.endingBalanceMinor ?? 0,
+                      currencyCode,
                     )}
                   </div>
-                  <div className="metric-cell-note">End of {months}-month horizon</div>
+                  <div className="metric-cell-note">
+                    End of {months}-month horizon
+                  </div>
                 </div>
               )}
 
@@ -357,10 +402,19 @@ export function ForecastPage() {
           </section>
 
           {/* 2. Trajectory Visualization */}
-          <section className="surface" aria-labelledby="trajectory-chart-heading">
-            <h2 id="trajectory-chart-heading">Projected Ending Liquid Balance</h2>
-            <p className="page-subtitle" style={{ marginBottom: "var(--space-3)" }}>
-              Click or tab to any month marker to inspect exact baseline and simulated figures.
+          <section
+            className="surface"
+            aria-labelledby="trajectory-chart-heading"
+          >
+            <h2 id="trajectory-chart-heading">
+              Projected Ending Liquid Balance
+            </h2>
+            <p
+              className="page-subtitle"
+              style={{ marginBottom: "var(--space-3)" }}
+            >
+              Click or tab to any month marker to inspect exact baseline and
+              simulated figures.
             </p>
             <ForecastChart
               baselineProjections={baseline.projections}
@@ -375,7 +429,8 @@ export function ForecastPage() {
               <div>
                 <h2 id="simulator-heading">What-If Cashflow Simulator</h2>
                 <p className="page-subtitle">
-                  Model cutting discretionary luxury spending and adding planned one-time expenses without touching real ledger records.
+                  Model cutting discretionary luxury spending and adding planned
+                  one-time expenses without touching real ledger records.
                 </p>
               </div>
               {simulation && (
@@ -416,7 +471,8 @@ export function ForecastPage() {
                     aria-describedby="sim-luxury-hint"
                   />
                   <span id="sim-luxury-hint" className="field-hint">
-                    0% keeps baseline luxury spending; 100% eliminates variable luxury spend.
+                    0% keeps baseline luxury spending; 100% eliminates variable
+                    luxury spend.
                   </span>
                 </div>
               </div>
@@ -426,7 +482,10 @@ export function ForecastPage() {
                 className="surface-subtle"
                 style={{ marginTop: "var(--space-4)" }}
               >
-                <div className="field-label" style={{ marginBottom: "var(--space-2)" }}>
+                <div
+                  className="field-label"
+                  style={{ marginBottom: "var(--space-2)" }}
+                >
                   Planned One-Time Purchases (Optional)
                 </div>
 
@@ -453,7 +512,10 @@ export function ForecastPage() {
                       disabled={isSimulating}
                     >
                       {baseline.projections.map((p) => (
-                        <option key={p.monthOffset} value={String(p.monthOffset)}>
+                        <option
+                          key={p.monthOffset}
+                          value={String(p.monthOffset)}
+                        >
                           Month +{p.monthOffset} ({p.monthKey})
                         </option>
                       ))}
@@ -504,7 +566,10 @@ export function ForecastPage() {
                 </div>
 
                 {plannedPurchases.length > 0 && (
-                  <div className="table-scroll" style={{ marginTop: "var(--space-4)" }}>
+                  <div
+                    className="table-scroll"
+                    style={{ marginTop: "var(--space-4)" }}
+                  >
                     <table className="ledger-table">
                       <thead>
                         <tr>
@@ -519,16 +584,21 @@ export function ForecastPage() {
                       <tbody>
                         {plannedPurchases.map((item, idx) => {
                           const targetMonthKey =
-                            baseline.projections[item.monthOffset - 1]?.monthKey ??
-                            `Month +${item.monthOffset}`;
+                            baseline.projections[item.monthOffset - 1]
+                              ?.monthKey ?? `Month +${item.monthOffset}`;
                           return (
-                            <tr key={`${item.label}-${item.monthOffset}-${idx}`}>
+                            <tr
+                              key={`${item.label}-${item.monthOffset}-${idx}`}
+                            >
                               <td className="tabular-nums">
                                 Month +{item.monthOffset} ({targetMonthKey})
                               </td>
                               <td>{item.label}</td>
                               <td className="col-num money-negative">
-                                {formatMinorToCurrency(-item.amountMinor, currencyCode)}
+                                {formatMinorToCurrency(
+                                  -item.amountMinor,
+                                  currencyCode,
+                                )}
                               </td>
                               <td>
                                 <button
@@ -549,20 +619,28 @@ export function ForecastPage() {
                 )}
               </div>
 
-              <div className="inline-actions" style={{ marginTop: "var(--space-4)" }}>
+              <div
+                className="inline-actions"
+                style={{ marginTop: "var(--space-4)" }}
+              >
                 <button
                   type="submit"
                   className="btn btn-primary"
                   disabled={isSimulating}
                 >
-                  {isSimulating ? "Running simulation…" : "Run What-If simulation"}
+                  {isSimulating
+                    ? "Running simulation…"
+                    : "Run What-If simulation"}
                 </button>
               </div>
             </form>
           </section>
 
           {/* 4. Month-by-Month Projection Table */}
-          <section className="surface" aria-labelledby="projection-table-heading">
+          <section
+            className="surface"
+            aria-labelledby="projection-table-heading"
+          >
             <div className="section-header-row">
               <div>
                 <h2 id="projection-table-heading">
@@ -570,7 +648,8 @@ export function ForecastPage() {
                   {simulation ? "Simulated What-If" : "Projected Baseline"})
                 </h2>
                 <p className="page-subtitle">
-                  All figures are deterministic projections in {currencyCode}, not recorded ledger entries.
+                  All figures are deterministic projections in {currencyCode},
+                  not recorded ledger entries.
                 </p>
               </div>
             </div>
@@ -615,28 +694,44 @@ export function ForecastPage() {
                         <strong>{row.monthKey}</strong>
                       </td>
                       <td className="col-num text-secondary">
-                        {formatMinorToCurrency(row.startingBalanceMinor, currencyCode)}
+                        {formatMinorToCurrency(
+                          row.startingBalanceMinor,
+                          currencyCode,
+                        )}
                       </td>
                       <td className="col-num money-positive">
-                        {formatMinorToCurrency(row.recurringIncomeMinor, currencyCode, {
-                          showPlusSign: true,
-                        })}
+                        {formatMinorToCurrency(
+                          row.recurringIncomeMinor,
+                          currencyCode,
+                          {
+                            showPlusSign: true,
+                          },
+                        )}
                       </td>
                       <td className="col-num money-negative">
-                        {formatMinorToCurrency(-row.recurringExpenseMinor, currencyCode)}
+                        {formatMinorToCurrency(
+                          -row.recurringExpenseMinor,
+                          currencyCode,
+                        )}
                       </td>
                       <td className="col-num text-secondary">
-                        {formatMinorToCurrency(-row.variableEssentialMinor, currencyCode)}
+                        {formatMinorToCurrency(
+                          -row.variableEssentialMinor,
+                          currencyCode,
+                        )}
                       </td>
                       <td className="col-num text-secondary">
-                        {formatMinorToCurrency(-row.variableLuxuryMinor, currencyCode)}
+                        {formatMinorToCurrency(
+                          -row.variableLuxuryMinor,
+                          currencyCode,
+                        )}
                       </td>
                       {simulation && (
                         <td className="col-num money-negative">
                           {row.simulatedPurchaseMinor > 0
                             ? formatMinorToCurrency(
                                 -row.simulatedPurchaseMinor,
-                                currencyCode
+                                currencyCode,
                               )
                             : "—"}
                         </td>
@@ -648,9 +743,13 @@ export function ForecastPage() {
                             : "col-num money-positive"
                         }
                       >
-                        {formatMinorToCurrency(row.netChangeMinor, currencyCode, {
-                          showPlusSign: true,
-                        })}
+                        {formatMinorToCurrency(
+                          row.netChangeMinor,
+                          currencyCode,
+                          {
+                            showPlusSign: true,
+                          },
+                        )}
                       </td>
                       <td
                         className={
@@ -660,7 +759,10 @@ export function ForecastPage() {
                         }
                       >
                         <strong>
-                          {formatMinorToCurrency(row.endingBalanceMinor, currencyCode)}
+                          {formatMinorToCurrency(
+                            row.endingBalanceMinor,
+                            currencyCode,
+                          )}
                         </strong>
                       </td>
                     </tr>

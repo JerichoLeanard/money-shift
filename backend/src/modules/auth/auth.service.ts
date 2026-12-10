@@ -1,14 +1,19 @@
 import bcrypt from "bcryptjs";
 import jwt, { SignOptions } from "jsonwebtoken";
 import { env } from "../../config/env";
-import { ConflictError, NotFoundError, UnauthorizedError } from "../../shared/errors";
+import {
+  ConflictError,
+  NotFoundError,
+  UnauthorizedError,
+} from "../../shared/errors";
 import { authRepository, PublicUserRecord } from "./auth.repository";
 import { LoginInput, RegisterInput } from "./auth.schema";
 
 const BCRYPT_SALT_ROUNDS = 12;
 
 // Precomputed dummy hash prevents timing attacks when an email does not exist on login.
-const DUMMY_PASSWORD_HASH = "$2a$12$CwTycUXWue0Thq9StjUM0uJ8f8W6p8fJ4p6x2x9u1v4Y8p7z3K2mG";
+const DUMMY_PASSWORD_HASH =
+  "$2a$12$CwTycUXWue0Thq9StjUM0uJ8f8W6p8fJ4p6x2x9u1v4Y8p7z3K2mG";
 
 function signAccessToken(user: PublicUserRecord): string {
   const options: SignOptions = {
@@ -38,7 +43,9 @@ export const authService = {
 
   async login(input: LoginInput) {
     const existing = await authRepository.findByEmail(input.email);
-    const hashToCompare = existing ? existing.password_hash : DUMMY_PASSWORD_HASH;
+    const hashToCompare = existing
+      ? existing.password_hash
+      : DUMMY_PASSWORD_HASH;
     const passwordMatches = await bcrypt.compare(input.password, hashToCompare);
 
     if (!existing || !passwordMatches) {

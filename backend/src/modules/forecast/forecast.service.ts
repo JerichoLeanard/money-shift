@@ -11,7 +11,11 @@ function nextMonthKey(): string {
 }
 
 export const forecastService = {
-  async getBaselineForecast(userId: string, months: 3 | 6 | 12, startMonthInput?: string) {
+  async getBaselineForecast(
+    userId: string,
+    months: 3 | 6 | 12,
+    startMonthInput?: string,
+  ) {
     const snapshot = await forecastRepository.loadUserSnapshot(userId);
     const startMonth = startMonthInput ?? nextMonthKey();
 

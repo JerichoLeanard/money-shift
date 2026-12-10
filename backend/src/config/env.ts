@@ -55,7 +55,7 @@ const nodeEnv = process.env.NODE_ENV ?? "development";
 
 export const env = {
   nodeEnv,
-  port: Number(process.env.BACKEND_PORT ?? 4000),
+  port: Number(process.env.PORT ?? process.env.BACKEND_PORT ?? 4000),
   databaseUrl: requireEnv("DATABASE_URL"),
   jwtSecret: validateJwtSecret(requireEnv("JWT_SECRET"), nodeEnv),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? "7d",

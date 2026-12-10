@@ -1,4 +1,7 @@
-const API_BASE = "/api/v1";
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "")
+  .trim()
+  .replace(/\/+$/, "");
+const API_BASE = RAW_API_BASE || "/api/v1";
 const TOKEN_STORAGE_KEY = "money_shift_token";
 
 export interface ApiFieldError {

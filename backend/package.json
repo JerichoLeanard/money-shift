@@ -15,7 +15,8 @@
     "db:seed": "tsx src/db/seed.ts",
     "lint": "eslint src tests",
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\""
+    "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "db:migrate:prod": "node dist/db/migrate.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

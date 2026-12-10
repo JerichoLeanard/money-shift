@@ -38,3 +38,5 @@ docker compose up --build
 - [Requirements Specification](docs/requirements.md)
 - [System Architecture & ERD](docs/architecture.md)
 - [REST API Contract](docs/api-spec.md)
+
+- [Testing & QA Architecture](docs/testing.md)

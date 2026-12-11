@@ -570,7 +570,7 @@ export function ForecastPage() {
                     className="table-scroll"
                     style={{ marginTop: "var(--space-4)" }}
                   >
-                    <table className="ledger-table">
+                    <table className="ledger-table responsive-table">
                       <thead>
                         <tr>
                           <th scope="col">Month</th>
@@ -578,7 +578,7 @@ export function ForecastPage() {
                           <th scope="col" className="col-num">
                             Amount ({currencyCode})
                           </th>
-                          <th scope="col">Actions</th>
+                          <th scope="col" className="col-num">Actions</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -590,17 +590,17 @@ export function ForecastPage() {
                             <tr
                               key={`${item.label}-${item.monthOffset}-${idx}`}
                             >
-                              <td className="tabular-nums">
+                              <td data-label="Month" className="tabular-nums">
                                 Month +{item.monthOffset} ({targetMonthKey})
                               </td>
-                              <td>{item.label}</td>
-                              <td className="col-num money-negative">
+                              <td data-label="Description">{item.label}</td>
+                              <td data-label={`Amount (${currencyCode})`} className="col-num money-negative">
                                 {formatMinorToCurrency(
                                   -item.amountMinor,
                                   currencyCode,
                                 )}
                               </td>
-                              <td>
+                              <td data-label="Actions" className="col-num">
                                 <button
                                   type="button"
                                   className="btn btn-secondary btn-sm"
@@ -655,24 +655,18 @@ export function ForecastPage() {
             </div>
 
             <div className="table-scroll">
-              <table className="ledger-table">
+              <table className="ledger-table responsive-table">
                 <thead>
                   <tr>
                     <th scope="col">Month</th>
                     <th scope="col" className="col-num">
-                      Starting ({currencyCode})
-                    </th>
-                    <th scope="col" className="col-num">
-                      Recurring In
+                      Inflows
                     </th>
                     <th scope="col" className="col-num">
                       Recurring Out
                     </th>
                     <th scope="col" className="col-num">
-                      Var. Essential
-                    </th>
-                    <th scope="col" className="col-num">
-                      Var. Luxury
+                      Variable Out
                     </th>
                     {simulation && (
                       <th scope="col" className="col-num">
@@ -690,44 +684,39 @@ export function ForecastPage() {
                 <tbody>
                   {activeForecast.projections.map((row) => (
                     <tr key={row.monthKey}>
-                      <td className="tabular-nums">
-                        <strong>{row.monthKey}</strong>
+                      <td data-label="Month" className="tabular-nums">
+                        <div className="cell-primary">{row.monthKey}</div>
+                        <div className="cell-sub">
+                          Start {formatMinorToCurrency(row.startingBalanceMinor, currencyCode)}
+                        </div>
                       </td>
-                      <td className="col-num text-secondary">
-                        {formatMinorToCurrency(
-                          row.startingBalanceMinor,
-                          currencyCode,
-                        )}
-                      </td>
-                      <td className="col-num money-positive">
+                      <td data-label="Inflows" className="col-num money-positive">
                         {formatMinorToCurrency(
                           row.recurringIncomeMinor,
                           currencyCode,
-                          {
-                            showPlusSign: true,
-                          },
+                          { showPlusSign: true },
                         )}
                       </td>
-                      <td className="col-num money-negative">
+                      <td data-label="Recurring Out" className="col-num money-negative">
                         {formatMinorToCurrency(
                           -row.recurringExpenseMinor,
                           currencyCode,
                         )}
                       </td>
-                      <td className="col-num text-secondary">
-                        {formatMinorToCurrency(
-                          -row.variableEssentialMinor,
-                          currencyCode,
-                        )}
-                      </td>
-                      <td className="col-num text-secondary">
-                        {formatMinorToCurrency(
-                          -row.variableLuxuryMinor,
-                          currencyCode,
-                        )}
+                      <td data-label="Variable Out" className="col-num">
+                        <div className="money-negative">
+                          {formatMinorToCurrency(
+                            -(row.variableEssentialMinor + row.variableLuxuryMinor),
+                            currencyCode,
+                          )}
+                        </div>
+                        <div className="cell-sub">
+                          Ess {formatMinorToCurrency(row.variableEssentialMinor, currencyCode)} · Lux{" "}
+                          {formatMinorToCurrency(row.variableLuxuryMinor, currencyCode)}
+                        </div>
                       </td>
                       {simulation && (
-                        <td className="col-num money-negative">
+                        <td data-label="One-Time Sim." className="col-num money-negative">
                           {row.simulatedPurchaseMinor > 0
                             ? formatMinorToCurrency(
                                 -row.simulatedPurchaseMinor,
@@ -737,6 +726,7 @@ export function ForecastPage() {
                         </td>
                       )}
                       <td
+                        data-label="Net Change"
                         className={
                           row.netChangeMinor < 0
                             ? "col-num money-negative"
@@ -746,12 +736,11 @@ export function ForecastPage() {
                         {formatMinorToCurrency(
                           row.netChangeMinor,
                           currencyCode,
-                          {
-                            showPlusSign: true,
-                          },
+                          { showPlusSign: true },
                         )}
                       </td>
                       <td
+                        data-label={`Ending (${currencyCode})`}
                         className={
                           row.endingBalanceMinor < 0
                             ? "col-num money-negative"

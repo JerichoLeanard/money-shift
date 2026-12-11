@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   accountsApi,
   type AccountDto,
@@ -6,14 +7,7 @@ import {
 } from "../api/accounts.api";
 import { ApiClientError } from "../api/client";
 import { useAuth } from "../context/AuthContext";
-import { formatMinorToCurrency, parseMajorToMinor } from "../utils/money";
-
-const ACCOUNT_TYPES: { value: AccountType; label: string }[] = [
-  { value: "CHECKING", label: "Checking" },
-  { value: "SAVINGS", label: "Savings" },
-  { value: "CASH", label: "Cash" },
-  { value: "CREDIT", label: "Credit Card" },
-];
+import { formatMinorToCurrency } from "../utils/money";
 
 function formatAccountType(type: AccountType): string {
   switch (type) {
@@ -36,18 +30,6 @@ export function AccountsPage() {
   const [liquidBalanceMinor, setLiquidBalanceMinor] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-
-  // Create account form state
-  const [name, setName] = useState("");
-  const [type, setType] = useState<AccountType>("CHECKING");
-  const [openingBalanceInput, setOpeningBalanceInput] = useState("0.00");
-  const [isLiquid, setIsLiquid] = useState(true);
-  const [createFieldErrors, setCreateFieldErrors] = useState<
-    Record<string, string>
-  >({});
-  const [createError, setCreateError] = useState<string | null>(null);
-  const [createSuccess, setCreateSuccess] = useState<string | null>(null);
-  const [isCreating, setIsCreating] = useState(false);
 
   // Inline edit state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -77,63 +59,6 @@ export function AccountsPage() {
   useEffect(() => {
     void loadAccounts();
   }, [loadAccounts]);
-
-  function handleTypeChange(nextType: AccountType) {
-    setType(nextType);
-    // Match backend default: Credit accounts default to non-liquid unless user opts in
-    setIsLiquid(nextType !== "CREDIT");
-  }
-
-  async function handleCreateSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setCreateError(null);
-    setCreateSuccess(null);
-
-    const nextErrors: Record<string, string> = {};
-    const trimmedName = name.trim();
-    if (!trimmedName) {
-      nextErrors.name = "Account name is required.";
-    }
-
-    const parsed = parseMajorToMinor(openingBalanceInput, {
-      allowNegative: type === "CREDIT",
-      allowZero: true,
-    });
-    if (!parsed.ok) {
-      nextErrors.openingBalance = parsed.error;
-    }
-
-    if (Object.keys(nextErrors).length > 0 || !parsed.ok) {
-      setCreateFieldErrors(nextErrors);
-      return;
-    }
-
-    setCreateFieldErrors({});
-    setIsCreating(true);
-
-    try {
-      await accountsApi.create({
-        name: trimmedName,
-        type,
-        openingBalanceMinor: parsed.minor,
-        isLiquid,
-      });
-      setName("");
-      setType("CHECKING");
-      setOpeningBalanceInput("0.00");
-      setIsLiquid(true);
-      setCreateSuccess(`Account "${trimmedName}" created.`);
-      await loadAccounts();
-    } catch (err: unknown) {
-      if (err instanceof ApiClientError) {
-        setCreateError(err.message);
-      } else {
-        setCreateError("Unable to create account right now.");
-      }
-    } finally {
-      setIsCreating(false);
-    }
-  }
 
   function startEditing(account: AccountDto) {
     setEditingId(account.id);
@@ -181,14 +106,16 @@ export function AccountsPage() {
         <div>
           <h1>Accounts</h1>
           <p className="page-subtitle">
-            Track liquid cash reserves, credit liabilities, and exact minor-unit
+            Audit liquid cash reserves, credit liabilities, and exact minor-unit
             balances.
           </p>
         </div>
+        <Link to="/settings#wallet-management" className="btn btn-secondary">
+          Add wallet in Settings
+        </Link>
       </header>
 
       <div className="section-stack">
-        {/* Accounts Ledger Section */}
         <section className="surface" aria-labelledby="accounts-ledger-heading">
           <div className="section-header-row">
             <div>
@@ -240,8 +167,9 @@ export function AccountsPage() {
             <div className="empty-state">
               <div className="empty-state-title">No accounts recorded yet</div>
               <p className="empty-state-body">
-                Create a checking, savings, cash, or credit account below to
-                begin recording transactions and forecasting cash runway.
+                Add your first checking, savings, cash, or credit wallet in{" "}
+                <Link to="/settings#wallet-management">Settings</Link> to begin
+                recording transactions and forecasting cash runway.
               </p>
             </div>
           )}
@@ -258,276 +186,143 @@ export function AccountsPage() {
                 </div>
               )}
 
-              <div className="table-scroll">
-                <table className="ledger-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Account Name</th>
-                      <th scope="col">Type</th>
-                      <th scope="col">Liquidity</th>
-                      <th scope="col" className="col-num">
-                        Opening ({currencyCode})
-                      </th>
-                      <th scope="col" className="col-num">
-                        Current Balance ({currencyCode})
-                      </th>
-                      <th scope="col">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {accounts.map((account) => {
-                      const isEditing = editingId === account.id;
-                      return (
-                        <tr key={account.id}>
-                          <td>
-                            {isEditing ? (
+              <table className="ledger-table responsive-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Account</th>
+                    <th scope="col">Liquidity</th>
+                    <th scope="col" className="col-num">
+                      Opening ({currencyCode})
+                    </th>
+                    <th scope="col" className="col-num">
+                      Current ({currencyCode})
+                    </th>
+                    <th scope="col" className="col-num">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {accounts.map((account) => {
+                    const isEditing = editingId === account.id;
+                    return (
+                      <tr key={account.id}>
+                        <td data-label="Account">
+                          {isEditing ? (
+                            <input
+                              type="text"
+                              className="field-input"
+                              aria-label={`Edit name for ${account.name}`}
+                              value={editName}
+                              onChange={(e) => setEditName(e.target.value)}
+                              disabled={isSavingEdit}
+                            />
+                          ) : (
+                            <div>
+                              <div className="cell-primary">{account.name}</div>
+                              <div className="cell-sub">
+                                {formatAccountType(account.type)}
+                              </div>
+                            </div>
+                          )}
+                        </td>
+                        <td data-label="Liquidity">
+                          {isEditing ? (
+                            <label
+                              className="inline-actions"
+                              style={{ fontSize: "var(--text-label)" }}
+                            >
                               <input
-                                type="text"
-                                className="field-input"
-                                aria-label={`Edit name for ${account.name}`}
-                                value={editName}
-                                onChange={(e) => setEditName(e.target.value)}
+                                type="checkbox"
+                                checked={editIsLiquid}
+                                onChange={(e) =>
+                                  setEditIsLiquid(e.target.checked)
+                                }
                                 disabled={isSavingEdit}
                               />
-                            ) : (
-                              <strong>{account.name}</strong>
-                            )}
-                          </td>
-                          <td>{formatAccountType(account.type)}</td>
-                          <td>
-                            {isEditing ? (
-                              <label
-                                className="inline-actions"
-                                style={{ fontSize: "var(--text-label)" }}
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={editIsLiquid}
-                                  onChange={(e) =>
-                                    setEditIsLiquid(e.target.checked)
-                                  }
-                                  disabled={isSavingEdit}
-                                />
-                                <span>Include in liquid balance</span>
-                              </label>
-                            ) : (
-                              <span
-                                className={
-                                  account.is_liquid
-                                    ? "badge badge-essential"
-                                    : "badge"
-                                }
-                              >
-                                {account.is_liquid ? "Liquid" : "Non-liquid"}
-                              </span>
-                            )}
-                          </td>
-                          <td className="col-num text-secondary">
+                              <span>Liquid cash</span>
+                            </label>
+                          ) : (
+                            <span
+                              className={
+                                account.is_liquid
+                                  ? "badge badge-essential"
+                                  : "badge"
+                              }
+                            >
+                              {account.is_liquid ? "Liquid" : "Non-liquid"}
+                            </span>
+                          )}
+                        </td>
+                        <td
+                          data-label={`Opening (${currencyCode})`}
+                          className="col-num text-secondary"
+                        >
+                          {formatMinorToCurrency(
+                            account.opening_balance_minor,
+                            currencyCode,
+                          )}
+                        </td>
+                        <td
+                          data-label={`Current (${currencyCode})`}
+                          className={
+                            account.current_balance_minor < 0
+                              ? "col-num money-negative"
+                              : "col-num"
+                          }
+                        >
+                          <strong>
                             {formatMinorToCurrency(
-                              account.opening_balance_minor,
+                              account.current_balance_minor,
                               currencyCode,
                             )}
-                          </td>
-                          <td
-                            className={
-                              account.current_balance_minor < 0
-                                ? "col-num money-negative"
-                                : "col-num"
-                            }
-                          >
-                            <strong>
-                              {formatMinorToCurrency(
-                                account.current_balance_minor,
-                                currencyCode,
-                              )}
-                            </strong>
-                          </td>
-                          <td>
-                            {isEditing ? (
-                              <div className="inline-actions">
-                                <button
-                                  type="button"
-                                  className="btn btn-primary btn-sm"
-                                  disabled={isSavingEdit}
-                                  onClick={() =>
-                                    void handleSaveEdit(account.id)
-                                  }
-                                >
-                                  {isSavingEdit ? "Saving…" : "Save"}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary btn-sm"
-                                  disabled={isSavingEdit}
-                                  onClick={cancelEditing}
-                                >
-                                  Cancel
-                                </button>
-                              </div>
-                            ) : (
+                          </strong>
+                        </td>
+                        <td data-label="Action" className="col-num">
+                          {isEditing ? (
+                            <div
+                              className="inline-actions"
+                              style={{ justifyContent: "flex-end" }}
+                            >
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                disabled={isSavingEdit}
+                                onClick={() => void handleSaveEdit(account.id)}
+                              >
+                                {isSavingEdit ? "Saving…" : "Save"}
+                              </button>
                               <button
                                 type="button"
                                 className="btn btn-secondary btn-sm"
-                                onClick={() => startEditing(account)}
+                                disabled={isSavingEdit}
+                                onClick={cancelEditing}
                               >
-                                Edit
+                                Cancel
                               </button>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              onClick={() => startEditing(account)}
+                            >
+                              Edit
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+
               <p className="field-hint" style={{ marginTop: "var(--space-3)" }}>
                 Account balances update automatically when transactions or
                 transfers are recorded and cannot be overwritten directly.
               </p>
             </>
           )}
-        </section>
-
-        {/* Create Account Section */}
-        <section className="surface" aria-labelledby="create-account-heading">
-          <h2 id="create-account-heading">Add Account</h2>
-          <p
-            className="page-subtitle"
-            style={{ marginBottom: "var(--space-4)" }}
-          >
-            Enter amounts in major units ({currencyCode}) with up to 2 decimal
-            places.
-          </p>
-
-          {createSuccess && (
-            <div
-              className="banner banner-success"
-              role="status"
-              style={{ marginBottom: "var(--space-4)" }}
-            >
-              {createSuccess}
-            </div>
-          )}
-
-          {createError && (
-            <div
-              className="banner banner-error"
-              role="alert"
-              style={{ marginBottom: "var(--space-4)" }}
-            >
-              {createError}
-            </div>
-          )}
-
-          <form onSubmit={handleCreateSubmit} noValidate>
-            <div className="form-grid">
-              <div className="field">
-                <label htmlFor="account-name" className="field-label">
-                  Account name
-                </label>
-                <input
-                  id="account-name"
-                  type="text"
-                  className="field-input"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  disabled={isCreating}
-                  aria-invalid={Boolean(createFieldErrors.name)}
-                  aria-describedby={
-                    createFieldErrors.name ? "account-name-error" : undefined
-                  }
-                  placeholder="e.g., BPI Payroll or Emergency Fund"
-                  required
-                />
-                {createFieldErrors.name && (
-                  <span id="account-name-error" className="field-error">
-                    {createFieldErrors.name}
-                  </span>
-                )}
-              </div>
-
-              <div className="field">
-                <label htmlFor="account-type" className="field-label">
-                  Account type
-                </label>
-                <select
-                  id="account-type"
-                  className="field-select"
-                  value={type}
-                  onChange={(e) =>
-                    handleTypeChange(e.target.value as AccountType)
-                  }
-                  disabled={isCreating}
-                >
-                  {ACCOUNT_TYPES.map((t) => (
-                    <option key={t.value} value={t.value}>
-                      {t.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="field">
-                <label htmlFor="account-opening" className="field-label">
-                  Opening balance ({currencyCode})
-                </label>
-                <input
-                  id="account-opening"
-                  type="text"
-                  inputMode="decimal"
-                  className="field-input tabular-nums"
-                  value={openingBalanceInput}
-                  onChange={(e) => setOpeningBalanceInput(e.target.value)}
-                  disabled={isCreating}
-                  aria-invalid={Boolean(createFieldErrors.openingBalance)}
-                  aria-describedby="account-opening-hint account-opening-error"
-                  placeholder="0.00"
-                  required
-                />
-                <span id="account-opening-hint" className="field-hint">
-                  {type === "CREDIT"
-                    ? "Use a negative value (e.g., -5000.00) for existing card balance."
-                    : "Non-negative amount with up to 2 decimals."}
-                </span>
-                {createFieldErrors.openingBalance && (
-                  <span id="account-opening-error" className="field-error">
-                    {createFieldErrors.openingBalance}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div
-              className="inline-actions"
-              style={{
-                justifyContent: "space-between",
-                marginTop: "var(--space-4)",
-              }}
-            >
-              <label
-                className="inline-actions"
-                style={{ fontSize: "var(--text-ui)" }}
-              >
-                <input
-                  type="checkbox"
-                  checked={isLiquid}
-                  onChange={(e) => setIsLiquid(e.target.checked)}
-                  disabled={isCreating}
-                />
-                <span>
-                  Include in Available Liquid Balance (used for cashflow runway)
-                </span>
-              </label>
-
-              <button
-                type="submit"
-                className="btn btn-primary"
-                disabled={isCreating}
-              >
-                {isCreating ? "Creating account…" : "Create account"}
-              </button>
-            </div>
-          </form>
         </section>
       </div>
     </div>

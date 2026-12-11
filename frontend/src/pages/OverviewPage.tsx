@@ -1,6 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { accountsApi, type ListAccountsResponse } from "../api/accounts.api";
+import {
+  accountsApi,
+  type AccountType,
+  type ListAccountsResponse,
+} from "../api/accounts.api";
 import { alertsApi, type ListAlertsResponse } from "../api/alerts.api";
 import { budgetsApi, type MonthlyAnalyticsResponse } from "../api/budgets.api";
 import { ApiClientError } from "../api/client";
@@ -10,8 +14,26 @@ import {
   type TransactionDto,
   type TransactionType,
 } from "../api/transactions.api";
+import { AiAdvisorPanel } from "../components/AiAdvisorPanel";
+import { QuickExpenseModal } from "../components/QuickExpenseModal";
 import { useAuth } from "../context/AuthContext";
-import { formatMinorToCurrency } from "../utils/money";
+import {
+  formatMinorToCurrency,
+  subtractMinorUnits,
+  toBigIntMinor,
+} from "../utils/money";
+
+type WalletViewMode = "CARD" | "LIST";
+const WALLET_VIEW_STORAGE_KEY = "money_shift_wallet_view";
+
+function getSavedWalletView(): WalletViewMode {
+  try {
+    const raw = window.localStorage.getItem(WALLET_VIEW_STORAGE_KEY);
+    return raw === "LIST" ? "LIST" : "CARD";
+  } catch {
+    return "CARD";
+  }
+}
 
 function getCurrentMonthKey(): string {
   const now = new Date();
@@ -37,6 +59,19 @@ function formatTransactionType(type: TransactionType): string {
   }
 }
 
+function formatAccountType(type: AccountType): string {
+  switch (type) {
+    case "CHECKING":
+      return "Checking";
+    case "SAVINGS":
+      return "Savings";
+    case "CASH":
+      return "Cash";
+    case "CREDIT":
+      return "Credit Card";
+  }
+}
+
 function unwrapSettled<T>(
   result: PromiseSettledResult<T>,
   fallbackError: string,
@@ -59,6 +94,8 @@ export function OverviewPage() {
   const currentMonth = getCurrentMonthKey();
 
   const [isLoading, setIsLoading] = useState(true);
+  const [quickExpenseOpen, setQuickExpenseOpen] = useState(false);
+  const [walletView, setWalletView] = useState<WalletViewMode>(getSavedWalletView);
 
   const [accountsData, setAccountsData] = useState<ListAccountsResponse | null>(
     null,
@@ -83,6 +120,15 @@ export function OverviewPage() {
   const [transactionsError, setTransactionsError] = useState<string | null>(
     null,
   );
+
+  function handleWalletViewChange(next: WalletViewMode) {
+    setWalletView(next);
+    try {
+      window.localStorage.setItem(WALLET_VIEW_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage quota restrictions
+    }
+  }
 
   const loadOverview = useCallback(async () => {
     setIsLoading(true);
@@ -131,449 +177,670 @@ export function OverviewPage() {
 
   const unreadAlerts = alertsData?.alerts.filter((a) => !a.is_read) ?? [];
 
+  const budgetSummary = useMemo(() => {
+    if (!analyticsData) return null;
+    const capped = analyticsData.categories.filter(
+      (c) => c.limitMinor !== null && c.limitMinor > 0,
+    );
+
+    let totalCapBig = 0n;
+    let cappedSpentBig = 0n;
+    for (const c of capped) {
+      totalCapBig += toBigIntMinor(c.limitMinor!);
+      cappedSpentBig += toBigIntMinor(c.spentMinor);
+    }
+
+    const headroomBig = totalCapBig - cappedSpentBig;
+    const overallPct =
+      totalCapBig > 0n ? Number((cappedSpentBig * 100n) / totalCapBig) : 0;
+
+    const flagged = capped
+      .filter(
+        (c) =>
+          c.status === "EXCEEDED" ||
+          c.status === "WARNING" ||
+          (c.pctUsed !== null && c.pctUsed >= 80),
+      )
+      .sort((a, b) => (b.pctUsed ?? 0) - (a.pctUsed ?? 0));
+
+    return {
+      cappedCount: capped.length,
+      totalCapBig,
+      cappedSpentBig,
+      headroomBig,
+      overallPct,
+      flagged,
+    };
+  }, [analyticsData]);
+
+  const month3Point =
+    forecastData && forecastData.projections.length > 0
+      ? forecastData.projections[forecastData.projections.length - 1]
+      : null;
+
   return (
     <div>
       <header className="page-header">
         <div>
           <h1>Overview</h1>
           <p className="page-subtitle">
-            Consolidated cash position, {currentMonth} activity, and 3-month
-            runway outlook.
+            Financial position, wallets, budget health, and 3-month runway for{" "}
+            {currentMonth}.
           </p>
         </div>
 
         <div className="inline-actions">
           <button
             type="button"
-            className="btn btn-secondary"
-            disabled={isLoading}
-            onClick={() => void loadOverview()}
+            className="btn btn-primary"
+            onClick={() => setQuickExpenseOpen(true)}
           >
-            {isLoading ? "Refreshing…" : "Refresh"}
+            + Add Expense
           </button>
-          <Link to="/transactions" className="btn btn-primary">
-            Open ledger
-          </Link>
         </div>
       </header>
 
-      {isLoading ? (
-        <section className="surface">
-          <p className="text-secondary" role="status" aria-live="polite">
-            Loading financial overview…
-          </p>
-        </section>
-      ) : (
-        <div className="section-stack">
-          {/* 1. Executive Financial Position Strip */}
-          <section
-            className="surface"
-            aria-labelledby="overview-position-heading"
-          >
-            <div className="section-header-row">
-              <div>
-                <h2 id="overview-position-heading">Financial Position</h2>
-                <p className="page-subtitle">
-                  Verified figures across accounts, {currentMonth} ledger
-                  activity, and 3-month projection.
-                </p>
-              </div>
-            </div>
-
-            <div className="metric-strip">
-              <div className="metric-cell">
-                <div className="metric-cell-label">
-                  Available Liquid Balance
-                </div>
-                {accountsData ? (
-                  <>
-                    <div
-                      className={
-                        accountsData.liquidBalanceMinor < 0
-                          ? "metric-cell-value money-negative"
-                          : "metric-cell-value"
-                      }
-                    >
-                      {formatMinorToCurrency(
-                        accountsData.liquidBalanceMinor,
-                        currencyCode,
-                      )}
-                    </div>
-                    <div className="metric-cell-note">
-                      Across{" "}
-                      {accountsData.accounts.filter((a) => a.is_liquid).length}{" "}
-                      liquid account(s)
-                    </div>
-                  </>
-                ) : (
-                  <div
-                    className="field-error"
-                    style={{ marginTop: "var(--space-1)" }}
-                  >
-                    {accountsError ?? "Unavailable"}
-                  </div>
-                )}
-              </div>
-
-              <div className="metric-cell">
-                <div className="metric-cell-label">
-                  {currentMonth} Net Savings
-                </div>
-                {analyticsData ? (
-                  <>
-                    <div
-                      className={
-                        analyticsData.totals.netSavingsMinor < 0
-                          ? "metric-cell-value money-negative"
-                          : "metric-cell-value money-positive"
-                      }
-                    >
-                      {formatMinorToCurrency(
-                        analyticsData.totals.netSavingsMinor,
-                        currencyCode,
-                        { showPlusSign: true },
-                      )}
-                    </div>
-                    <div className="metric-cell-note tabular-nums">
-                      In{" "}
-                      {formatMinorToCurrency(
-                        analyticsData.totals.incomeMinor,
-                        currencyCode,
-                      )}{" "}
-                      · Out{" "}
-                      {formatMinorToCurrency(
-                        analyticsData.totals.totalExpenseMinor,
-                        currencyCode,
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <div
-                    className="field-error"
-                    style={{ marginTop: "var(--space-1)" }}
-                  >
-                    {analyticsError ?? "Unavailable"}
-                  </div>
-                )}
-              </div>
-
-              <div className="metric-cell">
-                <div className="metric-cell-label">3-Month Projected Low</div>
-                {forecastData ? (
-                  <>
-                    <div
-                      className={
-                        forecastData.summary.lowestProjectedBalanceMinor < 0
-                          ? "metric-cell-value money-negative"
-                          : "metric-cell-value"
-                      }
-                    >
-                      {formatMinorToCurrency(
-                        forecastData.summary.lowestProjectedBalanceMinor,
-                        currencyCode,
-                      )}
-                    </div>
-                    <div className="metric-cell-note tabular-nums">
-                      {forecastData.summary.hasNegativeRunway
-                        ? `Deficit projected in ${forecastData.summary.firstDeficitMonth}`
-                        : `Lowest in ${forecastData.summary.lowestBalanceMonth} (Positive runway)`}
-                    </div>
-                  </>
-                ) : (
-                  <div
-                    className="field-error"
-                    style={{ marginTop: "var(--space-1)" }}
-                  >
-                    {forecastError ?? "Unavailable"}
-                  </div>
-                )}
-              </div>
-
-              <div className="metric-cell">
-                <div className="metric-cell-label">Unread Alerts</div>
-                {alertsData ? (
-                  <>
-                    <div
-                      className={
-                        alertsData.unreadCount > 0
-                          ? "metric-cell-value money-negative"
-                          : "metric-cell-value"
-                      }
-                    >
-                      {alertsData.unreadCount}
-                    </div>
-                    <div className="metric-cell-note">
-                      <Link to="/alerts">Review alert center</Link>
-                    </div>
-                  </>
-                ) : (
-                  <div
-                    className="field-error"
-                    style={{ marginTop: "var(--space-1)" }}
-                  >
-                    {alertsError ?? "Unavailable"}
-                  </div>
-                )}
-              </div>
-            </div>
-          </section>
-
-          {/* 2. Accounts Snapshot & Active Alerts */}
-          <div className="two-col-grid">
-            <section
-              className="surface"
-              aria-labelledby="overview-accounts-heading"
-            >
-              <div className="section-header-row">
-                <h2 id="overview-accounts-heading">Accounts</h2>
-                <Link to="/accounts" className="btn btn-secondary btn-sm">
-                  Manage accounts
-                </Link>
-              </div>
-
-              {accountsError && (
-                <div className="banner banner-error" role="alert">
-                  {accountsError}
-                </div>
-              )}
-
-              {accountsData && accountsData.accounts.length === 0 && (
-                <div className="empty-state">
-                  <div className="empty-state-title">No accounts yet</div>
-                  <p className="empty-state-body">
-                    Add a checking, savings, cash, or credit account to track
-                    balances.
-                  </p>
-                </div>
-              )}
-
-              {accountsData && accountsData.accounts.length > 0 && (
-                <div className="table-scroll">
-                  <table className="ledger-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Account</th>
-                        <th scope="col">Liquidity</th>
-                        <th scope="col" className="col-num">
-                          Balance ({currencyCode})
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {accountsData.accounts.map((acc) => (
-                        <tr key={acc.id}>
-                          <td>
-                            <strong>{acc.name}</strong>
-                          </td>
-                          <td>
-                            <span
-                              className={
-                                acc.is_liquid
-                                  ? "badge badge-essential"
-                                  : "badge"
-                              }
-                            >
-                              {acc.is_liquid ? "Liquid" : "Non-liquid"}
-                            </span>
-                          </td>
-                          <td
-                            className={
-                              acc.current_balance_minor < 0
-                                ? "col-num money-negative"
-                                : "col-num"
-                            }
-                          >
-                            <strong>
-                              {formatMinorToCurrency(
-                                acc.current_balance_minor,
-                                currencyCode,
-                              )}
-                            </strong>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-
-            <section
-              className="surface"
-              aria-labelledby="overview-alerts-heading"
-            >
-              <div className="section-header-row">
-                <h2 id="overview-alerts-heading">Attention Required</h2>
-                <Link to="/alerts" className="btn btn-secondary btn-sm">
-                  View all alerts
-                </Link>
-              </div>
-
-              {alertsError && (
-                <div className="banner banner-error" role="alert">
-                  {alertsError}
-                </div>
-              )}
-
-              {alertsData && unreadAlerts.length === 0 && (
-                <div className="empty-state">
-                  <div className="empty-state-title">No unread alerts</div>
-                  <p className="empty-state-body">
-                    All budget threshold warnings have been reviewed. Visit{" "}
-                    <Link to="/budgets">Budgets</Link> or{" "}
-                    <Link to="/forecast">Forecast</Link> to inspect upcoming
-                    limits.
-                  </p>
-                </div>
-              )}
-
-              {alertsData && unreadAlerts.length > 0 && (
-                <ul className="alert-list">
-                  {unreadAlerts.slice(0, 3).map((alert) => (
-                    <li
-                      key={alert.id}
-                      className={
-                        alert.severity === "CRITICAL"
-                          ? "alert-item is-unread severity-critical"
-                          : alert.severity === "WARNING"
-                            ? "alert-item is-unread severity-warning"
-                            : "alert-item is-unread severity-info"
-                      }
-                    >
-                      <div>
-                        <div className="alert-meta">
-                          <span
-                            className={
-                              alert.severity === "CRITICAL"
-                                ? "badge badge-danger"
-                                : alert.severity === "WARNING"
-                                  ? "badge badge-warning"
-                                  : "badge badge-info"
-                            }
-                          >
-                            {alert.severity}
-                          </span>
-                        </div>
-                        <p className="alert-message">{alert.message}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </div>
-
-          {/* 3. Recent Ledger Activity */}
-          <section
-            className="surface"
-            aria-labelledby="overview-recent-heading"
-          >
-            <div className="section-header-row">
-              <div>
-                <h2 id="overview-recent-heading">Recent Ledger Entries</h2>
-                <p className="page-subtitle">
-                  Latest 5 recorded transactions across all accounts.
-                </p>
-              </div>
-              <Link to="/transactions" className="btn btn-secondary btn-sm">
-                View full ledger
+      <div className="section-stack">
+        {/* 1. Primary KPI Card Row */}
+        <section className="overview-kpi-grid" aria-label="Financial summary">
+          {/* Card A: Available Liquid Balance */}
+          <article className="kpi-card">
+            <div className="kpi-card-header">
+              <span className="kpi-card-label">Available Liquid Balance</span>
+              <Link to="/accounts" className="field-hint">
+                Accounts
               </Link>
             </div>
 
-            {transactionsError && (
+            {isLoading && !accountsData ? (
+              <p className="text-secondary">Loading…</p>
+            ) : accountsError ? (
               <div className="banner banner-error" role="alert">
-                {transactionsError}
+                {accountsError}
               </div>
-            )}
-
-            {!transactionsError && recentTransactions.length === 0 && (
-              <div className="empty-state">
-                <div className="empty-state-title">
-                  No transactions recorded yet
+            ) : accountsData ? (
+              <>
+                <div
+                  className={
+                    accountsData.liquidBalanceMinor < 0
+                      ? "kpi-card-value money-negative"
+                      : "kpi-card-value"
+                  }
+                >
+                  {formatMinorToCurrency(
+                    accountsData.liquidBalanceMinor,
+                    currencyCode,
+                  )}
                 </div>
-                <p className="empty-state-body">
-                  Record income, expenses, or import a bank CSV file in{" "}
-                  <Link to="/transactions">Transactions</Link>.
+                <div className="kpi-card-meta">
+                  <span>
+                    {accountsData.accounts.filter((a) => a.is_liquid).length}{" "}
+                    liquid of {accountsData.accounts.length} wallets
+                  </span>
+                  <Link to="/settings#wallet-management">+ Add wallet</Link>
+                </div>
+              </>
+            ) : null}
+          </article>
+
+          {/* Card B: Monthly Cashflow */}
+          <article className="kpi-card">
+            <div className="kpi-card-header">
+              <span className="kpi-card-label">
+                {currentMonth} Net Cashflow
+              </span>
+              <Link to="/analytics" className="field-hint">
+                Analytics
+              </Link>
+            </div>
+
+            {isLoading && !analyticsData ? (
+              <p className="text-secondary">Loading…</p>
+            ) : analyticsError ? (
+              <div className="banner banner-error" role="alert">
+                {analyticsError}
+              </div>
+            ) : analyticsData ? (
+              <>
+                <div
+                  className={
+                    analyticsData.totals.netSavingsMinor < 0
+                      ? "kpi-card-value money-negative"
+                      : "kpi-card-value money-positive"
+                  }
+                >
+                  {formatMinorToCurrency(
+                    analyticsData.totals.netSavingsMinor,
+                    currencyCode,
+                    { showPlusSign: true },
+                  )}
+                </div>
+                <div className="kpi-card-meta tabular-nums">
+                  <span className="money-positive">
+                    In{" "}
+                    {formatMinorToCurrency(
+                      analyticsData.totals.incomeMinor,
+                      currencyCode,
+                    )}
+                  </span>
+                  <span className="money-negative">
+                    Out{" "}
+                    {formatMinorToCurrency(
+                      analyticsData.totals.totalExpenseMinor,
+                      currencyCode,
+                    )}
+                  </span>
+                </div>
+              </>
+            ) : null}
+          </article>
+
+          {/* Card C: 3-Month Runway Outlook */}
+          <article className="kpi-card">
+            <div className="kpi-card-header">
+              <span className="kpi-card-label">3-Month Projected Ending</span>
+              <Link to="/forecast" className="field-hint">
+                Forecast
+              </Link>
+            </div>
+
+            {isLoading && !forecastData ? (
+              <p className="text-secondary">Loading…</p>
+            ) : forecastError ? (
+              <div className="banner banner-error" role="alert">
+                {forecastError}
+              </div>
+            ) : forecastData && month3Point ? (
+              <>
+                <div
+                  className={
+                    month3Point.endingBalanceMinor < 0
+                      ? "kpi-card-value money-negative"
+                      : "kpi-card-value"
+                  }
+                >
+                  {formatMinorToCurrency(
+                    month3Point.endingBalanceMinor,
+                    currencyCode,
+                  )}
+                </div>
+                <div className="kpi-card-meta">
+                  <span
+                    className={
+                      forecastData.summary.hasNegativeRunway
+                        ? "badge badge-danger"
+                        : "badge badge-essential"
+                    }
+                  >
+                    {forecastData.summary.hasNegativeRunway
+                      ? "Deficit risk"
+                      : "Positive runway"}
+                  </span>
+                  <span className="tabular-nums">
+                    Target {month3Point.monthKey}
+                  </span>
+                </div>
+              </>
+            ) : null}
+          </article>
+        </section>
+
+        {/* 2. Wallets Section with Card / List Toggle */}
+        <section className="surface" aria-labelledby="overview-wallets-heading">
+          <div className="section-header-row">
+            <div>
+              <h2 id="overview-wallets-heading">Wallets</h2>
+              <p className="page-subtitle">
+                Live balances across your checking, savings, cash, and credit
+                accounts.
+              </p>
+            </div>
+
+            <div className="inline-actions">
+              <div
+                className="segmented-toggle"
+                role="group"
+                aria-label="Wallet layout view"
+              >
+                <button
+                  type="button"
+                  className="segmented-btn"
+                  aria-pressed={walletView === "CARD"}
+                  onClick={() => handleWalletViewChange("CARD")}
+                >
+                  Card View
+                </button>
+                <button
+                  type="button"
+                  className="segmented-btn"
+                  aria-pressed={walletView === "LIST"}
+                  onClick={() => handleWalletViewChange("LIST")}
+                >
+                  List View
+                </button>
+              </div>
+              <Link to="/accounts" className="btn btn-secondary btn-sm">
+                Manage
+              </Link>
+            </div>
+          </div>
+
+          {isLoading && !accountsData ? (
+            <p className="text-secondary">Loading wallets…</p>
+          ) : accountsError ? (
+            <div className="banner banner-error" role="alert">
+              {accountsError}
+            </div>
+          ) : accountsData && accountsData.accounts.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-state-title">No wallets configured</div>
+              <p className="empty-state-body">
+                Add your first wallet in{" "}
+                <Link to="/settings#wallet-management">Settings</Link> to start
+                tracking balances.
+              </p>
+            </div>
+          ) : accountsData ? (
+            walletView === "CARD" ? (
+              <div className="wallet-card-grid">
+                {accountsData.accounts.map((acc) => (
+                  <div key={acc.id} className="wallet-card">
+                    <div className="wallet-card-top">
+                      <div>
+                        <div className="wallet-card-name">{acc.name}</div>
+                        <div className="wallet-card-type">
+                          {formatAccountType(acc.type)}
+                        </div>
+                      </div>
+                      <span
+                        className={
+                          acc.is_liquid ? "badge badge-essential" : "badge"
+                        }
+                      >
+                        {acc.is_liquid ? "Liquid" : "Non-liquid"}
+                      </span>
+                    </div>
+                    <div
+                      className={
+                        acc.current_balance_minor < 0
+                          ? "wallet-card-balance money-negative"
+                          : "wallet-card-balance"
+                      }
+                    >
+                      {formatMinorToCurrency(
+                        acc.current_balance_minor,
+                        currencyCode,
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <table className="ledger-table responsive-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Wallet</th>
+                    <th scope="col">Liquidity</th>
+                    <th scope="col" className="col-num">
+                      Balance ({currencyCode})
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {accountsData.accounts.map((acc) => (
+                    <tr key={acc.id}>
+                      <td data-label="Wallet">
+                        <div className="cell-primary">{acc.name}</div>
+                        <div className="cell-sub">
+                          {formatAccountType(acc.type)}
+                        </div>
+                      </td>
+                      <td data-label="Liquidity">
+                        <span
+                          className={
+                            acc.is_liquid ? "badge badge-essential" : "badge"
+                          }
+                        >
+                          {acc.is_liquid ? "Liquid" : "Non-liquid"}
+                        </span>
+                      </td>
+                      <td
+                        data-label={`Balance (${currencyCode})`}
+                        className={
+                          acc.current_balance_minor < 0
+                            ? "col-num money-negative"
+                            : "col-num"
+                        }
+                      >
+                        <strong>
+                          {formatMinorToCurrency(
+                            acc.current_balance_minor,
+                            currencyCode,
+                          )}
+                        </strong>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )
+          ) : null}
+        </section>
+
+        {/* 3. Mini Budget Insight Card + Unread Alerts Card */}
+        <div className="two-col-grid">
+          <section
+            className="surface"
+            aria-labelledby="overview-budget-heading"
+          >
+            <div className="section-header-row">
+              <div>
+                <h2 id="overview-budget-heading">Budget Health</h2>
+                <p className="page-subtitle">
+                  {currentMonth} capped spending &amp; headroom
                 </p>
               </div>
-            )}
+              <Link to="/budgets" className="btn btn-secondary btn-sm">
+                Budgets
+              </Link>
+            </div>
 
-            {!transactionsError && recentTransactions.length > 0 && (
-              <div className="table-scroll">
-                <table className="ledger-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Date</th>
-                      <th scope="col">Merchant / Note</th>
-                      <th scope="col">Account</th>
-                      <th scope="col">Category</th>
-                      <th scope="col">Type</th>
-                      <th scope="col" className="col-num">
-                        Amount ({currencyCode})
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {recentTransactions.map((tx) => {
-                      const inflow = isInflowType(tx.type);
-                      const signedMinor = inflow
-                        ? tx.amount_minor
-                        : -tx.amount_minor;
+            {isLoading && !analyticsData ? (
+              <p className="text-secondary">Loading budget caps…</p>
+            ) : analyticsError ? (
+              <div className="banner banner-error" role="alert">
+                {analyticsError}
+              </div>
+            ) : budgetSummary && budgetSummary.cappedCount === 0 ? (
+              <div className="empty-state">
+                <div className="empty-state-title">
+                  No monthly caps set for {currentMonth}
+                </div>
+                <p className="empty-state-body">
+                  Configure category spending caps in{" "}
+                  <Link to="/budgets">Budgets</Link> to monitor threshold
+                  utilization.
+                </p>
+              </div>
+            ) : budgetSummary ? (
+              <div>
+                <div
+                  className="inline-actions"
+                  style={{
+                    justifyContent: "space-between",
+                    marginBottom: "var(--space-2)",
+                  }}
+                >
+                  <span className="tabular-nums">
+                    <strong>
+                      {formatMinorToCurrency(
+                        budgetSummary.cappedSpentBig,
+                        currencyCode,
+                      )}
+                    </strong>{" "}
+                    <span className="text-secondary">
+                      of{" "}
+                      {formatMinorToCurrency(
+                        budgetSummary.totalCapBig,
+                        currencyCode,
+                      )}
+                    </span>
+                  </span>
+                  <span
+                    className={
+                      budgetSummary.headroomBig < 0n
+                        ? "tabular-nums money-negative"
+                        : "tabular-nums money-positive"
+                    }
+                    style={{ fontSize: "var(--text-label)", fontWeight: 600 }}
+                  >
+                    {budgetSummary.headroomBig < 0n
+                      ? `Over by ${formatMinorToCurrency(-budgetSummary.headroomBig, currencyCode)}`
+                      : `${formatMinorToCurrency(budgetSummary.headroomBig, currencyCode)} left`}
+                  </span>
+                </div>
 
+                <div
+                  className="meter-track"
+                  role="progressbar"
+                  aria-label="Overall monthly budget utilization"
+                  aria-valuenow={budgetSummary.overallPct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className={
+                      budgetSummary.overallPct >= 100
+                        ? "meter-fill meter-fill-danger"
+                        : budgetSummary.overallPct >= 80
+                          ? "meter-fill meter-fill-warning"
+                          : "meter-fill"
+                    }
+                    style={{
+                      width: `${Math.min(100, Math.max(0, budgetSummary.overallPct))}%`,
+                    }}
+                  />
+                </div>
+
+                {budgetSummary.flagged.length > 0 ? (
+                  <ul className="budget-flag-list">
+                    {budgetSummary.flagged.map((cat) => {
+                      const isOver =
+                        cat.status === "EXCEEDED" || (cat.pctUsed ?? 0) >= 100;
+                      const diff =
+                        cat.limitMinor !== null
+                          ? subtractMinorUnits(cat.limitMinor, cat.spentMinor)
+                          : 0n;
                       return (
-                        <tr key={tx.id}>
-                          <td className="tabular-nums text-secondary">
-                            {tx.occurred_on}
-                          </td>
-                          <td>
-                            <strong>{tx.merchant_raw}</strong>
-                          </td>
-                          <td>{tx.account_name}</td>
-                          <td>
-                            {tx.category_name ?? (
-                              <span className="text-muted">Uncategorized</span>
-                            )}
-                          </td>
-                          <td>
-                            <span
-                              className={
-                                tx.type === "INCOME"
-                                  ? "badge badge-income"
-                                  : tx.type === "EXPENSE"
-                                    ? "badge badge-expense"
-                                    : "badge badge-transfer"
-                              }
-                            >
-                              {formatTransactionType(tx.type)}
-                            </span>
-                          </td>
-                          <td
+                        <li
+                          key={cat.categoryId ?? cat.categoryName}
+                          className="budget-flag-item"
+                        >
+                          <div>
+                            <strong>{cat.categoryName}</strong>
+                            <div className="cell-sub tabular-nums">
+                              {cat.pctUsed ?? 0}% used ·{" "}
+                              {diff < 0n
+                                ? `Over ${formatMinorToCurrency(-diff, currencyCode)}`
+                                : `${formatMinorToCurrency(diff, currencyCode)} left`}
+                            </div>
+                          </div>
+                          <span
                             className={
-                              inflow
-                                ? "col-num money-positive"
-                                : "col-num money-negative"
+                              isOver
+                                ? "badge badge-danger"
+                                : "badge badge-warning"
                             }
                           >
-                            <strong>
-                              {formatMinorToCurrency(
-                                signedMinor,
-                                currencyCode,
-                                {
-                                  showPlusSign: true,
-                                },
-                              )}
-                            </strong>
-                          </td>
-                        </tr>
+                            {isOver ? "Exceeded" : "Approaching"}
+                          </span>
+                        </li>
                       );
                     })}
-                  </tbody>
-                </table>
+                  </ul>
+                ) : (
+                  <p
+                    className="field-hint"
+                    style={{ marginTop: "var(--space-3)" }}
+                  >
+                    All {budgetSummary.cappedCount} capped categories are under
+                    80% utilization.
+                  </p>
+                )}
               </div>
+            ) : null}
+          </section>
+
+          <section
+            className="surface"
+            aria-labelledby="overview-alerts-heading"
+          >
+            <div className="section-header-row">
+              <div>
+                <h2 id="overview-alerts-heading">Unread Alerts</h2>
+                <p className="page-subtitle">
+                  Threshold and runway warnings requiring review
+                </p>
+              </div>
+              <Link to="/alerts" className="btn btn-secondary btn-sm">
+                Alert center ({unreadAlerts.length})
+              </Link>
+            </div>
+
+            {isLoading && !alertsData ? (
+              <p className="text-secondary">Loading alerts…</p>
+            ) : alertsError ? (
+              <div className="banner banner-error" role="alert">
+                {alertsError}
+              </div>
+            ) : unreadAlerts.length === 0 ? (
+              <div className="empty-state">
+                <div className="empty-state-title">All caught up</div>
+                <p className="empty-state-body">
+                  No unread budget threshold or runway warnings.
+                </p>
+              </div>
+            ) : (
+              <ul className="alert-list">
+                {unreadAlerts.slice(0, 3).map((alert) => (
+                  <li
+                    key={alert.id}
+                    className={`alert-item is-unread severity-${alert.severity.toLowerCase()}`}
+                  >
+                    <div>
+                      <div className="alert-meta">
+                        <span
+                          className={
+                            alert.severity === "CRITICAL"
+                              ? "badge badge-danger"
+                              : alert.severity === "WARNING"
+                                ? "badge badge-warning"
+                                : "badge badge-info"
+                          }
+                        >
+                          {alert.severity}
+                        </span>
+                      </div>
+                      <p className="alert-message">{alert.message}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             )}
           </section>
         </div>
-      )}
+
+        <AiAdvisorPanel monthKey={currentMonth} />
+
+        {/* 4. Recent Transactions Card */}
+        <section
+          className="surface"
+          aria-labelledby="overview-recent-tx-heading"
+        >
+          <div className="section-header-row">
+            <div>
+              <h2 id="overview-recent-tx-heading">Recent Transactions</h2>
+              <p className="page-subtitle">Latest 5 recorded ledger entries</p>
+            </div>
+            <Link to="/transactions" className="btn btn-secondary btn-sm">
+              Full ledger
+            </Link>
+          </div>
+
+          {isLoading && recentTransactions.length === 0 ? (
+            <p className="text-secondary">Loading recent transactions…</p>
+          ) : transactionsError ? (
+            <div className="banner banner-error" role="alert">
+              {transactionsError}
+            </div>
+          ) : recentTransactions.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-state-title">No transactions yet</div>
+              <p className="empty-state-body">
+                Click <strong>+ Add Expense</strong> above or open{" "}
+                <Link to="/transactions">Transactions</Link> to record activity.
+              </p>
+            </div>
+          ) : (
+            <table className="ledger-table responsive-table">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Merchant &amp; Account</th>
+                  <th scope="col">Category &amp; Type</th>
+                  <th scope="col" className="col-num">
+                    Amount ({currencyCode})
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentTransactions.map((tx) => {
+                  const inflow = isInflowType(tx.type);
+                  const signedMinor = inflow
+                    ? tx.amount_minor
+                    : -tx.amount_minor;
+
+                  return (
+                    <tr key={tx.id}>
+                      <td
+                        data-label="Date"
+                        className="tabular-nums text-secondary"
+                      >
+                        {tx.occurred_on}
+                      </td>
+                      <td data-label="Merchant & Account">
+                        <div className="cell-primary">{tx.merchant_raw}</div>
+                        <div className="cell-sub">{tx.account_name}</div>
+                      </td>
+                      <td data-label="Category & Type">
+                        <div
+                          className="cell-meta-row"
+                          style={{ marginTop: 0 }}
+                        >
+                          <span
+                            className={
+                              tx.type === "INCOME"
+                                ? "badge badge-income"
+                                : tx.type === "EXPENSE"
+                                  ? "badge badge-expense"
+                                  : "badge badge-transfer"
+                            }
+                          >
+                            {formatTransactionType(tx.type)}
+                          </span>
+                          <span>{tx.category_name ?? "Uncategorized"}</span>
+                        </div>
+                      </td>
+                      <td
+                        data-label={`Amount (${currencyCode})`}
+                        className={
+                          inflow
+                            ? "col-num money-positive"
+                            : "col-num money-negative"
+                        }
+                      >
+                        <strong>
+                          {formatMinorToCurrency(signedMinor, currencyCode, {
+                            showPlusSign: true,
+                          })}
+                        </strong>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </section>
+      </div>
+
+      <QuickExpenseModal
+        open={quickExpenseOpen}
+        accounts={accountsData?.accounts ?? []}
+        currencyCode={currencyCode}
+        onClose={() => setQuickExpenseOpen(false)}
+        onCreated={loadOverview}
+      />
     </div>
   );
 }

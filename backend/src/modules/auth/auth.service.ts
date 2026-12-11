@@ -3,6 +3,7 @@ import jwt, { SignOptions } from "jsonwebtoken";
 import { env } from "../../config/env";
 import {
   ConflictError,
+  ForbiddenError,
   NotFoundError,
   UnauthorizedError,
 } from "../../shared/errors";
@@ -20,7 +21,7 @@ function signAccessToken(user: PublicUserRecord): string {
     subject: user.id,
     expiresIn: env.jwtExpiresIn as SignOptions["expiresIn"],
   };
-  return jwt.sign({ email: user.email }, env.jwtSecret, options);
+  return jwt.sign({ email: user.email, role: user.role }, env.jwtSecret, options);
 }
 
 export const authService = {
@@ -43,19 +44,25 @@ export const authService = {
 
   async login(input: LoginInput) {
     const existing = await authRepository.findByEmail(input.email);
-    const hashToCompare = existing
-      ? existing.password_hash
-      : DUMMY_PASSWORD_HASH;
+    const hashToCompare = existing ? existing.password_hash : DUMMY_PASSWORD_HASH;
     const passwordMatches = await bcrypt.compare(input.password, hashToCompare);
 
     if (!existing || !passwordMatches) {
       throw new UnauthorizedError("Invalid email or password");
     }
 
+    if (!existing.is_active) {
+      throw new ForbiddenError(
+        "This account has been suspended. Contact an administrator."
+      );
+    }
+
     const user: PublicUserRecord = {
       id: existing.id,
       email: existing.email,
+      role: existing.role,
       currency_code: existing.currency_code,
+      is_active: existing.is_active,
       created_at: existing.created_at,
     };
 
@@ -67,6 +74,11 @@ export const authService = {
     const user = await authRepository.findById(userId);
     if (!user) {
       throw new NotFoundError("User account not found");
+    }
+    if (!user.is_active) {
+      throw new ForbiddenError(
+        "This account has been suspended. Contact an administrator."
+      );
     }
     return { user };
   },

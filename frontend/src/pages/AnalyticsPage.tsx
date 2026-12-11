@@ -6,6 +6,7 @@ import {
   type MonthlyAnalyticsResponse,
 } from "../api/budgets.api";
 import { ApiClientError } from "../api/client";
+import { AiAdvisorPanel } from "../components/AiAdvisorPanel";
 import { useAuth } from "../context/AuthContext";
 import { formatMinorToCurrency, toBigIntMinor } from "../utils/money";
 
@@ -161,6 +162,7 @@ export function AnalyticsPage() {
 
       {!isLoading && !loadError && data && hasAnyActivity && (
         <div className="section-stack">
+          <AiAdvisorPanel monthKey={monthKey} />
           {/* 1. Monthly Cashflow Summary */}
           <section
             className="surface"
@@ -358,11 +360,10 @@ export function AnalyticsPage() {
                   className="table-scroll"
                   style={{ marginTop: "var(--space-4)" }}
                 >
-                  <table className="ledger-table">
+                  <table className="ledger-table responsive-table">
                     <thead>
                       <tr>
                         <th scope="col">Classification</th>
-                        <th scope="col">Role in Forecast</th>
                         <th scope="col" className="col-num">
                           Share
                         </th>
@@ -373,18 +374,18 @@ export function AnalyticsPage() {
                     </thead>
                     <tbody>
                       <tr>
-                        <td>
+                        <td data-label="Classification">
                           <span className="badge badge-essential">
                             Essential
                           </span>
+                          <div className="cell-sub">
+                            Fixed obligations &amp; baseline living needs
+                          </div>
                         </td>
-                        <td className="text-secondary">
-                          Fixed obligations &amp; baseline living needs
-                        </td>
-                        <td className="col-num">
+                        <td data-label="Share" className="col-num">
                           {data.totals.essentialSharePct}%
                         </td>
-                        <td className="col-num">
+                        <td data-label={`Amount (${currencyCode})`} className="col-num">
                           <strong>
                             {formatMinorToCurrency(
                               data.totals.essentialMinor,
@@ -394,16 +395,16 @@ export function AnalyticsPage() {
                         </td>
                       </tr>
                       <tr>
-                        <td>
+                        <td data-label="Classification">
                           <span className="badge badge-luxury">Luxury</span>
+                          <div className="cell-sub">
+                            Discretionary spending adjustable in What-If scenarios
+                          </div>
                         </td>
-                        <td className="text-secondary">
-                          Discretionary spending adjustable in What-If scenarios
-                        </td>
-                        <td className="col-num">
+                        <td data-label="Share" className="col-num">
                           {data.totals.luxurySharePct}%
                         </td>
-                        <td className="col-num">
+                        <td data-label={`Amount (${currencyCode})`} className="col-num">
                           <strong>
                             {formatMinorToCurrency(
                               data.totals.luxuryMinor,
@@ -413,16 +414,16 @@ export function AnalyticsPage() {
                         </td>
                       </tr>
                       <tr>
-                        <td>
+                        <td data-label="Classification">
                           <span className="badge">Uncategorized</span>
+                          <div className="cell-sub">
+                            Expenses awaiting category assignment
+                          </div>
                         </td>
-                        <td className="text-secondary">
-                          Expenses awaiting category assignment
-                        </td>
-                        <td className="col-num">
+                        <td data-label="Share" className="col-num">
                           {derivedRatios.uncategorizedSharePct}%
                         </td>
-                        <td className="col-num">
+                        <td data-label={`Amount (${currencyCode})`} className="col-num">
                           <strong>
                             {formatMinorToCurrency(
                               data.totals.uncategorizedExpenseMinor,
@@ -476,21 +477,17 @@ export function AnalyticsPage() {
                 className="table-scroll"
                 style={{ marginTop: "var(--space-4)" }}
               >
-                <table className="ledger-table">
+                <table className="ledger-table responsive-table">
                   <thead>
                     <tr>
                       <th scope="col">Category</th>
-                      <th scope="col">Class</th>
                       <th scope="col" className="col-num">
                         Spent ({currencyCode})
                       </th>
                       <th scope="col" className="col-num">
-                        Share of Expenses
+                        Cap ({currencyCode})
                       </th>
-                      <th scope="col" className="col-num">
-                        Budget Cap ({currencyCode})
-                      </th>
-                      <th scope="col">Cap Status</th>
+                      <th scope="col">Status</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -506,23 +503,26 @@ export function AnalyticsPage() {
 
                       return (
                         <tr key={cat.categoryId ?? "uncategorized"}>
-                          <td>
-                            <strong>{cat.categoryName}</strong>
-                          </td>
-                          <td>
-                            {cat.spendingClass === "ESSENTIAL" && (
-                              <span className="badge badge-essential">
-                                Essential
+                          <td data-label="Category">
+                            <div className="cell-primary">{cat.categoryName}</div>
+                            <div className="cell-meta-row">
+                              {cat.spendingClass === "ESSENTIAL" && (
+                                <span className="badge badge-essential">
+                                  Essential
+                                </span>
+                              )}
+                              {cat.spendingClass === "LUXURY" && (
+                                <span className="badge badge-luxury">Luxury</span>
+                              )}
+                              {cat.spendingClass === null && (
+                                <span className="cell-sub">Unclassified</span>
+                              )}
+                              <span className="cell-sub tabular-nums">
+                                {sharePct}% of spend
                               </span>
-                            )}
-                            {cat.spendingClass === "LUXURY" && (
-                              <span className="badge badge-luxury">Luxury</span>
-                            )}
-                            {cat.spendingClass === null && (
-                              <span className="text-muted">Unclassified</span>
-                            )}
+                            </div>
                           </td>
-                          <td className="col-num">
+                          <td data-label={`Spent (${currencyCode})`} className="col-num">
                             <strong>
                               {formatMinorToCurrency(
                                 cat.spentMinor,
@@ -530,10 +530,7 @@ export function AnalyticsPage() {
                               )}
                             </strong>
                           </td>
-                          <td className="col-num text-secondary">
-                            {sharePct}%
-                          </td>
-                          <td className="col-num text-secondary">
+                          <td data-label={`Cap (${currencyCode})`} className="col-num text-secondary">
                             {cat.limitMinor !== null
                               ? formatMinorToCurrency(
                                   cat.limitMinor,
@@ -541,7 +538,7 @@ export function AnalyticsPage() {
                                 )
                               : "No cap"}
                           </td>
-                          <td>
+                          <td data-label="Status">
                             <span className={statusBadge.className}>
                               {statusBadge.label}
                             </span>

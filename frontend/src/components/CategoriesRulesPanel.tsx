@@ -368,22 +368,22 @@ export function CategoriesRulesPanel() {
           </div>
         ) : (
           <div className="table-scroll">
-            <table className="ledger-table">
+            <table className="ledger-table responsive-table">
               <thead>
                 <tr>
                   <th scope="col">Category</th>
                   <th scope="col">Kind</th>
                   <th scope="col">Spending Class</th>
-                  <th scope="col">Actions</th>
+                  <th scope="col" className="col-num">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {categories.map((category) => (
                   <tr key={category.id}>
-                    <td>
+                    <td data-label="Category">
                       <strong>{category.name}</strong>
                     </td>
-                    <td>
+                    <td data-label="Kind">
                       <span
                         className={
                           category.kind === "INCOME"
@@ -394,7 +394,7 @@ export function CategoriesRulesPanel() {
                         {category.kind === "INCOME" ? "Income" : "Expense"}
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Spending Class">
                       {category.spending_class === "ESSENTIAL" && (
                         <span className="badge badge-essential">Essential</span>
                       )}
@@ -405,7 +405,7 @@ export function CategoriesRulesPanel() {
                         <span className="text-muted">Not applicable</span>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Actions" className="col-num">
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
@@ -572,7 +572,7 @@ export function CategoriesRulesPanel() {
           </div>
         ) : (
           <div className="table-scroll">
-            <table className="ledger-table">
+            <table className="ledger-table responsive-table">
               <thead>
                 <tr>
                   <th scope="col" className="col-num">
@@ -580,18 +580,18 @@ export function CategoriesRulesPanel() {
                   </th>
                   <th scope="col">Match Keyword</th>
                   <th scope="col">Assigned Category</th>
-                  <th scope="col">Actions</th>
+                  <th scope="col" className="col-num">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {rules.map((rule) => (
                   <tr key={rule.id}>
-                    <td className="col-num text-secondary">{rule.priority}</td>
-                    <td>
+                    <td data-label="Priority" className="col-num text-secondary">{rule.priority}</td>
+                    <td data-label="Match Keyword">
                       <code className="text-mono">{rule.match_keyword}</code>
                     </td>
-                    <td>{rule.category_name}</td>
-                    <td>
+                    <td data-label="Assigned Category">{rule.category_name}</td>
+                    <td data-label="Actions" className="col-num">
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"

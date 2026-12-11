@@ -510,23 +510,18 @@ export function BudgetsPage() {
                 </div>
               ) : (
                 <div className="table-scroll">
-                  <table className="ledger-table">
+                  <table className="ledger-table responsive-table">
                     <thead>
                       <tr>
                         <th scope="col">Category</th>
-                        <th scope="col">Class</th>
                         <th scope="col" className="col-num">
                           Spent ({currencyCode})
                         </th>
                         <th scope="col" className="col-num">
-                          Monthly Cap ({currencyCode})
-                        </th>
-                        <th scope="col" className="col-num">
-                          Remaining / Over
+                          Cap &amp; Headroom
                         </th>
                         <th scope="col">Utilization</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Actions</th>
+                        <th scope="col" className="col-num">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -543,62 +538,63 @@ export function BudgetsPage() {
 
                         return (
                           <tr key={row.key}>
-                            <td>
-                              <strong>{row.categoryName}</strong>
+                            <td data-label="Category">
+                              <div className="cell-primary">{row.categoryName}</div>
+                              <div className="cell-meta-row">
+                                {row.spendingClass === "ESSENTIAL" && (
+                                  <span className="badge badge-essential">
+                                    Essential
+                                  </span>
+                                )}
+                                {row.spendingClass === "LUXURY" && (
+                                  <span className="badge badge-luxury">
+                                    Luxury
+                                  </span>
+                                )}
+                                <span className={badge.className}>{badge.label}</span>
+                              </div>
                             </td>
 
-                            <td>
-                              {row.spendingClass === "ESSENTIAL" && (
-                                <span className="badge badge-essential">
-                                  Essential
-                                </span>
-                              )}
-                              {row.spendingClass === "LUXURY" && (
-                                <span className="badge badge-luxury">
-                                  Luxury
-                                </span>
-                              )}
-                              {row.spendingClass === null && (
-                                <span className="text-muted">—</span>
-                              )}
-                            </td>
-
-                            <td className="col-num">
-                              {formatMinorToCurrency(
-                                row.spentMinor,
-                                currencyCode,
-                              )}
-                            </td>
-
-                            <td className="col-num">
-                              {row.limitMinor !== null ? (
-                                formatMinorToCurrency(
-                                  row.limitMinor,
+                            <td data-label={`Spent (${currencyCode})`} className="col-num">
+                              <strong>
+                                {formatMinorToCurrency(
+                                  row.spentMinor,
                                   currencyCode,
-                                )
+                                )}
+                              </strong>
+                            </td>
+
+                            <td data-label="Cap & Headroom" className="col-num">
+                              {row.limitMinor !== null ? (
+                                <div>
+                                  <div>
+                                    {formatMinorToCurrency(
+                                      row.limitMinor,
+                                      currencyCode,
+                                    )}
+                                  </div>
+                                  {remainingMinor !== null && (
+                                    <div
+                                      className={
+                                        remainingMinor < 0n
+                                          ? "cell-sub money-negative"
+                                          : "cell-sub money-positive"
+                                      }
+                                    >
+                                      {remainingMinor < 0n ? "Over " : "Left "}
+                                      {formatMinorToCurrency(
+                                        remainingMinor < 0n ? -remainingMinor : remainingMinor,
+                                        currencyCode,
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
                               ) : (
                                 <span className="text-muted">No cap</span>
                               )}
                             </td>
 
-                            <td
-                              className={
-                                remainingMinor === null
-                                  ? "col-num text-muted"
-                                  : remainingMinor < 0n
-                                    ? "col-num money-negative"
-                                    : "col-num money-positive"
-                              }
-                            >
-                              {remainingMinor !== null
-                                ? formatMinorToCurrency(
-                                    remainingMinor,
-                                    currencyCode,
-                                  )
-                                : "—"}
-                            </td>
-
-                            <td>
+                            <td data-label="Utilization">
                               {row.pctUsed !== null ? (
                                 <div className="inline-actions">
                                   <div

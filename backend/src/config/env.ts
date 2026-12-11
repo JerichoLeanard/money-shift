@@ -63,4 +63,7 @@ export const env = {
   trustProxy: Number(
     process.env.TRUST_PROXY ?? (nodeEnv === "production" ? 1 : 0),
   ),
+  aiProvider: (process.env.AI_PROVIDER ?? "").trim().toLowerCase(),
+  aiApiKey: (process.env.AI_API_KEY ?? "").trim(),
+  aiModel: (process.env.AI_MODEL ?? "").trim(),
 };

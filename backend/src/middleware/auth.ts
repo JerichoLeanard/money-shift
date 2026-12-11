@@ -1,11 +1,14 @@
 import { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env";
-import { UnauthorizedError } from "../shared/errors";
+import { ForbiddenError, UnauthorizedError } from "../shared/errors";
+
+export type UserRole = "USER" | "ADMIN";
 
 export interface AuthenticatedUser {
   id: string;
   email: string;
+  role: UserRole;
 }
 
 declare module "express-serve-static-core" {
@@ -17,13 +20,10 @@ declare module "express-serve-static-core" {
 interface JwtTokenPayload {
   sub?: string;
   email?: string;
+  role?: UserRole;
 }
 
-export function requireAuth(
-  req: Request,
-  _res: Response,
-  next: NextFunction,
-): void {
+export function requireAuth(req: Request, _res: Response, next: NextFunction): void {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     next(new UnauthorizedError("Missing or malformed Authorization header"));
@@ -43,9 +43,25 @@ export function requireAuth(
       return;
     }
 
-    req.user = { id: decoded.sub, email: decoded.email };
+    req.user = {
+      id: decoded.sub,
+      email: decoded.email,
+      role: decoded.role === "ADMIN" ? "ADMIN" : "USER",
+    };
     next();
   } catch {
     next(new UnauthorizedError("Invalid or expired token"));
   }
+}
+
+export function requireAdmin(req: Request, _res: Response, next: NextFunction): void {
+  if (!req.user) {
+    next(new UnauthorizedError("Authentication required"));
+    return;
+  }
+  if (req.user.role !== "ADMIN") {
+    next(new ForbiddenError("Administrator privileges required"));
+    return;
+  }
+  next();
 }

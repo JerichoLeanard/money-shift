@@ -456,18 +456,16 @@ export function RecurringPage() {
               )}
 
               <div className="table-scroll">
-                <table className="ledger-table">
+                <table className="ledger-table responsive-table">
                   <thead>
                     <tr>
-                      <th scope="col">Description</th>
+                      <th scope="col">Rule</th>
                       <th scope="col">Account &amp; Category</th>
                       <th scope="col">Schedule</th>
-                      <th scope="col">Window</th>
-                      <th scope="col">Status</th>
                       <th scope="col" className="col-num">
                         Amount ({currencyCode})
                       </th>
-                      <th scope="col">Actions</th>
+                      <th scope="col" className="col-num">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -477,139 +475,107 @@ export function RecurringPage() {
 
                       return (
                         <tr key={rule.id}>
-                          <td>
+                          <td data-label="Rule">
                             {isEditing ? (
-                              <input
-                                type="text"
-                                className="field-input"
-                                aria-label={`Edit description for ${rule.description}`}
-                                value={editDescription}
-                                onChange={(e) =>
-                                  setEditDescription(e.target.value)
-                                }
-                                disabled={isSavingEdit}
-                              />
-                            ) : (
-                              <strong>{rule.description}</strong>
-                            )}
-                          </td>
-
-                          <td>
-                            <div>{rule.account_name}</div>
-                            <div
-                              className="inline-actions"
-                              style={{ marginTop: "2px" }}
-                            >
-                              <span className="field-hint">
-                                {rule.category_name}
-                              </span>
-                              {rule.spending_class === "ESSENTIAL" && (
-                                <span className="badge badge-essential">
-                                  Essential
-                                </span>
-                              )}
-                              {rule.spending_class === "LUXURY" && (
-                                <span className="badge badge-luxury">
-                                  Luxury
-                                </span>
-                              )}
-                            </div>
-                          </td>
-
-                          <td>
-                            {isEditing ? (
-                              rule.cadence === "MONTHLY" ? (
+                              <div className="form-stack" style={{ gap: "var(--space-2)" }}>
                                 <input
                                   type="text"
-                                  inputMode="numeric"
-                                  className="field-input tabular-nums"
-                                  aria-label="Edit monthly anchor day (1 to 31)"
-                                  value={editAnchorDayInput}
-                                  onChange={(e) =>
-                                    setEditAnchorDayInput(e.target.value)
-                                  }
+                                  className="field-input"
+                                  aria-label={`Edit description for ${rule.description}`}
+                                  value={editDescription}
+                                  onChange={(e) => setEditDescription(e.target.value)}
                                   disabled={isSavingEdit}
-                                  style={{ maxWidth: "90px" }}
                                 />
-                              ) : (
-                                <select
-                                  className="field-select"
-                                  aria-label="Edit anchor weekday"
-                                  value={editAnchorDayInput}
-                                  onChange={(e) =>
-                                    setEditAnchorDayInput(e.target.value)
-                                  }
-                                  disabled={isSavingEdit}
-                                >
-                                  {WEEKDAY_OPTIONS.map((w) => (
-                                    <option
-                                      key={w.value}
-                                      value={String(w.value)}
-                                    >
-                                      {w.label}
-                                    </option>
-                                  ))}
-                                </select>
-                              )
+                                <label className="inline-actions" style={{ fontSize: "var(--text-label)" }}>
+                                  <input
+                                    type="checkbox"
+                                    checked={editIsActive}
+                                    onChange={(e) => setEditIsActive(e.target.checked)}
+                                    disabled={isSavingEdit}
+                                  />
+                                  <span>Active</span>
+                                </label>
+                              </div>
                             ) : (
-                              formatCadenceSchedule(
-                                rule.cadence,
-                                rule.anchor_day,
-                              )
-                            )}
-                          </td>
-
-                          <td className="tabular-nums text-secondary">
-                            <div>From {rule.start_date}</div>
-                            {isEditing ? (
-                              <input
-                                type="date"
-                                className="field-input tabular-nums"
-                                aria-label="Edit optional end date"
-                                value={editEndDate}
-                                onChange={(e) => setEditEndDate(e.target.value)}
-                                disabled={isSavingEdit}
-                                style={{ marginTop: "4px" }}
-                              />
-                            ) : (
-                              <div className="field-hint">
-                                {rule.end_date
-                                  ? `Until ${rule.end_date}`
-                                  : "No end date"}
+                              <div>
+                                <div className="cell-primary">{rule.description}</div>
+                                <div className="cell-meta-row">
+                                  <span
+                                    className={
+                                      rule.is_active ? "badge badge-essential" : "badge"
+                                    }
+                                  >
+                                    {rule.is_active ? "Active" : "Paused"}
+                                  </span>
+                                </div>
                               </div>
                             )}
                           </td>
 
-                          <td>
+                          <td data-label="Account & Category">
+                            <div>{rule.account_name}</div>
+                            <div className="cell-meta-row">
+                              <span className="cell-sub">{rule.category_name}</span>
+                              {rule.spending_class === "ESSENTIAL" && (
+                                <span className="badge badge-essential">Essential</span>
+                              )}
+                              {rule.spending_class === "LUXURY" && (
+                                <span className="badge badge-luxury">Luxury</span>
+                              )}
+                            </div>
+                          </td>
+
+                          <td data-label="Schedule">
                             {isEditing ? (
-                              <label
-                                className="inline-actions"
-                                style={{ fontSize: "var(--text-label)" }}
-                              >
+                              <div className="form-stack" style={{ gap: "var(--space-2)" }}>
+                                {rule.cadence === "MONTHLY" ? (
+                                  <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    className="field-input tabular-nums"
+                                    aria-label="Edit monthly anchor day (1 to 31)"
+                                    value={editAnchorDayInput}
+                                    onChange={(e) => setEditAnchorDayInput(e.target.value)}
+                                    disabled={isSavingEdit}
+                                    style={{ maxWidth: "100px" }}
+                                  />
+                                ) : (
+                                  <select
+                                    className="field-select"
+                                    aria-label="Edit anchor weekday"
+                                    value={editAnchorDayInput}
+                                    onChange={(e) => setEditAnchorDayInput(e.target.value)}
+                                    disabled={isSavingEdit}
+                                  >
+                                    {WEEKDAY_OPTIONS.map((w) => (
+                                      <option key={w.value} value={String(w.value)}>
+                                        {w.label}
+                                      </option>
+                                    ))}
+                                  </select>
+                                )}
                                 <input
-                                  type="checkbox"
-                                  checked={editIsActive}
-                                  onChange={(e) =>
-                                    setEditIsActive(e.target.checked)
-                                  }
+                                  type="date"
+                                  className="field-input tabular-nums"
+                                  aria-label="Edit optional end date"
+                                  value={editEndDate}
+                                  onChange={(e) => setEditEndDate(e.target.value)}
                                   disabled={isSavingEdit}
                                 />
-                                <span>Active</span>
-                              </label>
+                              </div>
                             ) : (
-                              <span
-                                className={
-                                  rule.is_active
-                                    ? "badge badge-essential"
-                                    : "badge"
-                                }
-                              >
-                                {rule.is_active ? "Active" : "Paused"}
-                              </span>
+                              <div>
+                                <div>{formatCadenceSchedule(rule.cadence, rule.anchor_day)}</div>
+                                <div className="cell-sub tabular-nums">
+                                  From {rule.start_date}
+                                  {rule.end_date ? ` · Until ${rule.end_date}` : ""}
+                                </div>
+                              </div>
                             )}
                           </td>
 
                           <td
+                            data-label={`Amount (${currencyCode})`}
                             className={
                               isIncome
                                 ? "col-num money-positive"
@@ -623,31 +589,24 @@ export function RecurringPage() {
                                 className="field-input tabular-nums"
                                 aria-label={`Edit amount for ${rule.description}`}
                                 value={editAmountInput}
-                                onChange={(e) =>
-                                  setEditAmountInput(e.target.value)
-                                }
+                                onChange={(e) => setEditAmountInput(e.target.value)}
                                 disabled={isSavingEdit}
-                                style={{
-                                  maxWidth: "130px",
-                                  textAlign: "right",
-                                }}
+                                style={{ maxWidth: "130px", textAlign: "right" }}
                               />
                             ) : (
                               <strong>
                                 {formatMinorToCurrency(
-                                  isIncome
-                                    ? rule.amount_minor
-                                    : -rule.amount_minor,
+                                  isIncome ? rule.amount_minor : -rule.amount_minor,
                                   currencyCode,
-                                  { showPlusSign: true },
+                                  { showPlusSign: true }
                                 )}
                               </strong>
                             )}
                           </td>
 
-                          <td>
+                          <td data-label="Actions" className="col-num">
                             {isEditing ? (
-                              <div className="inline-actions">
+                              <div className="inline-actions" style={{ justifyContent: "flex-end" }}>
                                 <button
                                   type="button"
                                   className="btn btn-primary btn-sm"
@@ -666,7 +625,7 @@ export function RecurringPage() {
                                 </button>
                               </div>
                             ) : (
-                              <div className="inline-actions">
+                              <div className="inline-actions" style={{ justifyContent: "flex-end" }}>
                                 <button
                                   type="button"
                                   className="btn btn-secondary btn-sm"

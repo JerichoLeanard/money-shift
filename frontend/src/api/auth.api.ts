@@ -1,12 +1,13 @@
 import { apiRequest } from "./client";
 
-/**
- * Verified against live /api/v1/auth/* responses in Task 6.1.1.
- */
+export type UserRole = "USER" | "ADMIN";
+
 export interface UserDto {
   id: string;
   email: string;
+  role: UserRole;
   currency_code: string;
+  is_active: boolean;
   created_at: string;
 }
 

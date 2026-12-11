@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { OfflineBanner } from "./OfflineBanner";
@@ -9,7 +9,7 @@ interface NavItem {
   end?: boolean;
 }
 
-const NAV_ITEMS: NavItem[] = [
+const BASE_NAV_ITEMS: NavItem[] = [
   { to: "/", label: "Overview", end: true },
   { to: "/accounts", label: "Accounts" },
   { to: "/transactions", label: "Transactions" },
@@ -26,12 +26,19 @@ export function AppShell() {
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
+  const navItems = useMemo(() => {
+    if (user?.role === "ADMIN") {
+      return [...BASE_NAV_ITEMS, { to: "/admin", label: "Admin" }];
+    }
+    return BASE_NAV_ITEMS;
+  }, [user?.role]);
+
   const activeNav =
-    NAV_ITEMS.find((item) =>
+    navItems.find((item) =>
       item.end
         ? location.pathname === item.to
         : location.pathname.startsWith(item.to),
-    ) ?? NAV_ITEMS[0];
+    ) ?? navItems[0];
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -90,7 +97,7 @@ export function AppShell() {
 
           <nav className="sidebar-nav">
             <ul className="nav-list">
-              {NAV_ITEMS.map((item) => (
+              {navItems.map((item) => (
                 <li key={item.to}>
                   <NavLink
                     to={item.to}

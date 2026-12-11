@@ -7,6 +7,7 @@ import { env } from "./config/env";
 import { errorHandler } from "./middleware/errorHandler";
 import { requestLogger } from "./middleware/requestLogger";
 import { accountsRouter } from "./modules/accounts/accounts.routes";
+import { adminRouter } from "./modules/admin/admin.routes";
 import { alertsRouter } from "./modules/alerts/alerts.routes";
 import { authRouter } from "./modules/auth/auth.routes";
 import { analyticsRouter } from "./modules/budgets/analytics.routes";
@@ -14,6 +15,7 @@ import { budgetsRouter } from "./modules/budgets/budgets.routes";
 import { categoriesRouter } from "./modules/categories/categories.routes";
 import { categorizationRulesRouter } from "./modules/categories/rules.routes";
 import { forecastRouter } from "./modules/forecast/forecast.routes";
+import { insightsRouter } from "./modules/insights/insights.routes";
 import { recurringRouter } from "./modules/recurring/recurring.routes";
 import { transactionsRouter } from "./modules/transactions/transactions.routes";
 import { NotFoundError, UnauthorizedError } from "./shared/errors";
@@ -129,6 +131,8 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use("/api/v1/analytics", analyticsRouter);
   app.use("/api/v1/forecast", forecastRouter);
   app.use("/api/v1/alerts", alertsRouter);
+  app.use("/api/v1/admin", adminRouter);
+  app.use("/api/v1/insights", insightsRouter);
 
   app.use((_req, _res, next) => {
     next(new NotFoundError("Endpoint not found"));

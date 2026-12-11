@@ -703,18 +703,16 @@ export function TransactionsPage() {
             {!isLoadingLedger && !ledgerError && transactions.length > 0 && (
               <>
                 <div className="table-scroll">
-                  <table className="ledger-table">
+                  <table className="ledger-table responsive-table">
                     <thead>
                       <tr>
                         <th scope="col">Date</th>
-                        <th scope="col">Merchant / Note</th>
-                        <th scope="col">Account</th>
-                        <th scope="col">Category</th>
-                        <th scope="col">Type</th>
+                        <th scope="col">Merchant &amp; Account</th>
+                        <th scope="col">Category &amp; Type</th>
                         <th scope="col" className="col-num">
                           Amount ({currencyCode})
                         </th>
-                        <th scope="col">Actions</th>
+                        <th scope="col" className="col-num">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -726,55 +724,48 @@ export function TransactionsPage() {
 
                         return (
                           <tr key={tx.id}>
-                            <td className="tabular-nums text-secondary">
+                            <td data-label="Date" className="tabular-nums text-secondary">
                               {tx.occurred_on}
                             </td>
-                            <td>
-                              <div>
-                                <strong>{tx.merchant_raw}</strong>
+                            <td data-label="Merchant & Account">
+                              <div className="cell-primary">{tx.merchant_raw}</div>
+                              <div className="cell-sub">
+                                {tx.account_name}
+                                {tx.recurring_rule_id ? " · Recurring" : ""}
                               </div>
-                              {tx.recurring_rule_id && (
-                                <span className="field-hint">
-                                  Materialized recurring entry
-                                </span>
-                              )}
                             </td>
-                            <td>{tx.account_name}</td>
-                            <td>
-                              {tx.category_name ? (
-                                <div className="inline-actions">
+                            <td data-label="Category & Type">
+                              <div className="cell-meta-row" style={{ marginTop: 0 }}>
+                                <span
+                                  className={
+                                    tx.type === "INCOME"
+                                      ? "badge badge-income"
+                                      : tx.type === "EXPENSE"
+                                        ? "badge badge-expense"
+                                        : "badge badge-transfer"
+                                  }
+                                >
+                                  {formatTransactionType(tx.type)}
+                                </span>
+                                {tx.category_name ? (
                                   <span>{tx.category_name}</span>
-                                  {tx.spending_class === "ESSENTIAL" && (
-                                    <span className="badge badge-essential">
-                                      Essential
-                                    </span>
-                                  )}
-                                  {tx.spending_class === "LUXURY" && (
-                                    <span className="badge badge-luxury">
-                                      Luxury
-                                    </span>
-                                  )}
-                                </div>
-                              ) : (
-                                <span className="text-muted">
-                                  Uncategorized
-                                </span>
-                              )}
-                            </td>
-                            <td>
-                              <span
-                                className={
-                                  tx.type === "INCOME"
-                                    ? "badge badge-income"
-                                    : tx.type === "EXPENSE"
-                                      ? "badge badge-expense"
-                                      : "badge badge-transfer"
-                                }
-                              >
-                                {formatTransactionType(tx.type)}
-                              </span>
+                                ) : (
+                                  <span className="text-muted">Uncategorized</span>
+                                )}
+                                {tx.spending_class === "ESSENTIAL" && (
+                                  <span className="badge badge-essential">
+                                    Essential
+                                  </span>
+                                )}
+                                {tx.spending_class === "LUXURY" && (
+                                  <span className="badge badge-luxury">
+                                    Luxury
+                                  </span>
+                                )}
+                              </div>
                             </td>
                             <td
+                              data-label={`Amount (${currencyCode})`}
                               className={
                                 inflow
                                   ? "col-num money-positive"
@@ -789,7 +780,7 @@ export function TransactionsPage() {
                                 )}
                               </strong>
                             </td>
-                            <td>
+                            <td data-label="Actions" className="col-num">
                               <button
                                 type="button"
                                 className="btn btn-secondary btn-sm"
@@ -1259,7 +1250,7 @@ export function TransactionsPage() {
                   className="table-scroll"
                   style={{ marginTop: "var(--space-3)" }}
                 >
-                  <table className="ledger-table">
+                  <table className="ledger-table responsive-table">
                     <thead>
                       <tr>
                         <th scope="col">Row</th>
@@ -1272,11 +1263,11 @@ export function TransactionsPage() {
                         <tr
                           key={`${errItem.row ?? "r"}-${errItem.field ?? "f"}-${idx}`}
                         >
-                          <td className="tabular-nums">
+                          <td data-label="Row" className="tabular-nums">
                             {errItem.row !== undefined ? errItem.row : "—"}
                           </td>
-                          <td className="text-mono">{errItem.field ?? "—"}</td>
-                          <td>{errItem.reason}</td>
+                          <td data-label="Column" className="text-mono">{errItem.field ?? "—"}</td>
+                          <td data-label="Validation Error">{errItem.reason}</td>
                         </tr>
                       ))}
                     </tbody>

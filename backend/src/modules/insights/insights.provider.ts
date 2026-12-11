@@ -218,7 +218,7 @@ async function callGeminiFreeTier(
 async function callGroqFreeTier(
   snapshot: AnonymizedFinancialSnapshot,
 ): Promise<LlmGenerationResult> {
-  const model = env.aiModel || "llama-3.3-70b-versatile";
+  const model = env.aiModel || "openai/gpt-oss-120b";
   const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: {

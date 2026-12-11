@@ -17,7 +17,11 @@ import {
 import { CategoriesRulesPanel } from "../components/CategoriesRulesPanel";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { useAuth } from "../context/AuthContext";
-import { formatMinorToCurrency, parseMajorToMinor } from "../utils/money";
+import {
+  formatMinorToCurrency,
+  parseMajorToMinor,
+  toBigIntMinor,
+} from "../utils/money";
 
 type ActiveTab = "LEDGER" | "CATEGORIES";
 type ActiveModal = "CREATE" | "TRANSFER" | "CSV" | null;
@@ -45,6 +49,19 @@ function formatTransactionType(type: TransactionType): string {
     case "TRANSFER_OUT":
       return "Transfer Out";
   }
+}
+
+function parseDateParts(isoDate: string) {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const dateObj = new Date(y, (m || 1) - 1, d || 1);
+  return {
+    day: String(d || 1).padStart(2, "0"),
+    weekday: dateObj.toLocaleDateString("en-US", { weekday: "long" }),
+    monthYear: dateObj.toLocaleDateString("en-US", {
+      month: "short",
+      year: "numeric",
+    }),
+  };
 }
 
 export function TransactionsPage() {
@@ -239,6 +256,44 @@ export function TransactionsPage() {
         (tx.category_name ?? "").toLowerCase().includes(q),
     );
   }, [transactions, searchQuery]);
+
+  useEffect(() => {
+    const onFab = (event: Event) => {
+      event.preventDefault();
+      setActiveModal("CREATE");
+    };
+    window.addEventListener("money-shift:fab", onFab);
+    return () => window.removeEventListener("money-shift:fab", onFab);
+  }, []);
+
+  const periodFlow = useMemo(() => {
+    let inflows = 0n;
+    let outflows = 0n;
+    for (const tx of visibleTransactions) {
+      const amt = toBigIntMinor(tx.amount_minor);
+      if (isInflowType(tx.type)) inflows += amt;
+      else outflows += amt;
+    }
+    return { inflows, outflows, net: inflows - outflows };
+  }, [visibleTransactions]);
+
+  const dailyGroups = useMemo(() => {
+    const map = new Map<
+      string,
+      { isoDate: string; transactions: TransactionDto[]; dailyNet: bigint }
+    >();
+    for (const tx of visibleTransactions) {
+      let group = map.get(tx.occurred_on);
+      if (!group) {
+        group = { isoDate: tx.occurred_on, transactions: [], dailyNet: 0n };
+        map.set(tx.occurred_on, group);
+      }
+      group.transactions.push(tx);
+      const amt = toBigIntMinor(tx.amount_minor);
+      group.dailyNet += isInflowType(tx.type) ? amt : -amt;
+    }
+    return [...map.values()].sort((a, b) => b.isoDate.localeCompare(a.isoDate));
+  }, [visibleTransactions]);
 
   const activeFilterCount =
     (filterAccountId ? 1 : 0) +
@@ -554,6 +609,38 @@ export function TransactionsPage() {
         >
           {pageNotice}
         </div>
+      )}
+
+      {activeTab === "LEDGER" && !isLoadingLedger && !ledgerError && (
+        <section
+          className="bento-hero bento-hero-teal"
+          style={{ marginBottom: "var(--space-5)" }}
+          aria-label="Current page net flow"
+        >
+          <div className="bento-kicker">VISIBLE LEDGER NET FLOW</div>
+          <div
+            className={
+              periodFlow.net < 0n
+                ? "bento-hero-value money-negative"
+                : "bento-hero-value money-positive"
+            }
+          >
+            {formatMinorToCurrency(periodFlow.net, currencyCode, {
+              showPlusSign: true,
+            })}
+          </div>
+          <p className="bento-hero-caption tabular-nums">
+            Inflows{" "}
+            <strong className="money-positive">
+              {formatMinorToCurrency(periodFlow.inflows, currencyCode)}
+            </strong>{" "}
+            · Outflows{" "}
+            <strong className="money-negative">
+              {formatMinorToCurrency(periodFlow.outflows, currencyCode)}
+            </strong>{" "}
+            across {visibleTransactions.length} visible entry/entries.
+          </p>
+        </section>
       )}
 
       {activeTab === "LEDGER" && (
@@ -943,70 +1030,116 @@ export function TransactionsPage() {
                   </table>
                 </div>
 
-                {/* Dedicated Mobile Card List */}
+                {/* Chronological Daily Transaction Cards (Mobile) */}
                 <div className="mobile-only card-list">
-                  {visibleTransactions.map((tx) => {
-                    const inflow = isInflowType(tx.type);
-                    const signedMinor = inflow
-                      ? tx.amount_minor
-                      : -tx.amount_minor;
-
+                  {dailyGroups.map((group) => {
+                    const dateParts = parseDateParts(group.isoDate);
                     return (
-                      <article key={tx.id} className="data-card">
-                        <div className="data-card-top">
-                          <div className="data-card-title">
-                            {tx.merchant_raw}
+                      <article key={group.isoDate} className="daily-tx-card">
+                        <div className="daily-tx-header">
+                          <div className="daily-tx-date-group">
+                            <span className="daily-tx-day">
+                              {dateParts.day}
+                            </span>
+                            <div className="daily-tx-month-stack">
+                              <strong style={{ color: "var(--ink-primary)" }}>
+                                {dateParts.weekday}
+                              </strong>
+                              <span>{dateParts.monthYear}</span>
+                            </div>
                           </div>
-                          <div
-                            className={
-                              inflow
-                                ? "data-card-amount money-positive"
-                                : "data-card-amount money-negative"
-                            }
-                          >
-                            {formatMinorToCurrency(signedMinor, currencyCode, {
-                              showPlusSign: true,
-                            })}
-                          </div>
-                        </div>
-
-                        <div className="data-card-meta">
-                          <span className="tabular-nums">{tx.occurred_on}</span>
-                          <span>·</span>
-                          <span>{tx.account_name}</span>
                           <span
                             className={
-                              tx.type === "INCOME"
-                                ? "badge badge-income"
-                                : tx.type === "EXPENSE"
-                                  ? "badge badge-expense"
-                                  : "badge badge-transfer"
+                              group.dailyNet < 0n
+                                ? "data-card-amount money-negative"
+                                : "data-card-amount money-positive"
                             }
                           >
-                            {formatTransactionType(tx.type)}
+                            {formatMinorToCurrency(
+                              group.dailyNet,
+                              currencyCode,
+                              {
+                                showPlusSign: true,
+                              },
+                            )}
                           </span>
-                          <span>{tx.category_name ?? "Uncategorized"}</span>
-                          {tx.spending_class === "ESSENTIAL" && (
-                            <span className="badge badge-essential">
-                              Essential
-                            </span>
-                          )}
-                          {tx.spending_class === "LUXURY" && (
-                            <span className="badge badge-luxury">Luxury</span>
-                          )}
                         </div>
 
-                        <div className="data-card-actions">
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            onClick={() => {
-                              setDeleteTxError(null);
-                              setPendingDeleteTx(tx);
-                            }}
-                          >
-                            Delete
-                          </button>
+                        <div>
+                          {group.transactions.map((tx) => {
+                            const inflow = isInflowType(tx.type);
+                            const signedMinor = inflow
+                              ? tx.amount_minor
+                              : -tx.amount_minor;
+                            return (
+                              <div key={tx.id} className="daily-tx-row">
+                                <div className="daily-tx-left">
+                                  <span
+                                    className={
+                                      tx.type === "INCOME"
+                                        ? "tx-icon-circle tx-icon-income"
+                                        : tx.type === "EXPENSE"
+                                          ? "tx-icon-circle tx-icon-expense"
+                                          : "tx-icon-circle tx-icon-transfer"
+                                    }
+                                    aria-hidden="true"
+                                  >
+                                    {tx.type === "INCOME"
+                                      ? "+"
+                                      : tx.type === "EXPENSE"
+                                        ? "−"
+                                        : "⇄"}
+                                  </span>
+                                  <div style={{ minWidth: 0 }}>
+                                    <div className="data-card-title">
+                                      {tx.merchant_raw}
+                                    </div>
+                                    <div className="data-card-meta">
+                                      <span>{tx.account_name}</span>
+                                      <span>•</span>
+                                      <span>
+                                        {tx.category_name ??
+                                          formatTransactionType(tx.type)}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div style={{ textAlign: "right" }}>
+                                  <div
+                                    className={
+                                      inflow
+                                        ? "data-card-amount money-positive"
+                                        : "data-card-amount money-negative"
+                                    }
+                                  >
+                                    {formatMinorToCurrency(
+                                      signedMinor,
+                                      currencyCode,
+                                      { showPlusSign: true },
+                                    )}
+                                  </div>
+                                  <button
+                                    type="button"
+                                    className="field-hint"
+                                    style={{
+                                      background: "transparent",
+                                      border: "none",
+                                      cursor: "pointer",
+                                      padding: "2px 0",
+                                      textDecoration: "underline",
+                                    }}
+                                    onClick={() => {
+                                      setDeleteTxError(null);
+                                      setPendingDeleteTx(tx);
+                                    }}
+                                  >
+                                    Delete
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       </article>
                     );

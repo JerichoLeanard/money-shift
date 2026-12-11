@@ -219,6 +219,15 @@ export function BudgetsPage() {
     };
   }, [mergedRows]);
 
+  useEffect(() => {
+    const onFab = (event: Event) => {
+      event.preventDefault();
+      if (expenseCategories.length > 0) setCapModalOpen(true);
+    };
+    window.addEventListener("money-shift:fab", onFab);
+    return () => window.removeEventListener("money-shift:fab", onFab);
+  }, [expenseCategories.length]);
+
   function openCapModal(
     categoryId?: string,
     existingLimitMinor?: number | null,
@@ -351,69 +360,93 @@ export function BudgetsPage() {
 
         {!isLoading && !loadError && analytics && (
           <>
-            {/* 1. Compact 2x2 Summary KPI Strip */}
+            {/* 1. Hero Capped Spend Card */}
             <section
-              className="surface"
+              className="bento-hero bento-hero-teal"
               aria-labelledby="budget-summary-heading"
             >
-              <h2
-                id="budget-summary-heading"
-                style={{ marginBottom: "var(--space-3)" }}
+              <div
+                className="inline-actions"
+                style={{ justifyContent: "space-between" }}
               >
-                {monthKey} Summary
-              </h2>
-              <div className="metric-strip">
-                <div className="metric-cell">
-                  <div className="metric-cell-label">Total Capped</div>
-                  <div className="metric-cell-value money-nowrap">
-                    {formatMinorToCurrency(summary.totalCapBig, currencyCode)}
-                  </div>
-                  <div className="metric-cell-note">
-                    {summary.cappedCount} categories
-                  </div>
+                <div className="bento-kicker" id="budget-summary-heading">
+                  {monthKey} CAPPED SPEND
                 </div>
+                {summary.alertCount > 0 && (
+                  <span className="badge badge-warning">
+                    {summary.alertCount} alert
+                    {summary.alertCount > 1 ? "s" : ""}
+                  </span>
+                )}
+              </div>
 
-                <div className="metric-cell">
-                  <div className="metric-cell-label">Capped Spend</div>
-                  <div className="metric-cell-value money-nowrap">
-                    {formatMinorToCurrency(
-                      summary.totalCappedSpentBig,
-                      currencyCode,
-                    )}
-                  </div>
-                  <div className="metric-cell-note">Tracked spend</div>
-                </div>
+              <div className="bento-hero-value">
+                {formatMinorToCurrency(
+                  summary.totalCappedSpentBig,
+                  currencyCode,
+                )}
+              </div>
 
-                <div className="metric-cell">
-                  <div className="metric-cell-label">Headroom</div>
+              <p className="bento-hero-caption tabular-nums">
+                of{" "}
+                <strong>
+                  {formatMinorToCurrency(summary.totalCapBig, currencyCode)}
+                </strong>{" "}
+                capped across {summary.cappedCount} categories ·{" "}
+                <strong
+                  className={
+                    summary.remainingBig < 0n
+                      ? "money-negative"
+                      : "money-positive"
+                  }
+                >
+                  {summary.remainingBig < 0n
+                    ? `Over by ${formatMinorToCurrency(-summary.remainingBig, currencyCode)}`
+                    : `${formatMinorToCurrency(summary.remainingBig, currencyCode)} remaining`}
+                </strong>
+              </p>
+
+              {summary.totalCapBig > 0n && (
+                <div
+                  className="meter-track"
+                  style={{
+                    marginTop: "var(--space-4)",
+                    backgroundColor: "var(--white)",
+                  }}
+                  role="progressbar"
+                  aria-label="Overall monthly budget utilization"
+                  aria-valuenow={Number(
+                    (summary.totalCappedSpentBig * 100n) / summary.totalCapBig,
+                  )}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
                   <div
                     className={
                       summary.remainingBig < 0n
-                        ? "metric-cell-value money-nowrap money-negative"
-                        : "metric-cell-value money-nowrap money-positive"
+                        ? "meter-fill meter-fill-danger"
+                        : Number(
+                              (summary.totalCappedSpentBig * 100n) /
+                                summary.totalCapBig,
+                            ) >= 80
+                          ? "meter-fill meter-fill-warning"
+                          : "meter-fill"
                     }
-                  >
-                    {formatMinorToCurrency(summary.remainingBig, currencyCode)}
-                  </div>
-                  <div className="metric-cell-note">
-                    {summary.remainingBig < 0n ? "Over budget" : "Remaining"}
-                  </div>
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        Math.max(
+                          0,
+                          Number(
+                            (summary.totalCappedSpentBig * 100n) /
+                              summary.totalCapBig,
+                          ),
+                        ),
+                      )}%`,
+                    }}
+                  />
                 </div>
-
-                <div className="metric-cell">
-                  <div className="metric-cell-label">Alerts</div>
-                  <div
-                    className={
-                      summary.alertCount > 0
-                        ? "metric-cell-value money-negative"
-                        : "metric-cell-value money-positive"
-                    }
-                  >
-                    {summary.alertCount}
-                  </div>
-                  <div className="metric-cell-note">80%+ or exceeded</div>
-                </div>
-              </div>
+              )}
             </section>
 
             {/* 2. Category Utilization (Immediately Prominent) */}

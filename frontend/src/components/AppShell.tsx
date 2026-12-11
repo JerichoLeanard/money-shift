@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { OfflineBanner } from "./OfflineBanner";
 
@@ -24,6 +30,7 @@ const BASE_NAV_ITEMS: NavItem[] = [
 export function AppShell() {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const navItems = useMemo(() => {
@@ -56,6 +63,14 @@ export function AppShell() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [drawerOpen]);
+
+  function handleFabClick() {
+    const fabEvent = new CustomEvent("money-shift:fab", { cancelable: true });
+    const handled = !window.dispatchEvent(fabEvent);
+    if (!handled) {
+      navigate("/transactions");
+    }
+  }
 
   return (
     <div className="app-layout">
@@ -134,30 +149,173 @@ export function AppShell() {
           <div className="header-left">
             <button
               type="button"
-              className="btn btn-secondary mobile-menu-btn"
+              className="icon-circle-btn mobile-menu-btn"
               aria-expanded={drawerOpen}
               aria-controls="primary-navigation"
+              aria-label="Open navigation menu"
               onClick={() => setDrawerOpen((prev) => !prev)}
             >
-              Menu
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <line x1="4" y1="17" x2="20" y2="17" />
+              </svg>
             </button>
             <span className="header-section-label">{activeNav.label}</span>
           </div>
 
           <div className="header-right">
-            <span
+            <Link
+              to="/alerts"
+              className="icon-circle-btn"
+              aria-label="Open Alerts"
+              title="Alerts"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+            </Link>
+
+            <Link
+              to="/settings"
               className="currency-pill"
-              title="Active base currency"
-              aria-label={`Base currency ${user?.currency_code ?? "PHP"}`}
+              style={{ textDecoration: "none" }}
+              title="Currency & account settings"
+              aria-label={`Base currency ${user?.currency_code ?? "PHP"}, open Settings`}
             >
               {user?.currency_code ?? "PHP"}
-            </span>
+            </Link>
           </div>
         </header>
 
         <main id="main-content" className="app-content" tabIndex={-1}>
           <Outlet />
         </main>
+      </div>
+
+      {/* Mobile & Tablet Floating Glassmorphic Bottom Nav + Detached Circular FAB */}
+      <div className="floating-dock-wrap" aria-label="Quick navigation dock">
+        <nav className="floating-nav" aria-label="Bottom navigation">
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) =>
+              isActive ? "floating-nav-item active" : "floating-nav-item"
+            }
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 10.5L12 3l9 7.5" />
+              <path d="M5 9.5V20h14V9.5" />
+            </svg>
+            <span>Home</span>
+          </NavLink>
+
+          <NavLink
+            to="/accounts"
+            className={({ isActive }) =>
+              isActive ? "floating-nav-item active" : "floating-nav-item"
+            }
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="5" width="20" height="14" rx="3" />
+              <line x1="2" y1="10" x2="22" y2="10" />
+            </svg>
+            <span>Wallet</span>
+          </NavLink>
+
+          <NavLink
+            to="/budgets"
+            className={({ isActive }) =>
+              isActive ? "floating-nav-item active" : "floating-nav-item"
+            }
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 2v20" />
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+            </svg>
+            <span>Plan</span>
+          </NavLink>
+
+          <NavLink
+            to="/transactions"
+            className={({ isActive }) =>
+              isActive ? "floating-nav-item active" : "floating-nav-item"
+            }
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 15 14" />
+            </svg>
+            <span>History</span>
+          </NavLink>
+        </nav>
+
+        <button
+          type="button"
+          className="floating-fab"
+          aria-label="Quick add entry"
+          onClick={handleFabClick}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+        </button>
       </div>
     </div>
   );

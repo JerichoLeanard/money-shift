@@ -16,7 +16,11 @@ import {
 } from "../api/recurring.api";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { useAuth } from "../context/AuthContext";
-import { formatMinorToCurrency, parseMajorToMinor } from "../utils/money";
+import {
+  formatMinorToCurrency,
+  parseMajorToMinor,
+  toBigIntMinor,
+} from "../utils/money";
 
 const WEEKDAY_OPTIONS = [
   { value: 1, label: "Monday (1)" },
@@ -174,6 +178,30 @@ export function RecurringPage() {
         : (compatibleCategories[0]?.id ?? ""),
     );
   }, [compatibleCategories]);
+
+  useEffect(() => {
+    const onFab = (event: Event) => {
+      event.preventDefault();
+      setCreateSuccess(null);
+      setCreateModalOpen(true);
+    };
+    window.addEventListener("money-shift:fab", onFab);
+    return () => window.removeEventListener("money-shift:fab", onFab);
+  }, []);
+
+  const activeTotals = useMemo(() => {
+    let income = 0n;
+    let expense = 0n;
+    let count = 0;
+    for (const r of rules) {
+      if (!r.is_active) continue;
+      count += 1;
+      const amt = toBigIntMinor(r.amount_minor);
+      if (r.type === "INCOME") income += amt;
+      else expense += amt;
+    }
+    return { income, expense, net: income - expense, count };
+  }, [rules]);
 
   const filteredRules = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -426,6 +454,35 @@ export function RecurringPage() {
       </header>
 
       <div className="section-stack">
+        {!isLoading && !loadError && (
+          <section
+            className="bento-hero bento-hero-teal"
+            aria-label="Active recurring summary"
+          >
+            <div className="bento-kicker">ACTIVE SCHEDULED NET</div>
+            <div
+              className={
+                activeTotals.net < 0n
+                  ? "bento-hero-value money-negative"
+                  : "bento-hero-value money-positive"
+              }
+            >
+              {formatMinorToCurrency(activeTotals.net, currencyCode, {
+                showPlusSign: true,
+              })}
+            </div>
+            <p className="bento-hero-caption tabular-nums">
+              {activeTotals.count} active rule(s) · Income{" "}
+              <strong className="money-positive">
+                {formatMinorToCurrency(activeTotals.income, currencyCode)}
+              </strong>{" "}
+              · Bills{" "}
+              <strong className="money-negative">
+                {formatMinorToCurrency(activeTotals.expense, currencyCode)}
+              </strong>
+            </p>
+          </section>
+        )}
         {createSuccess && (
           <div className="banner banner-success" role="status">
             {createSuccess}

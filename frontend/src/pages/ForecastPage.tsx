@@ -10,11 +10,7 @@ import {
 } from "../api/forecast.api";
 import { ForecastChart } from "../components/ForecastChart";
 import { useAuth } from "../context/AuthContext";
-import {
-  formatMinorToCurrency,
-  parseMajorToMinor,
-  subtractMinorUnits,
-} from "../utils/money";
+import { formatMinorToCurrency, parseMajorToMinor } from "../utils/money";
 
 const HORIZONS: ForecastHorizon[] = [3, 6, 12];
 
@@ -487,18 +483,19 @@ export function ForecastPage() {
             </section>
           )}
 
-          {/* 1. Runway Summary Strip (2x2 on mobile) */}
+          {/* 1. Hero Runway Summary Card */}
           <section
-            className="surface"
+            className="bento-hero bento-hero-teal"
             aria-labelledby="forecast-summary-heading"
           >
-            <div className="section-header-row">
-              <div>
-                <h2 id="forecast-summary-heading">
-                  {months}-Month Runway Summary
-                </h2>
-                <p className="page-subtitle">Starting {baseline.startMonth}</p>
-              </div>
+            <div
+              className="inline-actions"
+              style={{ justifyContent: "space-between" }}
+            >
+              <span className="bento-kicker" id="forecast-summary-heading">
+                {months}-MONTH PROJECTED ENDING (
+                {simulation ? "WHAT-IF" : "BASELINE"})
+              </span>
               <span
                 className={
                   formatConfidenceBadge(baseline.confidenceLevel).className
@@ -508,112 +505,60 @@ export function ForecastPage() {
               </span>
             </div>
 
-            <div className="metric-strip">
-              <div className="metric-cell">
-                <div className="metric-cell-label">Starting Liquid</div>
-                <div className="metric-cell-value money-nowrap">
-                  {formatMinorToCurrency(
-                    baseline.startingLiquidBalanceMinor,
-                    currencyCode,
-                  )}
-                </div>
-                <div className="metric-cell-note">Actual today</div>
-              </div>
-
-              <div className="metric-cell">
-                <div className="metric-cell-label">Baseline Low</div>
-                <div
-                  className={
-                    baseline.summary.lowestProjectedBalanceMinor < 0
-                      ? "metric-cell-value money-nowrap money-negative"
-                      : "metric-cell-value money-nowrap"
-                  }
-                >
-                  {formatMinorToCurrency(
-                    baseline.summary.lowestProjectedBalanceMinor,
-                    currencyCode,
-                  )}
-                </div>
-                <div className="metric-cell-note tabular-nums">
-                  In {baseline.summary.lowestBalanceMonth}
-                </div>
-              </div>
-
-              {simulation ? (
-                <div className="metric-cell">
-                  <div className="metric-cell-label">What-If Low</div>
+            {(() => {
+              const lastPoint =
+                activeForecast.projections[
+                  activeForecast.projections.length - 1
+                ];
+              const endingVal = lastPoint?.endingBalanceMinor ?? 0;
+              return (
+                <>
                   <div
                     className={
-                      simulation.simulated.summary.lowestProjectedBalanceMinor <
-                      0
-                        ? "metric-cell-value money-nowrap money-negative"
-                        : "metric-cell-value money-nowrap money-positive"
+                      endingVal < 0
+                        ? "bento-hero-value money-negative"
+                        : "bento-hero-value"
                     }
                   >
-                    {formatMinorToCurrency(
-                      simulation.simulated.summary.lowestProjectedBalanceMinor,
-                      currencyCode,
-                    )}
+                    {formatMinorToCurrency(endingVal, currencyCode)}
                   </div>
-                  <div className="metric-cell-note tabular-nums">
-                    {(() => {
-                      const diff = subtractMinorUnits(
-                        simulation.simulated.summary
-                          .lowestProjectedBalanceMinor,
-                        baseline.summary.lowestProjectedBalanceMinor,
-                      );
-                      return `${formatMinorToCurrency(diff, currencyCode, {
-                        showPlusSign: true,
-                      })} vs base`;
-                    })()}
-                  </div>
-                </div>
-              ) : (
-                <div className="metric-cell">
-                  <div className="metric-cell-label">
-                    Ending (
-                    {
-                      baseline.projections[baseline.projections.length - 1]
-                        ?.monthKey
-                    }
-                    )
-                  </div>
-                  <div
-                    className={
-                      (baseline.projections[baseline.projections.length - 1]
-                        ?.endingBalanceMinor ?? 0) < 0
-                        ? "metric-cell-value money-nowrap money-negative"
-                        : "metric-cell-value money-nowrap money-positive"
-                    }
-                  >
-                    {formatMinorToCurrency(
-                      baseline.projections[baseline.projections.length - 1]
-                        ?.endingBalanceMinor ?? 0,
-                      currencyCode,
-                    )}
-                  </div>
-                  <div className="metric-cell-note">End of {months}M</div>
-                </div>
-              )}
-
-              <div className="metric-cell">
-                <div className="metric-cell-label">Runway Status</div>
-                <div
-                  className={
-                    activeForecast.summary.hasNegativeRunway
-                      ? "metric-cell-value money-negative"
-                      : "metric-cell-value money-positive"
-                  }
-                >
-                  {activeForecast.summary.hasNegativeRunway
-                    ? `Deficit ${activeForecast.summary.firstDeficitMonth}`
-                    : "Positive"}
-                </div>
-                <div className="metric-cell-note">
-                  {simulation ? "Simulated" : "Baseline"}
-                </div>
-              </div>
-            </div>
+                  <p className="bento-hero-caption tabular-nums">
+                    Starting liquid{" "}
+                    <strong>
+                      {formatMinorToCurrency(
+                        baseline.startingLiquidBalanceMinor,
+                        currencyCode,
+                      )}
+                    </strong>{" "}
+                    · Lowest point{" "}
+                    <strong
+                      className={
+                        activeForecast.summary.lowestProjectedBalanceMinor < 0
+                          ? "money-negative"
+                          : ""
+                      }
+                    >
+                      {formatMinorToCurrency(
+                        activeForecast.summary.lowestProjectedBalanceMinor,
+                        currencyCode,
+                      )}
+                    </strong>{" "}
+                    ({activeForecast.summary.lowestBalanceMonth}) ·{" "}
+                    <strong
+                      className={
+                        activeForecast.summary.hasNegativeRunway
+                          ? "money-negative"
+                          : "money-positive"
+                      }
+                    >
+                      {activeForecast.summary.hasNegativeRunway
+                        ? `Deficit in ${activeForecast.summary.firstDeficitMonth}`
+                        : "Positive runway"}
+                    </strong>
+                  </p>
+                </>
+              );
+            })()}
           </section>
 
           {/* 2. Trajectory Visualization */}

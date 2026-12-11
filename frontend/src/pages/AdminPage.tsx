@@ -88,7 +88,7 @@ export function AdminPage() {
           <section className="surface" aria-labelledby="admin-stats-heading">
             <h2 id="admin-stats-heading">System Health</h2>
             <div
-              className="metric-strip"
+              className="metric-strip kpi-grid-2x2"
               style={{ marginTop: "var(--space-3)" }}
             >
               <div className="metric-cell">
@@ -107,7 +107,7 @@ export function AdminPage() {
                   {data.stats.totalTransactions}
                 </div>
                 <div className="metric-cell-note">
-                  Across {data.stats.totalAccounts} accounts
+                  Across {data.stats.totalAccounts} wallets
                 </div>
               </div>
               <div className="metric-cell">
@@ -116,20 +116,23 @@ export function AdminPage() {
                   {data.stats.activeRecurringRules}
                 </div>
                 <div className="metric-cell-note">
-                  {data.stats.unreadAlerts} unread system alerts
+                  {data.stats.unreadAlerts} unread alerts
                 </div>
               </div>
               <div className="metric-cell">
-                <div className="metric-cell-label">AI Insights Cached</div>
+                <div className="metric-cell-label">Insights Cached</div>
                 <div className="metric-cell-value tabular-nums">
                   {data.stats.aiInsightsGenerated}
                 </div>
-                <div className="metric-cell-note">Free-tier quota usage</div>
+                <div className="metric-cell-note">Advisor quota</div>
               </div>
             </div>
           </section>
 
-          <section className="surface" aria-labelledby="admin-users-heading">
+          <section
+            className="surface surface-mobile-flat"
+            aria-labelledby="admin-users-heading"
+          >
             <h2 id="admin-users-heading">User Directory</h2>
             <p
               className="page-subtitle"
@@ -139,87 +142,140 @@ export function AdminPage() {
               exposed.
             </p>
 
-            <table className="ledger-table responsive-table">
-              <thead>
-                <tr>
-                  <th scope="col">User</th>
-                  <th scope="col">Status</th>
-                  <th scope="col" className="col-num">
-                    Activity
-                  </th>
-                  <th scope="col" className="col-num">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.users.map((u) => {
-                  const isSelf = u.id === currentUser?.id;
-                  return (
-                    <tr key={u.id}>
-                      <td data-label="User">
-                        <strong>{u.email}</strong>
-                        <div
-                          className="text-secondary"
-                          style={{ fontSize: "0.8125rem" }}
-                        >
-                          {u.role} · {u.currency_code} · Joined{" "}
-                          {u.created_at.slice(0, 10)}
-                        </div>
-                      </td>
-                      <td data-label="Status">
-                        <span
-                          className={
-                            u.is_active
-                              ? "badge badge-essential"
-                              : "badge badge-danger"
-                          }
-                        >
-                          {u.is_active ? "Active" : "Suspended"}
-                        </span>
-                      </td>
-                      <td
-                        data-label="Activity"
-                        className="col-num tabular-nums"
-                      >
-                        <div>{u.transaction_count} txns</div>
-                        <div
-                          className="text-secondary"
-                          style={{ fontSize: "0.8125rem" }}
-                        >
-                          {u.account_count} accts · {u.active_recurring_count}{" "}
-                          rules
-                        </div>
-                      </td>
-                      <td data-label="Action" className="col-num">
-                        {isSelf ? (
-                          <span className="text-muted">Current admin</span>
-                        ) : (
-                          <button
-                            type="button"
+            {/* Desktop Table */}
+            <div className="desktop-only">
+              <table className="ledger-table">
+                <thead>
+                  <tr>
+                    <th scope="col">User</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" className="col-num">
+                      Activity
+                    </th>
+                    <th scope="col" className="col-num">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.users.map((u) => {
+                    const isSelf = u.id === currentUser?.id;
+                    return (
+                      <tr key={u.id}>
+                        <td>
+                          <div className="cell-primary">{u.email}</div>
+                          <div className="cell-sub">
+                            {u.role} · {u.currency_code} · Joined{" "}
+                            {u.created_at.slice(0, 10)}
+                          </div>
+                        </td>
+                        <td>
+                          <span
                             className={
                               u.is_active
-                                ? "btn btn-secondary btn-sm"
-                                : "btn btn-primary btn-sm"
-                            }
-                            disabled={busyUserId === u.id}
-                            onClick={() =>
-                              void handleToggleStatus(u.id, !u.is_active)
+                                ? "badge badge-essential"
+                                : "badge badge-danger"
                             }
                           >
-                            {busyUserId === u.id
-                              ? "Saving…"
-                              : u.is_active
-                                ? "Suspend"
-                                : "Reactivate"}
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                            {u.is_active ? "Active" : "Suspended"}
+                          </span>
+                        </td>
+                        <td className="col-num tabular-nums">
+                          <div>{u.transaction_count} txns</div>
+                          <div className="cell-sub">
+                            {u.account_count} wallets ·{" "}
+                            {u.active_recurring_count} rules
+                          </div>
+                        </td>
+                        <td className="col-num">
+                          {isSelf ? (
+                            <span className="text-muted">Current admin</span>
+                          ) : (
+                            <button
+                              type="button"
+                              className={
+                                u.is_active
+                                  ? "btn btn-secondary btn-sm"
+                                  : "btn btn-primary btn-sm"
+                              }
+                              disabled={busyUserId === u.id}
+                              onClick={() =>
+                                void handleToggleStatus(u.id, !u.is_active)
+                              }
+                            >
+                              {busyUserId === u.id
+                                ? "Saving…"
+                                : u.is_active
+                                  ? "Suspend"
+                                  : "Reactivate"}
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Dedicated Mobile User Cards */}
+            <div className="mobile-only card-list">
+              {data.users.map((u) => {
+                const isSelf = u.id === currentUser?.id;
+                return (
+                  <article key={u.id} className="data-card">
+                    <div className="data-card-top">
+                      <div className="data-card-title">{u.email}</div>
+                      <span
+                        className={
+                          u.is_active
+                            ? "badge badge-essential"
+                            : "badge badge-danger"
+                        }
+                      >
+                        {u.is_active ? "Active" : "Suspended"}
+                      </span>
+                    </div>
+
+                    <div className="data-card-meta">
+                      <span>{u.role}</span>
+                      <span>·</span>
+                      <span>{u.currency_code}</span>
+                      <span>·</span>
+                      <span className="tabular-nums">
+                        {u.transaction_count} txns · {u.account_count} wallets ·{" "}
+                        {u.active_recurring_count} rules
+                      </span>
+                    </div>
+
+                    <div className="data-card-actions">
+                      {isSelf ? (
+                        <span className="field-hint">Current admin</span>
+                      ) : (
+                        <button
+                          type="button"
+                          className={
+                            u.is_active
+                              ? "btn btn-secondary btn-sm"
+                              : "btn btn-primary btn-sm"
+                          }
+                          disabled={busyUserId === u.id}
+                          onClick={() =>
+                            void handleToggleStatus(u.id, !u.is_active)
+                          }
+                        >
+                          {busyUserId === u.id
+                            ? "Saving…"
+                            : u.is_active
+                              ? "Suspend"
+                              : "Reactivate"}
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </section>
         </div>
       ) : null}

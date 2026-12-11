@@ -7,70 +7,40 @@ import {
 } from "../api/alerts.api";
 import { ApiClientError } from "../api/client";
 
-type AlertFilter = "all" | "unread";
-
-function formatSeverityLabel(severity: AlertSeverity): {
-  label: string;
-  badgeClass: string;
-  itemClass: string;
-} {
-  switch (severity) {
-    case "CRITICAL":
-      return {
-        label: "Critical",
-        badgeClass: "badge badge-danger",
-        itemClass: "severity-critical",
-      };
-    case "WARNING":
-      return {
-        label: "Warning",
-        badgeClass: "badge badge-warning",
-        itemClass: "severity-warning",
-      };
-    case "INFO":
-      return {
-        label: "Informational",
-        badgeClass: "badge badge-info",
-        itemClass: "severity-info",
-      };
-  }
-}
+type AlertFilter = "ALL" | "UNREAD";
 
 function formatAlertTypeLabel(type: AlertType): string {
   switch (type) {
+    case "BUDGET_WARNING":
+      return "Budget Warning";
     case "BUDGET_EXCEEDED":
       return "Budget Exceeded";
-    case "BUDGET_WARNING":
-      return "Budget Threshold (80%+)";
     case "NEGATIVE_RUNWAY":
-      return "Negative Cash Runway";
+      return "Runway Deficit";
     case "SYSTEM":
-      return "System Notice";
+      return "System";
   }
 }
 
-function formatAlertTimestamp(iso: string): string {
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) {
-    return iso;
+function formatSeverityBadge(severity: AlertSeverity): string {
+  switch (severity) {
+    case "CRITICAL":
+      return "badge badge-danger";
+    case "WARNING":
+      return "badge badge-warning";
+    case "INFO":
+      return "badge badge-info";
   }
-  return parsed.toLocaleString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 }
 
 export function AlertsPage() {
   const [alerts, setAlerts] = useState<AlertDto[]>([]);
-  const [unreadCount, setUnreadCount] = useState<number>(0);
-  const [filter, setFilter] = useState<AlertFilter>("all");
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [filter, setFilter] = useState<AlertFilter>("ALL");
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [markingId, setMarkingId] = useState<string | null>(null);
 
   const loadAlerts = useCallback(async () => {
     setIsLoading(true);
@@ -80,11 +50,11 @@ export function AlertsPage() {
       setAlerts(res.alerts);
       setUnreadCount(res.unreadCount);
     } catch (err: unknown) {
-      if (err instanceof ApiClientError) {
-        setLoadError(err.message);
-      } else {
-        setLoadError("Unable to load alerts right now.");
-      }
+      setLoadError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Unable to load alerts right now.",
+      );
     } finally {
       setIsLoading(false);
     }
@@ -94,29 +64,30 @@ export function AlertsPage() {
     void loadAlerts();
   }, [loadAlerts]);
 
-  const visibleAlerts = useMemo(
-    () => (filter === "unread" ? alerts.filter((a) => !a.is_read) : alerts),
-    [alerts, filter],
-  );
+  const visibleAlerts = useMemo(() => {
+    if (filter === "UNREAD") {
+      return alerts.filter((a) => !a.is_read);
+    }
+    return alerts;
+  }, [alerts, filter]);
 
-  async function handleMarkAsRead(alertId: string) {
+  async function handleMarkRead(alertId: string) {
+    setBusyId(alertId);
     setActionError(null);
-    setMarkingId(alertId);
-
     try {
-      const res = await alertsApi.markAsRead(alertId);
+      await alertsApi.markAsRead(alertId);
       setAlerts((prev) =>
-        prev.map((item) => (item.id === alertId ? res.alert : item)),
+        prev.map((a) => (a.id === alertId ? { ...a, is_read: true } : a)),
       );
       setUnreadCount((prev) => Math.max(0, prev - 1));
     } catch (err: unknown) {
-      if (err instanceof ApiClientError) {
-        setActionError(err.message);
-      } else {
-        setActionError("Unable to mark alert as read.");
-      }
+      setActionError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Unable to mark alert as read.",
+      );
     } finally {
-      setMarkingId(null);
+      setBusyId(null);
     }
   }
 
@@ -126,67 +97,52 @@ export function AlertsPage() {
         <div>
           <h1>Alerts</h1>
           <p className="page-subtitle">
-            Automated budget threshold notifications and cashflow runway
-            warnings.
+            Budget threshold notifications and cashflow runway warnings.
           </p>
         </div>
 
-        <div className="inline-actions" role="group" aria-label="Filter alerts">
+        <div
+          className="segmented-toggle"
+          role="group"
+          aria-label="Filter alerts"
+        >
           <button
             type="button"
-            className="subnav-tab"
-            aria-selected={filter === "all"}
-            onClick={() => setFilter("all")}
+            className="segmented-btn"
+            aria-pressed={filter === "ALL"}
+            onClick={() => setFilter("ALL")}
           >
             All ({alerts.length})
           </button>
           <button
             type="button"
-            className="subnav-tab"
-            aria-selected={filter === "unread"}
-            onClick={() => setFilter("unread")}
+            className="segmented-btn"
+            aria-pressed={filter === "UNREAD"}
+            onClick={() => setFilter("UNREAD")}
           >
             Unread ({unreadCount})
           </button>
         </div>
       </header>
 
-      <section className="surface" aria-labelledby="alerts-feed-heading">
-        <div className="section-header-row">
-          <div>
-            <h2 id="alerts-feed-heading">Alert Feed</h2>
-            <p className="page-subtitle">
-              Duplicate alerts for the same monthly threshold event are
-              deduplicated automatically.
-            </p>
-          </div>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            disabled={isLoading}
-            onClick={() => void loadAlerts()}
-          >
-            Refresh
-          </button>
+      {actionError && (
+        <div
+          className="banner banner-error"
+          role="alert"
+          style={{ marginBottom: "var(--space-4)" }}
+        >
+          {actionError}
         </div>
+      )}
 
-        {actionError && (
-          <div
-            className="banner banner-error"
-            role="alert"
-            style={{ marginBottom: "var(--space-4)" }}
-          >
-            {actionError}
-          </div>
-        )}
-
-        {isLoading && (
+      {isLoading ? (
+        <section className="surface">
           <p className="text-secondary" role="status" aria-live="polite">
             Loading alerts…
           </p>
-        )}
-
-        {!isLoading && loadError && (
+        </section>
+      ) : loadError ? (
+        <section className="surface">
           <div className="banner banner-error" role="alert">
             <p>{loadError}</p>
             <button
@@ -198,75 +154,64 @@ export function AlertsPage() {
               Retry
             </button>
           </div>
-        )}
-
-        {!isLoading && !loadError && visibleAlerts.length === 0 && (
-          <div className="empty-state">
-            <div className="empty-state-title">
-              {filter === "unread"
-                ? "No unread alerts"
-                : "No alerts recorded yet"}
-            </div>
-            <p className="empty-state-body">
-              {filter === "unread"
-                ? "All threshold warnings have been reviewed. Switch to All to inspect acknowledged alerts."
-                : "Alerts appear automatically when category spending reaches 80% or exceeds 100% of a monthly budget cap."}
-            </p>
+        </section>
+      ) : visibleAlerts.length === 0 ? (
+        <div className="empty-state">
+          <div className="empty-state-title">
+            {filter === "UNREAD" ? "No unread alerts" : "No alerts recorded"}
           </div>
-        )}
+          <p className="empty-state-body">
+            {filter === "UNREAD"
+              ? "You are completely caught up on budget and runway notifications."
+              : "Threshold warnings appear automatically when a category reaches 80% or 100% of its monthly cap."}
+          </p>
+        </div>
+      ) : (
+        <ul className="alert-list">
+          {visibleAlerts.map((alert) => (
+            <li
+              key={alert.id}
+              className={`alert-item severity-${alert.severity.toLowerCase()}${
+                alert.is_read ? "" : " is-unread"
+              }`}
+            >
+              <div style={{ flex: "1 1 260px", minWidth: 0 }}>
+                <div className="alert-meta">
+                  <span className={formatSeverityBadge(alert.severity)}>
+                    {alert.severity}
+                  </span>
+                  <span className="badge">
+                    {formatAlertTypeLabel(alert.type)}
+                  </span>
+                  <span className="field-hint tabular-nums">
+                    {new Date(alert.created_at).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </span>
+                </div>
+                <p className="alert-message">{alert.message}</p>
+              </div>
 
-        {!isLoading && !loadError && visibleAlerts.length > 0 && (
-          <ul className="alert-list">
-            {visibleAlerts.map((alert) => {
-              const sev = formatSeverityLabel(alert.severity);
-              return (
-                <li
-                  key={alert.id}
-                  className={
-                    alert.is_read
-                      ? `alert-item ${sev.itemClass}`
-                      : `alert-item is-unread ${sev.itemClass}`
-                  }
-                >
-                  <div style={{ flex: 1, minWidth: "240px" }}>
-                    <div className="alert-meta">
-                      <span className={sev.badgeClass}>{sev.label}</span>
-                      <span className="badge">
-                        {formatAlertTypeLabel(alert.type)}
-                      </span>
-                      <span className="field-hint tabular-nums">
-                        {formatAlertTimestamp(alert.created_at)}
-                      </span>
-                      <span className="field-hint">
-                        {alert.is_read ? "• Reviewed" : "• Unread"}
-                      </span>
-                    </div>
-
-                    <p className="alert-message">
-                      {alert.is_read ? (
-                        alert.message
-                      ) : (
-                        <strong>{alert.message}</strong>
-                      )}
-                    </p>
-                  </div>
-
-                  {!alert.is_read && (
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      disabled={markingId === alert.id}
-                      onClick={() => void handleMarkAsRead(alert.id)}
-                    >
-                      {markingId === alert.id ? "Marking…" : "Mark as read"}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+              <div>
+                {alert.is_read ? (
+                  <span className="field-hint">Read</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    disabled={busyId === alert.id}
+                    onClick={() => void handleMarkRead(alert.id)}
+                  >
+                    {busyId === alert.id ? "Saving…" : "Mark read"}
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

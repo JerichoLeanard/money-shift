@@ -25,19 +25,16 @@ function formatConfidenceBadge(level: ConfidenceLevel): {
   switch (level) {
     case "HIGH":
       return {
-        label: "High Confidence (3+ mos history)",
-        className: "badge badge-income",
+        label: "High Confidence",
+        className: "badge badge-essential",
       };
     case "MEDIUM":
       return {
-        label: "Medium Confidence (1–2 mos history)",
+        label: "Medium Confidence",
         className: "badge badge-warning",
       };
     case "LOW":
-      return {
-        label: "Low Confidence (No variable history)",
-        className: "badge",
-      };
+      return { label: "Low Confidence", className: "badge" };
   }
 }
 
@@ -52,6 +49,9 @@ export function ForecastPage() {
   );
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  // Progressive disclosure for What-If Simulator
+  const [simulatorOpen, setSimulatorOpen] = useState(false);
 
   // What-If simulator controls
   const [luxuryReductionInput, setLuxuryReductionInput] = useState("20");
@@ -73,11 +73,11 @@ export function ForecastPage() {
       const res = await forecastApi.getBaseline(targetMonths);
       setBaseline(res);
     } catch (err: unknown) {
-      if (err instanceof ApiClientError) {
-        setLoadError(err.message);
-      } else {
-        setLoadError("Unable to load cashflow forecast right now.");
-      }
+      setLoadError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Unable to load cashflow forecast right now.",
+      );
     } finally {
       setIsLoading(false);
     }
@@ -153,8 +153,8 @@ export function ForecastPage() {
     event.preventDefault();
     setSimError(null);
 
-    const trimmedPct = luxuryReductionInput.trim();
-    const reductionPct = /^\d+$/.test(trimmedPct) ? Number(trimmedPct) : NaN;
+    const trimmed = luxuryReductionInput.trim();
+    const reductionPct = /^\d+$/.test(trimmed) ? Number(trimmed) : NaN;
     if (
       !Number.isInteger(reductionPct) ||
       reductionPct < 0 ||
@@ -167,7 +167,6 @@ export function ForecastPage() {
     }
 
     setIsSimulating(true);
-
     try {
       const res = await forecastApi.simulate({
         months,
@@ -177,11 +176,11 @@ export function ForecastPage() {
       setSimulation(res);
       setBaseline(res.baseline);
     } catch (err: unknown) {
-      if (err instanceof ApiClientError) {
-        setSimError(err.message);
-      } else {
-        setSimError("Unable to run cashflow simulation right now.");
-      }
+      setSimError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Unable to run What-If simulation right now.",
+      );
     } finally {
       setIsSimulating(false);
     }
@@ -200,22 +199,33 @@ export function ForecastPage() {
           </p>
         </div>
 
-        <div
-          className="inline-actions"
-          role="group"
-          aria-label="Forecast horizon"
-        >
-          {HORIZONS.map((h) => (
-            <button
-              key={h}
-              type="button"
-              className="subnav-tab"
-              aria-selected={months === h}
-              onClick={() => handleHorizonChange(h)}
-            >
-              {h} Months
-            </button>
-          ))}
+        <div className="inline-actions">
+          <div
+            className="segmented-toggle"
+            role="group"
+            aria-label="Forecast horizon"
+          >
+            {HORIZONS.map((h) => (
+              <button
+                key={h}
+                type="button"
+                className="segmented-btn"
+                aria-pressed={months === h}
+                onClick={() => handleHorizonChange(h)}
+              >
+                {h}M
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className={simulatorOpen ? "btn btn-secondary" : "btn btn-accent"}
+            aria-expanded={simulatorOpen}
+            onClick={() => setSimulatorOpen((prev) => !prev)}
+          >
+            {simulatorOpen ? "Hide What-If" : "What-If Simulator"}
+          </button>
         </div>
       </header>
 
@@ -245,27 +255,239 @@ export function ForecastPage() {
 
       {!isLoading && !loadError && baseline && activeForecast && (
         <div className="section-stack">
-          {/* Confidence & Data Warning Notice */}
           {baseline.warning && (
             <div className="banner banner-warning" role="status">
-              <strong>Forecast Confidence Note:</strong> {baseline.warning}
+              <strong>Confidence Note:</strong> {baseline.warning}
             </div>
           )}
 
           {simulation && (
             <div className="banner banner-info" role="status">
-              <strong>Simulated Scenario Active:</strong> Viewing a
-              non-destructive What-If projection ({luxuryReductionInput}% luxury
-              reduction
-              {plannedPurchases.length > 0
-                ? ` + ${plannedPurchases.length} planned purchase(s)`
-                : ""}
-              ). No actual account balances or ledger records have been
-              modified.
+              <div
+                className="inline-actions"
+                style={{ justifyContent: "space-between" }}
+              >
+                <span>
+                  <strong>What-If Active:</strong> {luxuryReductionInput}%
+                  luxury reduction
+                  {plannedPurchases.length > 0
+                    ? ` + ${plannedPurchases.length} planned item(s)`
+                    : ""}
+                  . Ledger records remain untouched.
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={handleResetSimulation}
+                >
+                  Reset
+                </button>
+              </div>
             </div>
           )}
 
-          {/* 1. Runway Summary Strip */}
+          {/* Collapsible What-If Simulator */}
+          {simulatorOpen && (
+            <section className="surface" aria-labelledby="simulator-heading">
+              <div className="section-header-row">
+                <div>
+                  <h2 id="simulator-heading">What-If Cashflow Simulator</h2>
+                  <p className="page-subtitle">
+                    Test trimming luxury spending or adding planned one-time
+                    purchases.
+                  </p>
+                </div>
+                {simulation && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={handleResetSimulation}
+                  >
+                    Reset simulation
+                  </button>
+                )}
+              </div>
+
+              {simError && (
+                <div
+                  className="banner banner-error"
+                  role="alert"
+                  style={{ marginBottom: "var(--space-4)" }}
+                >
+                  {simError}
+                </div>
+              )}
+
+              <form onSubmit={handleRunSimulation} noValidate>
+                <div className="form-grid">
+                  <div className="field">
+                    <label htmlFor="sim-luxury-pct" className="field-label">
+                      Luxury spending reduction (%)
+                    </label>
+                    <input
+                      id="sim-luxury-pct"
+                      type="text"
+                      inputMode="numeric"
+                      className="field-input tabular-nums"
+                      value={luxuryReductionInput}
+                      onChange={(e) => setLuxuryReductionInput(e.target.value)}
+                      disabled={isSimulating}
+                    />
+                    <span className="field-hint">
+                      0% keeps baseline; 100% eliminates variable luxury spend.
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  className="surface-subtle"
+                  style={{ marginTop: "var(--space-4)" }}
+                >
+                  <div
+                    className="field-label"
+                    style={{ marginBottom: "var(--space-2)" }}
+                  >
+                    Planned One-Time Purchases (Optional)
+                  </div>
+
+                  {purchaseError && (
+                    <div
+                      className="banner banner-error"
+                      role="alert"
+                      style={{ marginBottom: "var(--space-3)" }}
+                    >
+                      {purchaseError}
+                    </div>
+                  )}
+
+                  <div className="form-grid">
+                    <div className="field">
+                      <label htmlFor="purchase-month" className="field-label">
+                        Target month
+                      </label>
+                      <select
+                        id="purchase-month"
+                        className="field-select tabular-nums"
+                        value={purchaseMonthOffset}
+                        onChange={(e) => setPurchaseMonthOffset(e.target.value)}
+                        disabled={isSimulating}
+                      >
+                        {baseline.projections.map((p) => (
+                          <option
+                            key={p.monthOffset}
+                            value={String(p.monthOffset)}
+                          >
+                            M+{p.monthOffset} ({p.monthKey})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="field">
+                      <label htmlFor="purchase-label" className="field-label">
+                        Description
+                      </label>
+                      <input
+                        id="purchase-label"
+                        type="text"
+                        className="field-input"
+                        value={purchaseLabel}
+                        onChange={(e) => setPurchaseLabel(e.target.value)}
+                        disabled={isSimulating}
+                        placeholder="e.g., Laptop upgrade"
+                      />
+                    </div>
+
+                    <div className="field">
+                      <label htmlFor="purchase-amount" className="field-label">
+                        Cost ({currencyCode})
+                      </label>
+                      <input
+                        id="purchase-amount"
+                        type="text"
+                        inputMode="decimal"
+                        className="field-input tabular-nums"
+                        value={purchaseAmountInput}
+                        onChange={(e) => setPurchaseAmountInput(e.target.value)}
+                        disabled={isSimulating}
+                        placeholder="0.00"
+                      />
+                    </div>
+
+                    <div>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        disabled={isSimulating}
+                        onClick={handleAddPurchase}
+                      >
+                        + Add item
+                      </button>
+                    </div>
+                  </div>
+
+                  {plannedPurchases.length > 0 && (
+                    <div
+                      className="card-list"
+                      style={{ marginTop: "var(--space-3)" }}
+                    >
+                      {plannedPurchases.map((item, idx) => {
+                        const targetMonthKey =
+                          baseline.projections[item.monthOffset - 1]
+                            ?.monthKey ?? `M+${item.monthOffset}`;
+                        return (
+                          <div
+                            key={`${item.label}-${item.monthOffset}-${idx}`}
+                            className="budget-flag-item"
+                          >
+                            <div>
+                              <strong>{item.label}</strong>
+                              <div className="cell-sub tabular-nums">
+                                M+{item.monthOffset} ({targetMonthKey})
+                              </div>
+                            </div>
+                            <div className="inline-actions">
+                              <strong className="money-nowrap money-negative">
+                                {formatMinorToCurrency(
+                                  -item.amountMinor,
+                                  currencyCode,
+                                )}
+                              </strong>
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                disabled={isSimulating}
+                                onClick={() => handleRemovePurchase(idx)}
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div
+                  className="inline-actions"
+                  style={{ marginTop: "var(--space-4)" }}
+                >
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={isSimulating}
+                  >
+                    {isSimulating
+                      ? "Running simulation…"
+                      : "Run What-If simulation"}
+                  </button>
+                </div>
+              </form>
+            </section>
+          )}
+
+          {/* 1. Runway Summary Strip (2x2 on mobile) */}
           <section
             className="surface"
             aria-labelledby="forecast-summary-heading"
@@ -273,12 +495,9 @@ export function ForecastPage() {
             <div className="section-header-row">
               <div>
                 <h2 id="forecast-summary-heading">
-                  {months}-Month Runway Summary (Starting {baseline.startMonth})
+                  {months}-Month Runway Summary
                 </h2>
-                <p className="page-subtitle">
-                  Combines current liquid reserves, active recurring rules, and
-                  rolling variable spending averages.
-                </p>
+                <p className="page-subtitle">Starting {baseline.startMonth}</p>
               </div>
               <span
                 className={
@@ -291,25 +510,23 @@ export function ForecastPage() {
 
             <div className="metric-strip">
               <div className="metric-cell">
-                <div className="metric-cell-label">Starting Liquid Balance</div>
-                <div className="metric-cell-value">
+                <div className="metric-cell-label">Starting Liquid</div>
+                <div className="metric-cell-value money-nowrap">
                   {formatMinorToCurrency(
                     baseline.startingLiquidBalanceMinor,
                     currencyCode,
                   )}
                 </div>
-                <div className="metric-cell-note">
-                  Actual liquid accounts today
-                </div>
+                <div className="metric-cell-note">Actual today</div>
               </div>
 
               <div className="metric-cell">
-                <div className="metric-cell-label">Projected Baseline Low</div>
+                <div className="metric-cell-label">Baseline Low</div>
                 <div
                   className={
                     baseline.summary.lowestProjectedBalanceMinor < 0
-                      ? "metric-cell-value money-negative"
-                      : "metric-cell-value"
+                      ? "metric-cell-value money-nowrap money-negative"
+                      : "metric-cell-value money-nowrap"
                   }
                 >
                   {formatMinorToCurrency(
@@ -318,19 +535,19 @@ export function ForecastPage() {
                   )}
                 </div>
                 <div className="metric-cell-note tabular-nums">
-                  Lowest point in {baseline.summary.lowestBalanceMonth}
+                  In {baseline.summary.lowestBalanceMonth}
                 </div>
               </div>
 
               {simulation ? (
                 <div className="metric-cell">
-                  <div className="metric-cell-label">Simulated What-If Low</div>
+                  <div className="metric-cell-label">What-If Low</div>
                   <div
                     className={
                       simulation.simulated.summary.lowestProjectedBalanceMinor <
                       0
-                        ? "metric-cell-value money-negative"
-                        : "metric-cell-value money-positive"
+                        ? "metric-cell-value money-nowrap money-negative"
+                        : "metric-cell-value money-nowrap money-positive"
                     }
                   >
                     {formatMinorToCurrency(
@@ -347,14 +564,14 @@ export function ForecastPage() {
                       );
                       return `${formatMinorToCurrency(diff, currencyCode, {
                         showPlusSign: true,
-                      })} vs. baseline low (${simulation.simulated.summary.lowestBalanceMonth})`;
+                      })} vs base`;
                     })()}
                   </div>
                 </div>
               ) : (
                 <div className="metric-cell">
                   <div className="metric-cell-label">
-                    Projected Ending (
+                    Ending (
                     {
                       baseline.projections[baseline.projections.length - 1]
                         ?.monthKey
@@ -365,8 +582,8 @@ export function ForecastPage() {
                     className={
                       (baseline.projections[baseline.projections.length - 1]
                         ?.endingBalanceMinor ?? 0) < 0
-                        ? "metric-cell-value money-negative"
-                        : "metric-cell-value money-positive"
+                        ? "metric-cell-value money-nowrap money-negative"
+                        : "metric-cell-value money-nowrap money-positive"
                     }
                   >
                     {formatMinorToCurrency(
@@ -375,9 +592,7 @@ export function ForecastPage() {
                       currencyCode,
                     )}
                   </div>
-                  <div className="metric-cell-note">
-                    End of {months}-month horizon
-                  </div>
+                  <div className="metric-cell-note">End of {months}M</div>
                 </div>
               )}
 
@@ -391,11 +606,11 @@ export function ForecastPage() {
                   }
                 >
                   {activeForecast.summary.hasNegativeRunway
-                    ? `Deficit in ${activeForecast.summary.firstDeficitMonth}`
-                    : "Positive Runway"}
+                    ? `Deficit ${activeForecast.summary.firstDeficitMonth}`
+                    : "Positive"}
                 </div>
                 <div className="metric-cell-note">
-                  {simulation ? "Simulated trajectory" : "Projected baseline"}
+                  {simulation ? "Simulated" : "Baseline"}
                 </div>
               </div>
             </div>
@@ -413,8 +628,7 @@ export function ForecastPage() {
               className="page-subtitle"
               style={{ marginBottom: "var(--space-3)" }}
             >
-              Click or tab to any month marker to inspect exact baseline and
-              simulated figures.
+              Tap or click any month marker to inspect exact figures.
             </p>
             <ForecastChart
               baselineProjections={baseline.projections}
@@ -423,227 +637,9 @@ export function ForecastPage() {
             />
           </section>
 
-          {/* 3. Non-Destructive What-If Simulator */}
-          <section className="surface" aria-labelledby="simulator-heading">
-            <div className="section-header-row">
-              <div>
-                <h2 id="simulator-heading">What-If Cashflow Simulator</h2>
-                <p className="page-subtitle">
-                  Model cutting discretionary luxury spending and adding planned
-                  one-time expenses without touching real ledger records.
-                </p>
-              </div>
-              {simulation && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={handleResetSimulation}
-                >
-                  Reset simulation
-                </button>
-              )}
-            </div>
-
-            {simError && (
-              <div
-                className="banner banner-error"
-                role="alert"
-                style={{ marginBottom: "var(--space-4)" }}
-              >
-                {simError}
-              </div>
-            )}
-
-            <form onSubmit={handleRunSimulation} noValidate>
-              <div className="form-grid">
-                <div className="field">
-                  <label htmlFor="sim-luxury-pct" className="field-label">
-                    Luxury spending reduction (%)
-                  </label>
-                  <input
-                    id="sim-luxury-pct"
-                    type="text"
-                    inputMode="numeric"
-                    className="field-input tabular-nums"
-                    value={luxuryReductionInput}
-                    onChange={(e) => setLuxuryReductionInput(e.target.value)}
-                    disabled={isSimulating}
-                    aria-describedby="sim-luxury-hint"
-                  />
-                  <span id="sim-luxury-hint" className="field-hint">
-                    0% keeps baseline luxury spending; 100% eliminates variable
-                    luxury spend.
-                  </span>
-                </div>
-              </div>
-
-              {/* Optional One-Time Planned Purchases */}
-              <div
-                className="surface-subtle"
-                style={{ marginTop: "var(--space-4)" }}
-              >
-                <div
-                  className="field-label"
-                  style={{ marginBottom: "var(--space-2)" }}
-                >
-                  Planned One-Time Purchases (Optional)
-                </div>
-
-                {purchaseError && (
-                  <div
-                    className="banner banner-error"
-                    role="alert"
-                    style={{ marginBottom: "var(--space-3)" }}
-                  >
-                    {purchaseError}
-                  </div>
-                )}
-
-                <div className="form-grid">
-                  <div className="field">
-                    <label htmlFor="purchase-month" className="field-label">
-                      Target month
-                    </label>
-                    <select
-                      id="purchase-month"
-                      className="field-select tabular-nums"
-                      value={purchaseMonthOffset}
-                      onChange={(e) => setPurchaseMonthOffset(e.target.value)}
-                      disabled={isSimulating}
-                    >
-                      {baseline.projections.map((p) => (
-                        <option
-                          key={p.monthOffset}
-                          value={String(p.monthOffset)}
-                        >
-                          Month +{p.monthOffset} ({p.monthKey})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="field">
-                    <label htmlFor="purchase-label" className="field-label">
-                      Item description
-                    </label>
-                    <input
-                      id="purchase-label"
-                      type="text"
-                      className="field-input"
-                      value={purchaseLabel}
-                      onChange={(e) => setPurchaseLabel(e.target.value)}
-                      disabled={isSimulating}
-                      placeholder="e.g., Laptop upgrade or annual insurance"
-                    />
-                  </div>
-
-                  <div className="field">
-                    <label htmlFor="purchase-amount" className="field-label">
-                      Cost ({currencyCode})
-                    </label>
-                    <input
-                      id="purchase-amount"
-                      type="text"
-                      inputMode="decimal"
-                      className="field-input tabular-nums"
-                      value={purchaseAmountInput}
-                      onChange={(e) => setPurchaseAmountInput(e.target.value)}
-                      disabled={isSimulating}
-                      placeholder="0.00"
-                    />
-                  </div>
-
-                  <div>
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      disabled={isSimulating}
-                      onClick={handleAddPurchase}
-                    >
-                      Add item
-                    </button>
-                  </div>
-                </div>
-
-                {plannedPurchases.length > 0 && (
-                  <div
-                    className="table-scroll"
-                    style={{ marginTop: "var(--space-4)" }}
-                  >
-                    <table className="ledger-table responsive-table">
-                      <thead>
-                        <tr>
-                          <th scope="col">Month</th>
-                          <th scope="col">Description</th>
-                          <th scope="col" className="col-num">
-                            Amount ({currencyCode})
-                          </th>
-                          <th scope="col" className="col-num">
-                            Actions
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {plannedPurchases.map((item, idx) => {
-                          const targetMonthKey =
-                            baseline.projections[item.monthOffset - 1]
-                              ?.monthKey ?? `Month +${item.monthOffset}`;
-                          return (
-                            <tr
-                              key={`${item.label}-${item.monthOffset}-${idx}`}
-                            >
-                              <td data-label="Month" className="tabular-nums">
-                                Month +{item.monthOffset} ({targetMonthKey})
-                              </td>
-                              <td data-label="Description">{item.label}</td>
-                              <td
-                                data-label={`Amount (${currencyCode})`}
-                                className="col-num money-negative"
-                              >
-                                {formatMinorToCurrency(
-                                  -item.amountMinor,
-                                  currencyCode,
-                                )}
-                              </td>
-                              <td data-label="Actions" className="col-num">
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary btn-sm"
-                                  disabled={isSimulating}
-                                  onClick={() => handleRemovePurchase(idx)}
-                                >
-                                  Remove
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-
-              <div
-                className="inline-actions"
-                style={{ marginTop: "var(--space-4)" }}
-              >
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={isSimulating}
-                >
-                  {isSimulating
-                    ? "Running simulation…"
-                    : "Run What-If simulation"}
-                </button>
-              </div>
-            </form>
-          </section>
-
-          {/* 4. Month-by-Month Projection Table */}
+          {/* 3. Month-by-Month Schedule (Desktop Table + Clean Mobile Cards) */}
           <section
-            className="surface"
+            className="surface surface-mobile-flat"
             aria-labelledby="projection-table-heading"
           >
             <div className="section-header-row">
@@ -653,14 +649,14 @@ export function ForecastPage() {
                   {simulation ? "Simulated What-If" : "Projected Baseline"})
                 </h2>
                 <p className="page-subtitle">
-                  All figures are deterministic projections in {currencyCode},
-                  not recorded ledger entries.
+                  Deterministic projections in {currencyCode}.
                 </p>
               </div>
             </div>
 
-            <div className="table-scroll">
-              <table className="ledger-table responsive-table">
+            {/* Desktop Table */}
+            <div className="desktop-only">
+              <table className="ledger-table">
                 <thead>
                   <tr>
                     <th scope="col">Month</th>
@@ -689,7 +685,7 @@ export function ForecastPage() {
                 <tbody>
                   {activeForecast.projections.map((row) => (
                     <tr key={row.monthKey}>
-                      <td data-label="Month" className="tabular-nums">
+                      <td className="tabular-nums">
                         <div className="cell-primary">{row.monthKey}</div>
                         <div className="cell-sub">
                           Start{" "}
@@ -699,27 +695,21 @@ export function ForecastPage() {
                           )}
                         </div>
                       </td>
-                      <td
-                        data-label="Inflows"
-                        className="col-num money-positive"
-                      >
+                      <td className="col-num money-nowrap money-positive">
                         {formatMinorToCurrency(
                           row.recurringIncomeMinor,
                           currencyCode,
                           { showPlusSign: true },
                         )}
                       </td>
-                      <td
-                        data-label="Recurring Out"
-                        className="col-num money-negative"
-                      >
+                      <td className="col-num money-nowrap money-negative">
                         {formatMinorToCurrency(
                           -row.recurringExpenseMinor,
                           currencyCode,
                         )}
                       </td>
-                      <td data-label="Variable Out" className="col-num">
-                        <div className="money-negative">
+                      <td className="col-num">
+                        <div className="money-nowrap money-negative">
                           {formatMinorToCurrency(
                             -(
                               row.variableEssentialMinor +
@@ -728,7 +718,7 @@ export function ForecastPage() {
                             currencyCode,
                           )}
                         </div>
-                        <div className="cell-sub">
+                        <div className="cell-sub tabular-nums">
                           Ess{" "}
                           {formatMinorToCurrency(
                             row.variableEssentialMinor,
@@ -742,10 +732,7 @@ export function ForecastPage() {
                         </div>
                       </td>
                       {simulation && (
-                        <td
-                          data-label="One-Time Sim."
-                          className="col-num money-negative"
-                        >
+                        <td className="col-num money-nowrap money-negative">
                           {row.simulatedPurchaseMinor > 0
                             ? formatMinorToCurrency(
                                 -row.simulatedPurchaseMinor,
@@ -755,11 +742,10 @@ export function ForecastPage() {
                         </td>
                       )}
                       <td
-                        data-label="Net Change"
                         className={
                           row.netChangeMinor < 0
-                            ? "col-num money-negative"
-                            : "col-num money-positive"
+                            ? "col-num money-nowrap money-negative"
+                            : "col-num money-nowrap money-positive"
                         }
                       >
                         {formatMinorToCurrency(
@@ -769,11 +755,10 @@ export function ForecastPage() {
                         )}
                       </td>
                       <td
-                        data-label={`Ending (${currencyCode})`}
                         className={
                           row.endingBalanceMinor < 0
-                            ? "col-num money-negative"
-                            : "col-num"
+                            ? "col-num money-nowrap money-negative"
+                            : "col-num money-nowrap"
                         }
                       >
                         <strong>
@@ -787,6 +772,118 @@ export function ForecastPage() {
                   ))}
                 </tbody>
               </table>
+            </div>
+
+            {/* Dedicated Mobile Schedule Cards */}
+            <div className="mobile-only card-list">
+              {activeForecast.projections.map((row) => (
+                <article key={row.monthKey} className="data-card">
+                  <div className="data-card-top">
+                    <div>
+                      <div className="data-card-title tabular-nums">
+                        {row.monthKey}
+                      </div>
+                      <div className="cell-sub tabular-nums">
+                        Start{" "}
+                        {formatMinorToCurrency(
+                          row.startingBalanceMinor,
+                          currencyCode,
+                        )}
+                      </div>
+                    </div>
+                    <div style={{ textAlign: "right" }}>
+                      <div
+                        className={
+                          row.endingBalanceMinor < 0
+                            ? "data-card-amount money-negative"
+                            : "data-card-amount"
+                        }
+                      >
+                        {formatMinorToCurrency(
+                          row.endingBalanceMinor,
+                          currencyCode,
+                        )}
+                      </div>
+                      <div
+                        className={
+                          row.netChangeMinor < 0
+                            ? "cell-sub money-nowrap money-negative"
+                            : "cell-sub money-nowrap money-positive"
+                        }
+                      >
+                        Net{" "}
+                        {formatMinorToCurrency(
+                          row.netChangeMinor,
+                          currencyCode,
+                          { showPlusSign: true },
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    className="kv-list"
+                    style={{ marginTop: "var(--space-1)" }}
+                  >
+                    <div className="kv-row" style={{ padding: "4px 0" }}>
+                      <span className="kv-label">Inflows</span>
+                      <span className="kv-value money-nowrap money-positive">
+                        {formatMinorToCurrency(
+                          row.recurringIncomeMinor,
+                          currencyCode,
+                          { showPlusSign: true },
+                        )}
+                      </span>
+                    </div>
+                    <div className="kv-row" style={{ padding: "4px 0" }}>
+                      <span className="kv-label">Recurring Out</span>
+                      <span className="kv-value money-nowrap money-negative">
+                        {formatMinorToCurrency(
+                          -row.recurringExpenseMinor,
+                          currencyCode,
+                        )}
+                      </span>
+                    </div>
+                    <div className="kv-row" style={{ padding: "4px 0" }}>
+                      <span className="kv-label">Variable Out</span>
+                      <div style={{ textAlign: "right" }}>
+                        <div className="kv-value money-nowrap money-negative">
+                          {formatMinorToCurrency(
+                            -(
+                              row.variableEssentialMinor +
+                              row.variableLuxuryMinor
+                            ),
+                            currencyCode,
+                          )}
+                        </div>
+                        <div className="cell-sub tabular-nums">
+                          Ess{" "}
+                          {formatMinorToCurrency(
+                            row.variableEssentialMinor,
+                            currencyCode,
+                          )}{" "}
+                          · Lux{" "}
+                          {formatMinorToCurrency(
+                            row.variableLuxuryMinor,
+                            currencyCode,
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    {simulation && row.simulatedPurchaseMinor > 0 && (
+                      <div className="kv-row" style={{ padding: "4px 0" }}>
+                        <span className="kv-label">One-Time Sim.</span>
+                        <span className="kv-value money-nowrap money-negative">
+                          {formatMinorToCurrency(
+                            -row.simulatedPurchaseMinor,
+                            currencyCode,
+                          )}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              ))}
             </div>
           </section>
         </div>

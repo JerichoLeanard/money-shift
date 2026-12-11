@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { accountsApi, type AccountType } from "../api/accounts.api";
 import { ApiClientError } from "../api/client";
 import { useAuth } from "../context/AuthContext";
@@ -23,6 +23,7 @@ const ACCOUNT_TYPES: { value: AccountType; label: string }[] = [
 
 export function SettingsPage() {
   const { user, updateCurrency } = useAuth();
+  const location = useLocation();
   const currencyCode = user?.currency_code ?? "PHP";
 
   // Currency preference state
@@ -31,7 +32,10 @@ export function SettingsPage() {
   const [currencyStatus, setCurrencyStatus] = useState<string | null>(null);
   const [currencyError, setCurrencyError] = useState<string | null>(null);
 
-  // Add Account / Wallet state
+  // Collapsible Add Wallet state (auto-open if navigated via #wallet-management)
+  const [walletFormOpen, setWalletFormOpen] = useState(
+    () => location.hash === "#wallet-management",
+  );
   const [name, setName] = useState("");
   const [type, setType] = useState<AccountType>("CHECKING");
   const [openingBalanceInput, setOpeningBalanceInput] = useState("0.00");
@@ -42,6 +46,12 @@ export function SettingsPage() {
   const [walletError, setWalletError] = useState<string | null>(null);
   const [walletSuccess, setWalletSuccess] = useState<string | null>(null);
   const [isCreatingWallet, setIsCreatingWallet] = useState(false);
+
+  useEffect(() => {
+    if (location.hash === "#wallet-management") {
+      setWalletFormOpen(true);
+    }
+  }, [location.hash]);
 
   async function handleCurrencySubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,11 +65,11 @@ export function SettingsPage() {
         `Base display currency updated to ${selectedCurrency}.`,
       );
     } catch (err: unknown) {
-      if (err instanceof ApiClientError) {
-        setCurrencyError(err.message);
-      } else {
-        setCurrencyError("Unable to update currency preference.");
-      }
+      setCurrencyError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Unable to update currency preference.",
+      );
     } finally {
       setSavingCurrency(false);
     }
@@ -109,14 +119,14 @@ export function SettingsPage() {
       setOpeningBalanceInput("0.00");
       setIsLiquid(true);
       setWalletSuccess(
-        `Wallet "${trimmedName}" created. View or edit it anytime on the Accounts page.`,
+        `Wallet "${trimmedName}" created. Inspect it anytime on the Accounts page.`,
       );
     } catch (err: unknown) {
-      if (err instanceof ApiClientError) {
-        setWalletError(err.message);
-      } else {
-        setWalletError("Unable to create account right now.");
-      }
+      setWalletError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Unable to create account right now.",
+      );
     } finally {
       setIsCreatingWallet(false);
     }
@@ -128,34 +138,33 @@ export function SettingsPage() {
         <div>
           <h1>Settings</h1>
           <p className="page-subtitle">
-            Manage your account profile, base ledger currency, and wallets.
+            Manage your account profile, wallets, and base ledger currency.
           </p>
         </div>
       </header>
 
       <div className="section-stack">
+        {/* Compact Key-Value Profile List */}
         <section className="surface" aria-labelledby="profile-heading">
           <h2 id="profile-heading">Account Profile</h2>
-          <div className="detail-list">
-            <div className="detail-item">
-              <div className="detail-label">Signed-in Email</div>
-              <div className="detail-value">{user?.email}</div>
+          <div className="kv-list">
+            <div className="kv-row">
+              <span className="kv-label">Email</span>
+              <span className="kv-value">{user?.email}</span>
             </div>
-            <div className="detail-item">
-              <div className="detail-label">Role</div>
-              <div className="detail-value text-mono">
-                {user?.role ?? "USER"}
-              </div>
+            <div className="kv-row">
+              <span className="kv-label">Role</span>
+              <span className="kv-value">
+                <span className="badge badge-info">{user?.role ?? "USER"}</span>
+              </span>
             </div>
-            <div className="detail-item">
-              <div className="detail-label">Active Currency</div>
-              <div className="detail-value text-mono">
-                {user?.currency_code}
-              </div>
+            <div className="kv-row">
+              <span className="kv-label">Base Currency</span>
+              <span className="kv-value text-mono">{user?.currency_code}</span>
             </div>
-            <div className="detail-item">
-              <div className="detail-label">Account Created</div>
-              <div className="detail-value tabular-nums">
+            <div className="kv-row">
+              <span className="kv-label">Member Since</span>
+              <span className="kv-value tabular-nums">
                 {user?.created_at
                   ? new Date(user.created_at).toLocaleDateString("en-US", {
                       year: "numeric",
@@ -163,36 +172,56 @@ export function SettingsPage() {
                       day: "numeric",
                     })
                   : "Unavailable"}
-              </div>
+              </span>
             </div>
           </div>
         </section>
 
+        {/* Collapsible Account & Wallet Management */}
         <section
           id="wallet-management"
           className="surface"
           aria-labelledby="wallet-management-heading"
         >
-          <div className="section-header-row">
+          <div
+            className="section-header-row"
+            style={{ marginBottom: walletFormOpen ? "var(--space-4)" : 0 }}
+          >
             <div>
               <h2 id="wallet-management-heading">
                 Account &amp; Wallet Management
               </h2>
               <p className="page-subtitle">
-                Add new checking, savings, cash, or credit accounts in major
-                units ({currencyCode}) with up to 2 decimal places.
+                Add checking, savings, cash, or credit wallets ({currencyCode}).
               </p>
             </div>
-            <Link to="/accounts" className="btn btn-secondary btn-sm">
-              View all accounts
-            </Link>
+            <div className="inline-actions">
+              <button
+                type="button"
+                className={
+                  walletFormOpen
+                    ? "btn btn-secondary btn-sm"
+                    : "btn btn-primary btn-sm"
+                }
+                aria-expanded={walletFormOpen}
+                onClick={() => setWalletFormOpen((prev) => !prev)}
+              >
+                {walletFormOpen ? "Hide Form" : "+ Add Wallet"}
+              </button>
+              <Link to="/accounts" className="btn btn-secondary btn-sm">
+                View Accounts
+              </Link>
+            </div>
           </div>
 
           {walletSuccess && (
             <div
               className="banner banner-success"
               role="status"
-              style={{ marginBottom: "var(--space-4)" }}
+              style={{
+                marginTop: "var(--space-3)",
+                marginBottom: "var(--space-3)",
+              }}
             >
               {walletSuccess}
             </div>
@@ -208,136 +237,131 @@ export function SettingsPage() {
             </div>
           )}
 
-          <form onSubmit={handleCreateWallet} noValidate>
-            <div className="form-grid">
-              <div className="field">
-                <label htmlFor="settings-account-name" className="field-label">
-                  Account name
-                </label>
-                <input
-                  id="settings-account-name"
-                  type="text"
-                  className="field-input"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  disabled={isCreatingWallet}
-                  aria-invalid={Boolean(walletFieldErrors.name)}
-                  aria-describedby={
-                    walletFieldErrors.name
-                      ? "settings-account-name-error"
-                      : undefined
-                  }
-                  placeholder="e.g., BPI Payroll or Emergency Fund"
-                  required
-                />
-                {walletFieldErrors.name && (
-                  <span
-                    id="settings-account-name-error"
-                    className="field-error"
+          {walletFormOpen && (
+            <form onSubmit={handleCreateWallet} noValidate>
+              <div className="form-grid">
+                <div className="field">
+                  <label
+                    htmlFor="settings-account-name"
+                    className="field-label"
                   >
-                    {walletFieldErrors.name}
-                  </span>
-                )}
-              </div>
+                    Account name
+                  </label>
+                  <input
+                    id="settings-account-name"
+                    type="text"
+                    className="field-input"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    disabled={isCreatingWallet}
+                    aria-invalid={Boolean(walletFieldErrors.name)}
+                    placeholder="e.g., BPI Payroll or Emergency Fund"
+                    required
+                  />
+                  {walletFieldErrors.name && (
+                    <span className="field-error">
+                      {walletFieldErrors.name}
+                    </span>
+                  )}
+                </div>
 
-              <div className="field">
-                <label htmlFor="settings-account-type" className="field-label">
-                  Account type
-                </label>
-                <select
-                  id="settings-account-type"
-                  className="field-select"
-                  value={type}
-                  onChange={(e) =>
-                    handleTypeChange(e.target.value as AccountType)
-                  }
-                  disabled={isCreatingWallet}
-                >
-                  {ACCOUNT_TYPES.map((t) => (
-                    <option key={t.value} value={t.value}>
-                      {t.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="field">
-                <label
-                  htmlFor="settings-account-opening"
-                  className="field-label"
-                >
-                  Opening balance ({currencyCode})
-                </label>
-                <input
-                  id="settings-account-opening"
-                  type="text"
-                  inputMode="decimal"
-                  className="field-input tabular-nums"
-                  value={openingBalanceInput}
-                  onChange={(e) => setOpeningBalanceInput(e.target.value)}
-                  disabled={isCreatingWallet}
-                  aria-invalid={Boolean(walletFieldErrors.openingBalance)}
-                  aria-describedby="settings-account-opening-hint settings-account-opening-error"
-                  placeholder="0.00"
-                  required
-                />
-                <span id="settings-account-opening-hint" className="field-hint">
-                  {type === "CREDIT"
-                    ? "Use a negative value (e.g., -5000.00) for existing card balance."
-                    : "Non-negative amount with up to 2 decimals."}
-                </span>
-                {walletFieldErrors.openingBalance && (
-                  <span
-                    id="settings-account-opening-error"
-                    className="field-error"
+                <div className="field">
+                  <label
+                    htmlFor="settings-account-type"
+                    className="field-label"
                   >
-                    {walletFieldErrors.openingBalance}
-                  </span>
-                )}
-              </div>
-            </div>
+                    Account type
+                  </label>
+                  <select
+                    id="settings-account-type"
+                    className="field-select"
+                    value={type}
+                    onChange={(e) =>
+                      handleTypeChange(e.target.value as AccountType)
+                    }
+                    disabled={isCreatingWallet}
+                  >
+                    {ACCOUNT_TYPES.map((t) => (
+                      <option key={t.value} value={t.value}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-            <div
-              className="inline-actions"
-              style={{
-                justifyContent: "space-between",
-                marginTop: "var(--space-4)",
-              }}
-            >
-              <label
+                <div className="field">
+                  <label
+                    htmlFor="settings-account-opening"
+                    className="field-label"
+                  >
+                    Opening balance ({currencyCode})
+                  </label>
+                  <input
+                    id="settings-account-opening"
+                    type="text"
+                    inputMode="decimal"
+                    className="field-input tabular-nums"
+                    value={openingBalanceInput}
+                    onChange={(e) => setOpeningBalanceInput(e.target.value)}
+                    disabled={isCreatingWallet}
+                    aria-invalid={Boolean(walletFieldErrors.openingBalance)}
+                    placeholder="0.00"
+                    required
+                  />
+                  <span className="field-hint">
+                    {type === "CREDIT"
+                      ? "Use negative value (e.g., -5000.00) for existing card balance."
+                      : "Non-negative amount with up to 2 decimals."}
+                  </span>
+                  {walletFieldErrors.openingBalance && (
+                    <span className="field-error">
+                      {walletFieldErrors.openingBalance}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div
                 className="inline-actions"
-                style={{ fontSize: "var(--text-ui)" }}
+                style={{
+                  justifyContent: "space-between",
+                  marginTop: "var(--space-4)",
+                }}
               >
-                <input
-                  type="checkbox"
-                  checked={isLiquid}
-                  onChange={(e) => setIsLiquid(e.target.checked)}
-                  disabled={isCreatingWallet}
-                />
-                <span>
-                  Include in Available Liquid Balance (used for cashflow runway)
-                </span>
-              </label>
+                <label
+                  className="inline-actions"
+                  style={{ fontSize: "var(--text-ui)" }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isLiquid}
+                    onChange={(e) => setIsLiquid(e.target.checked)}
+                    disabled={isCreatingWallet}
+                  />
+                  <span>Include in Available Liquid Balance</span>
+                </label>
 
-              <button
-                type="submit"
-                className="btn btn-primary"
-                disabled={isCreatingWallet}
-              >
-                {isCreatingWallet ? "Creating wallet…" : "Create wallet"}
-              </button>
-            </div>
-          </form>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={isCreatingWallet}
+                >
+                  {isCreatingWallet ? "Creating wallet…" : "Create wallet"}
+                </button>
+              </div>
+            </form>
+          )}
         </section>
 
+        {/* Currency Preference */}
         <section className="surface" aria-labelledby="currency-heading">
           <h2 id="currency-heading">Currency Preference</h2>
           <p
             className="page-subtitle"
             style={{ marginBottom: "var(--space-4)" }}
           >
-            Changing currency updates how monetary minor units are formatted
-            across Money Shift without altering stored integer values.
+            Updates how monetary minor units are formatted across Money Shift
+            without altering stored integer values.
           </p>
 
           {currencyStatus && (

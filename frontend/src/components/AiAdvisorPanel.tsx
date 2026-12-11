@@ -55,18 +55,14 @@ export function AiAdvisorPanel({ monthKey }: AiAdvisorPanelProps) {
       <div className="section-header-row">
         <div>
           <div className="inline-actions">
-            <h2 id="ai-advisor-heading">Financial Advisor (Layer 2)</h2>
-            {data && (
-              <span className="badge badge-info">
-                {data.provider === "deterministic"
-                  ? "Rule-Based Engine"
-                  : `${data.provider.toUpperCase()} · ${data.model}`}
-              </span>
+            <h2 id="ai-advisor-heading">Financial Advisor</h2>
+            {data && data.provider === "deterministic" && (
+              <span className="badge badge-info">Rule-Based Summary</span>
             )}
           </div>
           <p className="page-subtitle">
             Synthesized strictly from anonymized {monthKey} aggregates and
-            deterministic cashflow projections.
+            cashflow projections.
           </p>
         </div>
 
@@ -87,16 +83,6 @@ export function AiAdvisorPanel({ monthKey }: AiAdvisorPanelProps) {
           style={{ marginBottom: "var(--space-4)" }}
         >
           {error}
-        </div>
-      )}
-
-      {data?.notice && (
-        <div
-          className="banner banner-warning"
-          role="status"
-          style={{ marginBottom: "var(--space-4)" }}
-        >
-          {data.notice}
         </div>
       )}
 
@@ -150,8 +136,13 @@ export function AiAdvisorPanel({ monthKey }: AiAdvisorPanelProps) {
             </div>
           </div>
 
-          <div className="detail-item">
-            <div className="detail-label">4. Actionable Advice</div>
+          <div className="advisor-advice-box">
+            <div
+              className="detail-label"
+              style={{ color: "var(--accent-text)", fontWeight: 700 }}
+            >
+              4. Actionable Advice
+            </div>
             <ul
               style={{
                 margin: "var(--space-2) 0 0",
@@ -160,6 +151,7 @@ export function AiAdvisorPanel({ monthKey }: AiAdvisorPanelProps) {
                 flexDirection: "column",
                 gap: "var(--space-1)",
                 fontSize: "var(--text-ui)",
+                color: "var(--ink-primary)",
               }}
             >
               {data.insight.actionableAdvice.map((tip, idx) => (
@@ -173,12 +165,11 @@ export function AiAdvisorPanel({ monthKey }: AiAdvisorPanelProps) {
             style={{ justifyContent: "space-between" }}
           >
             <span className="field-hint">
-              Privacy-first: zero raw transactions or merchant names are sent to
-              external models.
+              Privacy-first: zero raw transactions or merchant names leave your
+              ledger.
             </span>
             <span className="field-hint tabular-nums">
-              {data.cached ? "Cached" : "Fresh"} · Updated{" "}
-              {new Date(data.updatedAt).toLocaleString()}
+              Updated {new Date(data.updatedAt).toLocaleString()}
             </span>
           </div>
         </div>

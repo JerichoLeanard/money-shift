@@ -8,12 +8,12 @@ interface ForecastChartProps {
   currencyCode: string;
 }
 
-const SVG_WIDTH = 760;
-const SVG_HEIGHT = 270;
-const PAD_LEFT = 92;
-const PAD_RIGHT = 28;
+const SVG_WIDTH = 720;
+const SVG_HEIGHT = 260;
+const PAD_LEFT = 76;
+const PAD_RIGHT = 24;
 const PAD_TOP = 24;
-const PAD_BOTTOM = 42;
+const PAD_BOTTOM = 40;
 
 function formatCompactAxisAmount(minor: number, currencyCode: string): string {
   const major = Math.round(minor / 100);
@@ -114,24 +114,24 @@ export function ForecastChart({
           flexWrap: "wrap",
           justifyContent: "space-between",
           alignItems: "center",
-          gap: "var(--space-3)",
+          gap: "var(--space-2)",
         }}
         aria-live="polite"
       >
         <div>
-          <span className="field-label">Selected Month: </span>
+          <span className="field-label">Selected: </span>
           <strong className="tabular-nums">{activeBase.monthKey}</strong>
-          <span className="field-hint"> (Month +{activeBase.monthOffset})</span>
+          <span className="field-hint"> (M+{activeBase.monthOffset})</span>
         </div>
 
         <div className="inline-actions" style={{ gap: "var(--space-4)" }}>
           <span>
-            <span className="field-hint">Projected Baseline: </span>
+            <span className="field-hint">Baseline: </span>
             <strong
               className={
                 activeBase.endingBalanceMinor < 0
-                  ? "tabular-nums money-negative"
-                  : "tabular-nums"
+                  ? "money-nowrap money-negative"
+                  : "money-nowrap"
               }
             >
               {formatMinorToCurrency(
@@ -144,12 +144,12 @@ export function ForecastChart({
           {activeSim && (
             <>
               <span>
-                <span className="field-hint">Simulated What-If: </span>
+                <span className="field-hint">What-If: </span>
                 <strong
                   className={
                     activeSim.endingBalanceMinor < 0
-                      ? "tabular-nums money-negative"
-                      : "tabular-nums"
+                      ? "money-nowrap money-negative"
+                      : "money-nowrap"
                   }
                 >
                   {formatMinorToCurrency(
@@ -170,10 +170,10 @@ export function ForecastChart({
                     <strong
                       className={
                         delta < 0n
-                          ? "tabular-nums money-negative"
+                          ? "money-nowrap money-negative"
                           : delta > 0n
-                            ? "tabular-nums money-positive"
-                            : "tabular-nums"
+                            ? "money-nowrap money-positive"
+                            : "money-nowrap"
                       }
                     >
                       {formatMinorToCurrency(delta, currencyCode, {
@@ -192,6 +192,7 @@ export function ForecastChart({
         <svg
           className="forecast-svg"
           viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
+          preserveAspectRatio="xMidYMid meet"
           role="img"
           aria-labelledby="forecast-chart-title forecast-chart-desc"
         >
@@ -221,7 +222,7 @@ export function ForecastChart({
                   strokeWidth="1"
                 />
                 <text
-                  x={PAD_LEFT - 10}
+                  x={PAD_LEFT - 8}
                   y={y + 4}
                   textAnchor="end"
                   fontSize="12"
@@ -254,7 +255,7 @@ export function ForecastChart({
                 fontWeight="600"
                 fill="var(--status-danger)"
               >
-                Zero balance threshold
+                Zero balance
               </text>
             </g>
           )}
@@ -270,20 +271,20 @@ export function ForecastChart({
             strokeDasharray="2 2"
           />
 
-          {/* Baseline Polyline */}
+          {/* Baseline Polyline (Light Sea Green) */}
           <polyline
             fill="none"
-            stroke="var(--accent-primary)"
-            strokeWidth="2.5"
+            stroke="var(--light-sea-green)"
+            strokeWidth="3"
             points={baselinePoints}
           />
 
-          {/* Simulated Polyline */}
+          {/* Simulated Polyline (Amber Glow) */}
           {simulatedPoints && (
             <polyline
               fill="none"
-              stroke="var(--status-info)"
-              strokeWidth="2.5"
+              stroke="var(--amber-glow)"
+              strokeWidth="3"
               strokeDasharray="6 4"
               points={simulatedPoints}
             />
@@ -323,11 +324,10 @@ export function ForecastChart({
                 }}
                 style={{ cursor: "pointer" }}
               >
-                {/* Invisible wider hit column for easy click/tap */}
                 <rect
-                  x={x - 16}
+                  x={x - 18}
                   y={PAD_TOP}
-                  width="32"
+                  width="36"
                   height={plotHeight}
                   fill="transparent"
                 />
@@ -335,10 +335,10 @@ export function ForecastChart({
                 {idx % labelStep === 0 && (
                   <text
                     x={x}
-                    y={SVG_HEIGHT - 14}
+                    y={SVG_HEIGHT - 12}
                     textAnchor="middle"
                     fontSize="12"
-                    fontWeight={isSelected ? "600" : "400"}
+                    fontWeight={isSelected ? "700" : "500"}
                     fill={
                       isSelected ? "var(--ink-primary)" : "var(--ink-secondary)"
                     }
@@ -351,20 +351,20 @@ export function ForecastChart({
                 <circle
                   cx={x}
                   cy={yBase}
-                  r={isSelected ? 5.5 : 4}
-                  fill="var(--accent-primary)"
-                  stroke="var(--bg-surface)"
-                  strokeWidth="1.5"
+                  r={isSelected ? 6 : 4.5}
+                  fill="var(--light-sea-green)"
+                  stroke="var(--white)"
+                  strokeWidth="2"
                 />
 
                 {ySim !== null && (
                   <rect
-                    x={x - (isSelected ? 5 : 3.5)}
-                    y={ySim - (isSelected ? 5 : 3.5)}
-                    width={isSelected ? 10 : 7}
-                    height={isSelected ? 10 : 7}
-                    fill="var(--status-info)"
-                    stroke="var(--bg-surface)"
+                    x={x - (isSelected ? 5.5 : 4)}
+                    y={ySim - (isSelected ? 5.5 : 4)}
+                    width={isSelected ? 11 : 8}
+                    height={isSelected ? 11 : 8}
+                    fill="var(--amber-glow)"
+                    stroke="var(--white)"
                     strokeWidth="1.5"
                   />
                 )}
@@ -378,7 +378,7 @@ export function ForecastChart({
         <span className="legend-item">
           <span
             className="legend-swatch"
-            style={{ backgroundColor: "var(--accent-primary)" }}
+            style={{ backgroundColor: "var(--light-sea-green)" }}
             aria-hidden="true"
           />
           <span>Projected Baseline (solid)</span>
@@ -388,7 +388,7 @@ export function ForecastChart({
           <span className="legend-item">
             <span
               className="legend-swatch"
-              style={{ backgroundColor: "var(--status-info)" }}
+              style={{ backgroundColor: "var(--amber-glow)" }}
               aria-hidden="true"
             />
             <span>Simulated What-If (dashed)</span>

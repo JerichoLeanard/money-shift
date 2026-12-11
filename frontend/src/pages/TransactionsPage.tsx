@@ -712,7 +712,9 @@ export function TransactionsPage() {
                         <th scope="col" className="col-num">
                           Amount ({currencyCode})
                         </th>
-                        <th scope="col" className="col-num">Actions</th>
+                        <th scope="col" className="col-num">
+                          Actions
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -724,18 +726,26 @@ export function TransactionsPage() {
 
                         return (
                           <tr key={tx.id}>
-                            <td data-label="Date" className="tabular-nums text-secondary">
+                            <td
+                              data-label="Date"
+                              className="tabular-nums text-secondary"
+                            >
                               {tx.occurred_on}
                             </td>
                             <td data-label="Merchant & Account">
-                              <div className="cell-primary">{tx.merchant_raw}</div>
+                              <div className="cell-primary">
+                                {tx.merchant_raw}
+                              </div>
                               <div className="cell-sub">
                                 {tx.account_name}
                                 {tx.recurring_rule_id ? " · Recurring" : ""}
                               </div>
                             </td>
                             <td data-label="Category & Type">
-                              <div className="cell-meta-row" style={{ marginTop: 0 }}>
+                              <div
+                                className="cell-meta-row"
+                                style={{ marginTop: 0 }}
+                              >
                                 <span
                                   className={
                                     tx.type === "INCOME"
@@ -750,7 +760,9 @@ export function TransactionsPage() {
                                 {tx.category_name ? (
                                   <span>{tx.category_name}</span>
                                 ) : (
-                                  <span className="text-muted">Uncategorized</span>
+                                  <span className="text-muted">
+                                    Uncategorized
+                                  </span>
                                 )}
                                 {tx.spending_class === "ESSENTIAL" && (
                                   <span className="badge badge-essential">
@@ -1266,8 +1278,12 @@ export function TransactionsPage() {
                           <td data-label="Row" className="tabular-nums">
                             {errItem.row !== undefined ? errItem.row : "—"}
                           </td>
-                          <td data-label="Column" className="text-mono">{errItem.field ?? "—"}</td>
-                          <td data-label="Validation Error">{errItem.reason}</td>
+                          <td data-label="Column" className="text-mono">
+                            {errItem.field ?? "—"}
+                          </td>
+                          <td data-label="Validation Error">
+                            {errItem.reason}
+                          </td>
                         </tr>
                       ))}
                     </tbody>

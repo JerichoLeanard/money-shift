@@ -15,7 +15,7 @@ export const adminController = {
     const result = await adminService.setUserStatus(
       req.user.id,
       req.params.id as string,
-      isActive
+      isActive,
     );
     res.status(200).json(result);
   },

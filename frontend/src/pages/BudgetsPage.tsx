@@ -521,7 +521,9 @@ export function BudgetsPage() {
                           Cap &amp; Headroom
                         </th>
                         <th scope="col">Utilization</th>
-                        <th scope="col" className="col-num">Actions</th>
+                        <th scope="col" className="col-num">
+                          Actions
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -539,7 +541,9 @@ export function BudgetsPage() {
                         return (
                           <tr key={row.key}>
                             <td data-label="Category">
-                              <div className="cell-primary">{row.categoryName}</div>
+                              <div className="cell-primary">
+                                {row.categoryName}
+                              </div>
                               <div className="cell-meta-row">
                                 {row.spendingClass === "ESSENTIAL" && (
                                   <span className="badge badge-essential">
@@ -551,11 +555,16 @@ export function BudgetsPage() {
                                     Luxury
                                   </span>
                                 )}
-                                <span className={badge.className}>{badge.label}</span>
+                                <span className={badge.className}>
+                                  {badge.label}
+                                </span>
                               </div>
                             </td>
 
-                            <td data-label={`Spent (${currencyCode})`} className="col-num">
+                            <td
+                              data-label={`Spent (${currencyCode})`}
+                              className="col-num"
+                            >
                               <strong>
                                 {formatMinorToCurrency(
                                   row.spentMinor,
@@ -583,7 +592,9 @@ export function BudgetsPage() {
                                     >
                                       {remainingMinor < 0n ? "Over " : "Left "}
                                       {formatMinorToCurrency(
-                                        remainingMinor < 0n ? -remainingMinor : remainingMinor,
+                                        remainingMinor < 0n
+                                          ? -remainingMinor
+                                          : remainingMinor,
                                         currencyCode,
                                       )}
                                     </div>

@@ -374,7 +374,9 @@ export function CategoriesRulesPanel() {
                   <th scope="col">Category</th>
                   <th scope="col">Kind</th>
                   <th scope="col">Spending Class</th>
-                  <th scope="col" className="col-num">Actions</th>
+                  <th scope="col" className="col-num">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -580,13 +582,20 @@ export function CategoriesRulesPanel() {
                   </th>
                   <th scope="col">Match Keyword</th>
                   <th scope="col">Assigned Category</th>
-                  <th scope="col" className="col-num">Actions</th>
+                  <th scope="col" className="col-num">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {rules.map((rule) => (
                   <tr key={rule.id}>
-                    <td data-label="Priority" className="col-num text-secondary">{rule.priority}</td>
+                    <td
+                      data-label="Priority"
+                      className="col-num text-secondary"
+                    >
+                      {rule.priority}
+                    </td>
                     <td data-label="Match Keyword">
                       <code className="text-mono">{rule.match_keyword}</code>
                     </td>

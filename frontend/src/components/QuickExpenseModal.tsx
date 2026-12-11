@@ -247,7 +247,10 @@ export function QuickExpenseModal({
               )}
             </div>
 
-            <div className="form-grid" style={{ gridTemplateColumns: "1fr 1fr" }}>
+            <div
+              className="form-grid"
+              style={{ gridTemplateColumns: "1fr 1fr" }}
+            >
               <div className="field">
                 <label htmlFor="qe-account" className="field-label">
                   Wallet / Account

@@ -13,5 +13,5 @@ adminRouter.get("/dashboard", asyncHandler(adminController.dashboard));
 adminRouter.patch(
   "/users/:id/status",
   validate(updateUserStatusSchema),
-  asyncHandler(adminController.updateUserStatus)
+  asyncHandler(adminController.updateUserStatus),
 );

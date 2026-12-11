@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiClientError } from "../api/client";
-import {
-  insightsApi,
-  type MonthlyInsightResponse,
-} from "../api/insights.api";
+import { insightsApi, type MonthlyInsightResponse } from "../api/insights.api";
 
 interface AiAdvisorPanelProps {
   monthKey: string;
@@ -111,22 +108,43 @@ export function AiAdvisorPanel({ monthKey }: AiAdvisorPanelProps) {
         <div className="section-stack" style={{ gap: "var(--space-4)" }}>
           <div className="overview-kpi-grid">
             <div className="detail-item">
-              <div className="detail-label">1. Budget &amp; Spending Health</div>
-              <p style={{ marginTop: "var(--space-2)", fontSize: "var(--text-ui)" }}>
+              <div className="detail-label">
+                1. Budget &amp; Spending Health
+              </div>
+              <p
+                style={{
+                  marginTop: "var(--space-2)",
+                  fontSize: "var(--text-ui)",
+                }}
+              >
                 {data.insight.budgetHealth}
               </p>
             </div>
 
             <div className="detail-item">
-              <div className="detail-label">2. Income &amp; Growth Trajectory</div>
-              <p style={{ marginTop: "var(--space-2)", fontSize: "var(--text-ui)" }}>
+              <div className="detail-label">
+                2. Income &amp; Growth Trajectory
+              </div>
+              <p
+                style={{
+                  marginTop: "var(--space-2)",
+                  fontSize: "var(--text-ui)",
+                }}
+              >
                 {data.insight.incomeTrajectory}
               </p>
             </div>
 
             <div className="detail-item">
-              <div className="detail-label">3. Cashflow Forecast Interpretation</div>
-              <p style={{ marginTop: "var(--space-2)", fontSize: "var(--text-ui)" }}>
+              <div className="detail-label">
+                3. Cashflow Forecast Interpretation
+              </div>
+              <p
+                style={{
+                  marginTop: "var(--space-2)",
+                  fontSize: "var(--text-ui)",
+                }}
+              >
                 {data.insight.forecastInterpretation}
               </p>
             </div>

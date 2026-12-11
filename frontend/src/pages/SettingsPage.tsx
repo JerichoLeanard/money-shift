@@ -51,7 +51,9 @@ export function SettingsPage() {
 
     try {
       await updateCurrency(selectedCurrency);
-      setCurrencyStatus(`Base display currency updated to ${selectedCurrency}.`);
+      setCurrencyStatus(
+        `Base display currency updated to ${selectedCurrency}.`,
+      );
     } catch (err: unknown) {
       if (err instanceof ApiClientError) {
         setCurrencyError(err.message);
@@ -173,7 +175,9 @@ export function SettingsPage() {
         >
           <div className="section-header-row">
             <div>
-              <h2 id="wallet-management-heading">Account &amp; Wallet Management</h2>
+              <h2 id="wallet-management-heading">
+                Account &amp; Wallet Management
+              </h2>
               <p className="page-subtitle">
                 Add new checking, savings, cash, or credit accounts in major
                 units ({currencyCode}) with up to 2 decimal places.

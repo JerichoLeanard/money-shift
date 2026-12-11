@@ -95,7 +95,8 @@ export function OverviewPage() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [quickExpenseOpen, setQuickExpenseOpen] = useState(false);
-  const [walletView, setWalletView] = useState<WalletViewMode>(getSavedWalletView);
+  const [walletView, setWalletView] =
+    useState<WalletViewMode>(getSavedWalletView);
 
   const [accountsData, setAccountsData] = useState<ListAccountsResponse | null>(
     null,
@@ -793,10 +794,7 @@ export function OverviewPage() {
                         <div className="cell-sub">{tx.account_name}</div>
                       </td>
                       <td data-label="Category & Type">
-                        <div
-                          className="cell-meta-row"
-                          style={{ marginTop: 0 }}
-                        >
+                        <div className="cell-meta-row" style={{ marginTop: 0 }}>
                           <span
                             className={
                               tx.type === "INCOME"

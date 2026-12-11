@@ -39,7 +39,8 @@ async function buildAnonymizedSnapshot(
   const savingsRatePct =
     analytics.totals.incomeMinor > 0
       ? Math.round(
-          (analytics.totals.netSavingsMinor / analytics.totals.incomeMinor) * 100,
+          (analytics.totals.netSavingsMinor / analytics.totals.incomeMinor) *
+            100,
         )
       : null;
 
@@ -67,7 +68,12 @@ async function buildAnonymizedSnapshot(
     },
     budgetAlerts: analytics.categories
       .filter(
-        (c): c is typeof c & { pctUsed: number; status: "WARNING" | "EXCEEDED" } =>
+        (
+          c,
+        ): c is typeof c & {
+          pctUsed: number;
+          status: "WARNING" | "EXCEEDED";
+        } =>
           c.pctUsed !== null &&
           (c.status === "WARNING" || c.status === "EXCEEDED"),
       )
@@ -84,7 +90,9 @@ async function buildAnonymizedSnapshot(
       firstDeficitMonth: forecast12.summary.firstDeficitMonth,
       month3EndingMajor: p3 ? minorToMajorFixed(p3.endingBalanceMinor) : null,
       month6EndingMajor: p6 ? minorToMajorFixed(p6.endingBalanceMinor) : null,
-      month12EndingMajor: p12 ? minorToMajorFixed(p12.endingBalanceMinor) : null,
+      month12EndingMajor: p12
+        ? minorToMajorFixed(p12.endingBalanceMinor)
+        : null,
     },
   };
 

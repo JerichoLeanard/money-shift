@@ -13,7 +13,7 @@ async function promoteAdmin(): Promise<void> {
      SET role = 'ADMIN', is_active = TRUE
      WHERE email = $1
      RETURNING id, email, role`,
-    [emailArg]
+    [emailArg],
   );
 
   if (result.rowCount === 0) {
@@ -23,7 +23,9 @@ async function promoteAdmin(): Promise<void> {
   }
 
   const user = result.rows[0];
-  console.log(`[promote-admin] Promoted ${user.email} (${user.id}) to ${user.role}.`);
+  console.log(
+    `[promote-admin] Promoted ${user.email} (${user.id}) to ${user.role}.`,
+  );
 }
 
 promoteAdmin()

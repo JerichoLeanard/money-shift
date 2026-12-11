@@ -465,7 +465,9 @@ export function RecurringPage() {
                       <th scope="col" className="col-num">
                         Amount ({currencyCode})
                       </th>
-                      <th scope="col" className="col-num">Actions</th>
+                      <th scope="col" className="col-num">
+                        Actions
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -477,20 +479,30 @@ export function RecurringPage() {
                         <tr key={rule.id}>
                           <td data-label="Rule">
                             {isEditing ? (
-                              <div className="form-stack" style={{ gap: "var(--space-2)" }}>
+                              <div
+                                className="form-stack"
+                                style={{ gap: "var(--space-2)" }}
+                              >
                                 <input
                                   type="text"
                                   className="field-input"
                                   aria-label={`Edit description for ${rule.description}`}
                                   value={editDescription}
-                                  onChange={(e) => setEditDescription(e.target.value)}
+                                  onChange={(e) =>
+                                    setEditDescription(e.target.value)
+                                  }
                                   disabled={isSavingEdit}
                                 />
-                                <label className="inline-actions" style={{ fontSize: "var(--text-label)" }}>
+                                <label
+                                  className="inline-actions"
+                                  style={{ fontSize: "var(--text-label)" }}
+                                >
                                   <input
                                     type="checkbox"
                                     checked={editIsActive}
-                                    onChange={(e) => setEditIsActive(e.target.checked)}
+                                    onChange={(e) =>
+                                      setEditIsActive(e.target.checked)
+                                    }
                                     disabled={isSavingEdit}
                                   />
                                   <span>Active</span>
@@ -498,11 +510,15 @@ export function RecurringPage() {
                               </div>
                             ) : (
                               <div>
-                                <div className="cell-primary">{rule.description}</div>
+                                <div className="cell-primary">
+                                  {rule.description}
+                                </div>
                                 <div className="cell-meta-row">
                                   <span
                                     className={
-                                      rule.is_active ? "badge badge-essential" : "badge"
+                                      rule.is_active
+                                        ? "badge badge-essential"
+                                        : "badge"
                                     }
                                   >
                                     {rule.is_active ? "Active" : "Paused"}
@@ -515,19 +531,28 @@ export function RecurringPage() {
                           <td data-label="Account & Category">
                             <div>{rule.account_name}</div>
                             <div className="cell-meta-row">
-                              <span className="cell-sub">{rule.category_name}</span>
+                              <span className="cell-sub">
+                                {rule.category_name}
+                              </span>
                               {rule.spending_class === "ESSENTIAL" && (
-                                <span className="badge badge-essential">Essential</span>
+                                <span className="badge badge-essential">
+                                  Essential
+                                </span>
                               )}
                               {rule.spending_class === "LUXURY" && (
-                                <span className="badge badge-luxury">Luxury</span>
+                                <span className="badge badge-luxury">
+                                  Luxury
+                                </span>
                               )}
                             </div>
                           </td>
 
                           <td data-label="Schedule">
                             {isEditing ? (
-                              <div className="form-stack" style={{ gap: "var(--space-2)" }}>
+                              <div
+                                className="form-stack"
+                                style={{ gap: "var(--space-2)" }}
+                              >
                                 {rule.cadence === "MONTHLY" ? (
                                   <input
                                     type="text"
@@ -535,7 +560,9 @@ export function RecurringPage() {
                                     className="field-input tabular-nums"
                                     aria-label="Edit monthly anchor day (1 to 31)"
                                     value={editAnchorDayInput}
-                                    onChange={(e) => setEditAnchorDayInput(e.target.value)}
+                                    onChange={(e) =>
+                                      setEditAnchorDayInput(e.target.value)
+                                    }
                                     disabled={isSavingEdit}
                                     style={{ maxWidth: "100px" }}
                                   />
@@ -544,11 +571,16 @@ export function RecurringPage() {
                                     className="field-select"
                                     aria-label="Edit anchor weekday"
                                     value={editAnchorDayInput}
-                                    onChange={(e) => setEditAnchorDayInput(e.target.value)}
+                                    onChange={(e) =>
+                                      setEditAnchorDayInput(e.target.value)
+                                    }
                                     disabled={isSavingEdit}
                                   >
                                     {WEEKDAY_OPTIONS.map((w) => (
-                                      <option key={w.value} value={String(w.value)}>
+                                      <option
+                                        key={w.value}
+                                        value={String(w.value)}
+                                      >
                                         {w.label}
                                       </option>
                                     ))}
@@ -559,16 +591,25 @@ export function RecurringPage() {
                                   className="field-input tabular-nums"
                                   aria-label="Edit optional end date"
                                   value={editEndDate}
-                                  onChange={(e) => setEditEndDate(e.target.value)}
+                                  onChange={(e) =>
+                                    setEditEndDate(e.target.value)
+                                  }
                                   disabled={isSavingEdit}
                                 />
                               </div>
                             ) : (
                               <div>
-                                <div>{formatCadenceSchedule(rule.cadence, rule.anchor_day)}</div>
+                                <div>
+                                  {formatCadenceSchedule(
+                                    rule.cadence,
+                                    rule.anchor_day,
+                                  )}
+                                </div>
                                 <div className="cell-sub tabular-nums">
                                   From {rule.start_date}
-                                  {rule.end_date ? ` · Until ${rule.end_date}` : ""}
+                                  {rule.end_date
+                                    ? ` · Until ${rule.end_date}`
+                                    : ""}
                                 </div>
                               </div>
                             )}
@@ -589,16 +630,23 @@ export function RecurringPage() {
                                 className="field-input tabular-nums"
                                 aria-label={`Edit amount for ${rule.description}`}
                                 value={editAmountInput}
-                                onChange={(e) => setEditAmountInput(e.target.value)}
+                                onChange={(e) =>
+                                  setEditAmountInput(e.target.value)
+                                }
                                 disabled={isSavingEdit}
-                                style={{ maxWidth: "130px", textAlign: "right" }}
+                                style={{
+                                  maxWidth: "130px",
+                                  textAlign: "right",
+                                }}
                               />
                             ) : (
                               <strong>
                                 {formatMinorToCurrency(
-                                  isIncome ? rule.amount_minor : -rule.amount_minor,
+                                  isIncome
+                                    ? rule.amount_minor
+                                    : -rule.amount_minor,
                                   currencyCode,
-                                  { showPlusSign: true }
+                                  { showPlusSign: true },
                                 )}
                               </strong>
                             )}
@@ -606,7 +654,10 @@ export function RecurringPage() {
 
                           <td data-label="Actions" className="col-num">
                             {isEditing ? (
-                              <div className="inline-actions" style={{ justifyContent: "flex-end" }}>
+                              <div
+                                className="inline-actions"
+                                style={{ justifyContent: "flex-end" }}
+                              >
                                 <button
                                   type="button"
                                   className="btn btn-primary btn-sm"
@@ -625,7 +676,10 @@ export function RecurringPage() {
                                 </button>
                               </div>
                             ) : (
-                              <div className="inline-actions" style={{ justifyContent: "flex-end" }}>
+                              <div
+                                className="inline-actions"
+                                style={{ justifyContent: "flex-end" }}
+                              >
                                 <button
                                   type="button"
                                   className="btn btn-secondary btn-sm"

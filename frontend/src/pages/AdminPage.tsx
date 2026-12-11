@@ -87,31 +87,43 @@ export function AdminPage() {
         <div className="section-stack">
           <section className="surface" aria-labelledby="admin-stats-heading">
             <h2 id="admin-stats-heading">System Health</h2>
-            <div className="metric-strip" style={{ marginTop: "var(--space-3)" }}>
+            <div
+              className="metric-strip"
+              style={{ marginTop: "var(--space-3)" }}
+            >
               <div className="metric-cell">
                 <div className="metric-cell-label">Users</div>
-                <div className="metric-cell-value tabular-nums">{data.stats.totalUsers}</div>
+                <div className="metric-cell-value tabular-nums">
+                  {data.stats.totalUsers}
+                </div>
                 <div className="metric-cell-note">
-                  {data.stats.activeUsers} active · {data.stats.adminUsers} admin
+                  {data.stats.activeUsers} active · {data.stats.adminUsers}{" "}
+                  admin
                 </div>
               </div>
               <div className="metric-cell">
                 <div className="metric-cell-label">Ledger Volume</div>
-                <div className="metric-cell-value tabular-nums">{data.stats.totalTransactions}</div>
+                <div className="metric-cell-value tabular-nums">
+                  {data.stats.totalTransactions}
+                </div>
                 <div className="metric-cell-note">
                   Across {data.stats.totalAccounts} accounts
                 </div>
               </div>
               <div className="metric-cell">
                 <div className="metric-cell-label">Active Recurring</div>
-                <div className="metric-cell-value tabular-nums">{data.stats.activeRecurringRules}</div>
+                <div className="metric-cell-value tabular-nums">
+                  {data.stats.activeRecurringRules}
+                </div>
                 <div className="metric-cell-note">
                   {data.stats.unreadAlerts} unread system alerts
                 </div>
               </div>
               <div className="metric-cell">
                 <div className="metric-cell-label">AI Insights Cached</div>
-                <div className="metric-cell-value tabular-nums">{data.stats.aiInsightsGenerated}</div>
+                <div className="metric-cell-value tabular-nums">
+                  {data.stats.aiInsightsGenerated}
+                </div>
                 <div className="metric-cell-note">Free-tier quota usage</div>
               </div>
             </div>
@@ -119,8 +131,12 @@ export function AdminPage() {
 
           <section className="surface" aria-labelledby="admin-users-heading">
             <h2 id="admin-users-heading">User Directory</h2>
-            <p className="page-subtitle" style={{ marginBottom: "var(--space-3)" }}>
-              Passwords and raw ledger entries remain isolated and are never exposed.
+            <p
+              className="page-subtitle"
+              style={{ marginBottom: "var(--space-3)" }}
+            >
+              Passwords and raw ledger entries remain isolated and are never
+              exposed.
             </p>
 
             <table className="ledger-table responsive-table">
@@ -128,8 +144,12 @@ export function AdminPage() {
                 <tr>
                   <th scope="col">User</th>
                   <th scope="col">Status</th>
-                  <th scope="col" className="col-num">Activity</th>
-                  <th scope="col" className="col-num">Action</th>
+                  <th scope="col" className="col-num">
+                    Activity
+                  </th>
+                  <th scope="col" className="col-num">
+                    Action
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -139,19 +159,36 @@ export function AdminPage() {
                     <tr key={u.id}>
                       <td data-label="User">
                         <strong>{u.email}</strong>
-                        <div className="text-secondary" style={{ fontSize: "0.8125rem" }}>
-                          {u.role} · {u.currency_code} · Joined {u.created_at.slice(0, 10)}
+                        <div
+                          className="text-secondary"
+                          style={{ fontSize: "0.8125rem" }}
+                        >
+                          {u.role} · {u.currency_code} · Joined{" "}
+                          {u.created_at.slice(0, 10)}
                         </div>
                       </td>
                       <td data-label="Status">
-                        <span className={u.is_active ? "badge badge-essential" : "badge badge-danger"}>
+                        <span
+                          className={
+                            u.is_active
+                              ? "badge badge-essential"
+                              : "badge badge-danger"
+                          }
+                        >
                           {u.is_active ? "Active" : "Suspended"}
                         </span>
                       </td>
-                      <td data-label="Activity" className="col-num tabular-nums">
+                      <td
+                        data-label="Activity"
+                        className="col-num tabular-nums"
+                      >
                         <div>{u.transaction_count} txns</div>
-                        <div className="text-secondary" style={{ fontSize: "0.8125rem" }}>
-                          {u.account_count} accts · {u.active_recurring_count} rules
+                        <div
+                          className="text-secondary"
+                          style={{ fontSize: "0.8125rem" }}
+                        >
+                          {u.account_count} accts · {u.active_recurring_count}{" "}
+                          rules
                         </div>
                       </td>
                       <td data-label="Action" className="col-num">
@@ -160,9 +197,15 @@ export function AdminPage() {
                         ) : (
                           <button
                             type="button"
-                            className={u.is_active ? "btn btn-secondary btn-sm" : "btn btn-primary btn-sm"}
+                            className={
+                              u.is_active
+                                ? "btn btn-secondary btn-sm"
+                                : "btn btn-primary btn-sm"
+                            }
                             disabled={busyUserId === u.id}
-                            onClick={() => void handleToggleStatus(u.id, !u.is_active)}
+                            onClick={() =>
+                              void handleToggleStatus(u.id, !u.is_active)
+                            }
                           >
                             {busyUserId === u.id
                               ? "Saving…"

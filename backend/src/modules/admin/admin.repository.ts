@@ -46,11 +46,11 @@ export const adminRepository = {
 
     let aiInsightsGenerated = 0;
     const aiTableCheck = await pool.query<{ exists: boolean }>(
-      `SELECT to_regclass('public.ai_insights') IS NOT NULL AS exists`
+      `SELECT to_regclass('public.ai_insights') IS NOT NULL AS exists`,
     );
     if (aiTableCheck.rows[0]?.exists) {
       const aiCount = await pool.query<{ count: string }>(
-        `SELECT COUNT(*)::TEXT AS count FROM ai_insights`
+        `SELECT COUNT(*)::TEXT AS count FROM ai_insights`,
       );
       aiInsightsGenerated = Number(aiCount.rows[0]?.count ?? 0);
     }
@@ -108,8 +108,13 @@ export const adminRepository = {
 
   async updateUserStatus(
     userId: string,
-    isActive: boolean
-  ): Promise<{ id: string; email: string; role: "USER" | "ADMIN"; is_active: boolean } | null> {
+    isActive: boolean,
+  ): Promise<{
+    id: string;
+    email: string;
+    role: "USER" | "ADMIN";
+    is_active: boolean;
+  } | null> {
     const result = await pool.query<{
       id: string;
       email: string;
@@ -120,7 +125,7 @@ export const adminRepository = {
        SET is_active = $2
        WHERE id = $1
        RETURNING id, email, role, is_active`,
-      [userId, isActive]
+      [userId, isActive],
     );
     return result.rows[0] ?? null;
   },

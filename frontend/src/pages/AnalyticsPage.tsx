@@ -385,7 +385,10 @@ export function AnalyticsPage() {
                         <td data-label="Share" className="col-num">
                           {data.totals.essentialSharePct}%
                         </td>
-                        <td data-label={`Amount (${currencyCode})`} className="col-num">
+                        <td
+                          data-label={`Amount (${currencyCode})`}
+                          className="col-num"
+                        >
                           <strong>
                             {formatMinorToCurrency(
                               data.totals.essentialMinor,
@@ -398,13 +401,17 @@ export function AnalyticsPage() {
                         <td data-label="Classification">
                           <span className="badge badge-luxury">Luxury</span>
                           <div className="cell-sub">
-                            Discretionary spending adjustable in What-If scenarios
+                            Discretionary spending adjustable in What-If
+                            scenarios
                           </div>
                         </td>
                         <td data-label="Share" className="col-num">
                           {data.totals.luxurySharePct}%
                         </td>
-                        <td data-label={`Amount (${currencyCode})`} className="col-num">
+                        <td
+                          data-label={`Amount (${currencyCode})`}
+                          className="col-num"
+                        >
                           <strong>
                             {formatMinorToCurrency(
                               data.totals.luxuryMinor,
@@ -423,7 +430,10 @@ export function AnalyticsPage() {
                         <td data-label="Share" className="col-num">
                           {derivedRatios.uncategorizedSharePct}%
                         </td>
-                        <td data-label={`Amount (${currencyCode})`} className="col-num">
+                        <td
+                          data-label={`Amount (${currencyCode})`}
+                          className="col-num"
+                        >
                           <strong>
                             {formatMinorToCurrency(
                               data.totals.uncategorizedExpenseMinor,
@@ -504,7 +514,9 @@ export function AnalyticsPage() {
                       return (
                         <tr key={cat.categoryId ?? "uncategorized"}>
                           <td data-label="Category">
-                            <div className="cell-primary">{cat.categoryName}</div>
+                            <div className="cell-primary">
+                              {cat.categoryName}
+                            </div>
                             <div className="cell-meta-row">
                               {cat.spendingClass === "ESSENTIAL" && (
                                 <span className="badge badge-essential">
@@ -512,7 +524,9 @@ export function AnalyticsPage() {
                                 </span>
                               )}
                               {cat.spendingClass === "LUXURY" && (
-                                <span className="badge badge-luxury">Luxury</span>
+                                <span className="badge badge-luxury">
+                                  Luxury
+                                </span>
                               )}
                               {cat.spendingClass === null && (
                                 <span className="cell-sub">Unclassified</span>
@@ -522,7 +536,10 @@ export function AnalyticsPage() {
                               </span>
                             </div>
                           </td>
-                          <td data-label={`Spent (${currencyCode})`} className="col-num">
+                          <td
+                            data-label={`Spent (${currencyCode})`}
+                            className="col-num"
+                          >
                             <strong>
                               {formatMinorToCurrency(
                                 cat.spentMinor,
@@ -530,7 +547,10 @@ export function AnalyticsPage() {
                               )}
                             </strong>
                           </td>
-                          <td data-label={`Cap (${currencyCode})`} className="col-num text-secondary">
+                          <td
+                            data-label={`Cap (${currencyCode})`}
+                            className="col-num text-secondary"
+                          >
                             {cat.limitMinor !== null
                               ? formatMinorToCurrency(
                                   cat.limitMinor,

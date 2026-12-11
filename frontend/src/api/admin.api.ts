@@ -39,7 +39,9 @@ export const adminApi = {
   updateUserStatus(
     userId: string,
     isActive: boolean,
-  ): Promise<{ user: { id: string; email: string; role: UserRole; is_active: boolean } }> {
+  ): Promise<{
+    user: { id: string; email: string; role: UserRole; is_active: boolean };
+  }> {
     return apiRequest(`/admin/users/${userId}/status`, {
       method: "PATCH",
       body: JSON.stringify({ isActive }),

@@ -578,7 +578,9 @@ export function ForecastPage() {
                           <th scope="col" className="col-num">
                             Amount ({currencyCode})
                           </th>
-                          <th scope="col" className="col-num">Actions</th>
+                          <th scope="col" className="col-num">
+                            Actions
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
@@ -594,7 +596,10 @@ export function ForecastPage() {
                                 Month +{item.monthOffset} ({targetMonthKey})
                               </td>
                               <td data-label="Description">{item.label}</td>
-                              <td data-label={`Amount (${currencyCode})`} className="col-num money-negative">
+                              <td
+                                data-label={`Amount (${currencyCode})`}
+                                className="col-num money-negative"
+                              >
                                 {formatMinorToCurrency(
                                   -item.amountMinor,
                                   currencyCode,
@@ -687,17 +692,27 @@ export function ForecastPage() {
                       <td data-label="Month" className="tabular-nums">
                         <div className="cell-primary">{row.monthKey}</div>
                         <div className="cell-sub">
-                          Start {formatMinorToCurrency(row.startingBalanceMinor, currencyCode)}
+                          Start{" "}
+                          {formatMinorToCurrency(
+                            row.startingBalanceMinor,
+                            currencyCode,
+                          )}
                         </div>
                       </td>
-                      <td data-label="Inflows" className="col-num money-positive">
+                      <td
+                        data-label="Inflows"
+                        className="col-num money-positive"
+                      >
                         {formatMinorToCurrency(
                           row.recurringIncomeMinor,
                           currencyCode,
                           { showPlusSign: true },
                         )}
                       </td>
-                      <td data-label="Recurring Out" className="col-num money-negative">
+                      <td
+                        data-label="Recurring Out"
+                        className="col-num money-negative"
+                      >
                         {formatMinorToCurrency(
                           -row.recurringExpenseMinor,
                           currencyCode,
@@ -706,17 +721,31 @@ export function ForecastPage() {
                       <td data-label="Variable Out" className="col-num">
                         <div className="money-negative">
                           {formatMinorToCurrency(
-                            -(row.variableEssentialMinor + row.variableLuxuryMinor),
+                            -(
+                              row.variableEssentialMinor +
+                              row.variableLuxuryMinor
+                            ),
                             currencyCode,
                           )}
                         </div>
                         <div className="cell-sub">
-                          Ess {formatMinorToCurrency(row.variableEssentialMinor, currencyCode)} · Lux{" "}
-                          {formatMinorToCurrency(row.variableLuxuryMinor, currencyCode)}
+                          Ess{" "}
+                          {formatMinorToCurrency(
+                            row.variableEssentialMinor,
+                            currencyCode,
+                          )}{" "}
+                          · Lux{" "}
+                          {formatMinorToCurrency(
+                            row.variableLuxuryMinor,
+                            currencyCode,
+                          )}
                         </div>
                       </td>
                       {simulation && (
-                        <td data-label="One-Time Sim." className="col-num money-negative">
+                        <td
+                          data-label="One-Time Sim."
+                          className="col-num money-negative"
+                        >
                           {row.simulatedPurchaseMinor > 0
                             ? formatMinorToCurrency(
                                 -row.simulatedPurchaseMinor,

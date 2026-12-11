@@ -23,7 +23,11 @@ interface JwtTokenPayload {
   role?: UserRole;
 }
 
-export function requireAuth(req: Request, _res: Response, next: NextFunction): void {
+export function requireAuth(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): void {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     next(new UnauthorizedError("Missing or malformed Authorization header"));
@@ -54,7 +58,11 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
   }
 }
 
-export function requireAdmin(req: Request, _res: Response, next: NextFunction): void {
+export function requireAdmin(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): void {
   if (!req.user) {
     next(new UnauthorizedError("Authentication required"));
     return;
